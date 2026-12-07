@@ -25,30 +25,27 @@
   // Bütçe cetveli
   const m2 = $('#m2');
   const hesapla = () => {
-    const birim = Number($('input[name="birim"]:checked').value);
+    const birim = Number($('.birim').dataset.birim);
     $('#m2-deger').textContent = m2.value;
     $('#tl-deger').textContent = tl(m2.value * birim);
     m2.setAttribute('aria-valuetext', `${m2.value} metrekare, yaklaşık ${tl(m2.value * birim)} lira`);
   };
   m2.addEventListener('input', hesapla);
-  $$('input[name="birim"]').forEach(r => r.addEventListener('change', hesapla));
-  $$('.ornekler button').forEach(b => b.addEventListener('click', () => {
-    m2.value = b.dataset.m2;
-    $(`input[name="birim"][value="${b.dataset.birim}"]`).checked = true;
-    hesapla();
-  }));
   hesapla();
 
   // Galeri süzgeci
   const galeri = $('.galeri');
   const tumu = $('#tumu');
+  let acildi = false;
   galeri.classList.add('kisa');
-  tumu.addEventListener('click', () => { galeri.classList.remove('kisa'); tumu.hidden = true; });
+  tumu.addEventListener('click', () => { acildi = true; galeri.classList.remove('kisa'); tumu.hidden = true; });
   $$('.suzgec button').forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.kat;
     $$('.suzgec button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     $$('li', galeri).forEach(li => { li.hidden = k !== 'hepsi' && li.dataset.kat !== k; });
-    galeri.classList.toggle('kisa', k === 'hepsi' && !tumu.hidden);
+    const kisa = k === 'hepsi' && !acildi;
+    galeri.classList.toggle('kisa', kisa);
+    tumu.hidden = !kisa;
   }));
 
   // Işık kutusu
