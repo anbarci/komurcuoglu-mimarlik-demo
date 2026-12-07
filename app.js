@@ -14,13 +14,7 @@
     b.addEventListener('click', () => sec(b.dataset.k));
     b.addEventListener('mouseenter', () => sec(b.dataset.k));
   });
-  $$('.cizim .katman').forEach(g => g.addEventListener('click', () => sec(g.dataset.k)));
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(e => {
-      if (e[0].isIntersecting) { cizim.classList.add('acik'); io.disconnect(); }
-    }, { threshold: 0.45 });
-    io.observe(cizim);
-  } else cizim.classList.add('acik');
+  $$('.cizim [data-k]').forEach(g => g.addEventListener('click', () => sec(g.dataset.k)));
 
   // Bütçe cetveli
   const m2 = $('#m2');
