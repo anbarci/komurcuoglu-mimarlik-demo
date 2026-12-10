@@ -82,49 +82,37 @@
   $('#f-m2').value = m2.value;
   hesapla();
 
-  // Galeri süzgeci
-  const galeri = $('.galeri');
-  const tumu = $('#tumu');
-  let acildi = false;
-  galeri.classList.add('kisa');
-  // 3 sütunda son satır boş kalmasın: gerekirse ilk görünenler 2 satır kaplar; 2 sütunda tek kalan son kare tam genişlik.
-  const duzenle = () => {
-    const gor = $$('li', galeri).filter(li => !li.hidden && !(galeri.classList.contains('kisa') && li.classList.contains('fazla')));
-    $$('li', galeri).forEach(li => li.classList.remove('buyuk', 'tek-son'));
-    const n = gor.length, buyuk = (3 - n % 3) % 3;
-    gor.slice(0, buyuk).forEach(li => li.classList.add('buyuk'));
-    if (n % 2) gor[n - 1].classList.add('tek-son');
+  // Projeler: sekme projeyi, küçük görsel ana görseli seçer; ana görsel tam ekran açılır
+  const ana = $('#proje-ana');
+  const kucukler = () => $$('.proje-kucuk li:not([hidden]) button');
+  const anaYap = btn => {
+    $$('.proje-kucuk button').forEach(x => x.removeAttribute('aria-current'));
+    btn.setAttribute('aria-current', 'true');
+    ana.src = btn.dataset.src; ana.alt = btn.dataset.alt;
   };
-  duzenle();
-  tumu.addEventListener('click', () => { acildi = true; galeri.classList.remove('kisa'); tumu.hidden = true; duzenle(); });
-  $$('.suzgec button').forEach(b => b.addEventListener('click', () => {
-    const k = b.dataset.kat;
-    $$('.suzgec button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    $$('li', galeri).forEach(li => { li.hidden = k !== 'hepsi' && li.dataset.kat !== k; });
-    const kisa = k === 'hepsi' && !acildi;
-    galeri.classList.toggle('kisa', kisa);
-    tumu.hidden = !kisa;
-    duzenle();
+  $$('.proje-kucuk button').forEach(btn => btn.addEventListener('click', () => anaYap(btn)));
+  $$('.proje-sekme button').forEach(t => t.addEventListener('click', () => {
+    $$('.proje-sekme button').forEach(x => x.setAttribute('aria-selected', String(x === t)));
+    $$('.proje-kucuk li').forEach(li => { li.hidden = li.dataset.kat !== t.dataset.kat; });
+    anaYap(kucukler()[0]);
+    $('.proje-kucuk').scrollLeft = 0;
   }));
 
   // Işık kutusu
   const isik = $('#isik');
   let sira = 0;
-  const gorunen = () => $$('li', galeri).filter(li => !li.hidden && getComputedStyle(li).display !== 'none');
   const goster = i => {
-    const l = gorunen();
+    const l = kucukler();
     sira = (i + l.length) % l.length;
-    const img = $('img', l[sira]);
-    $('#isik-img').src = img.src;
-    $('#isik-img').alt = img.alt;
-    const p = $('p', l[sira]);
-    $('#isik-yazi').textContent = `${$('strong', p).textContent}, ${p.lastChild.textContent.trim()} (${sira + 1} / ${l.length})`;
+    $('#isik-img').src = l[sira].dataset.src;
+    $('#isik-img').alt = l[sira].dataset.alt;
+    $('#isik-yazi').textContent = `${l[sira].dataset.ad} (${sira + 1} / ${l.length})`;
   };
   if (typeof isik.showModal === 'function') {
-    $$('.kare', galeri).forEach(b => b.addEventListener('click', () => {
-      goster(gorunen().indexOf(b.closest('li')));
+    $('.proje-buyut').addEventListener('click', () => {
+      goster(kucukler().findIndex(x => x.hasAttribute('aria-current')));
       isik.showModal();
-    }));
+    });
     isik.addEventListener('click', e => {
       const g = e.target.closest('[data-git]');
       if (g) g.dataset.git === 'kapat' ? isik.close() : goster(sira + Number(g.dataset.git));
@@ -135,7 +123,7 @@
       if (e.key === 'ArrowLeft') goster(sira - 1);
     });
   } else {
-    $$('.kare', galeri).forEach(b => b.addEventListener('click', () => window.open(b.dataset.src, '_blank', 'noopener')));
+    $('.proje-buyut').addEventListener('click', () => window.open(ana.src, '_blank', 'noopener'));
   }
 
   // WhatsApp mesajı
