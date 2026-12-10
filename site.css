@@ -137,9 +137,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .film-pafta .antet div:nth-child(2n) { border-right: 1px solid var(--murekkep); }
 .film-pafta .antet div:last-child { border-right: 0; }
 .film-pafta .antet a { color: var(--kopya); font-weight: 650; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 32px; }
-.fiyat-cip { display: inline-flex; align-items: center; gap: .5rem; min-height: 48px; padding: .55rem 1rem; border: 1.5px solid var(--murekkep); border-radius: 2px; background: var(--beyaz); color: inherit; font-weight: 700; text-decoration: none; font-variant-numeric: tabular-nums; }
-.fiyat-cip small { font-weight: 500; color: var(--gri); }
-.fiyat-cip:hover { border-color: var(--kopya); }
 
 /* kesit */
 .kesit { padding: clamp(4rem, 9vw, 7rem) 0; }
@@ -327,7 +324,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .film-pafta::before { transform: translate(8px, 8px) rotate(.25deg); }
   .film-pafta::after { transform: translate(16px, 16px) rotate(.5deg); }
   .film-yazi { gap: .75rem; }
-  .film-yazi .dugme-ana { display: none; }
+  .film-yazi .giris-eylem { display: none; }
   .film-liste { order: 0; }
   .film-liste li { padding: .4rem 0; }
   .film-yazi .giris-eylem { order: 8; }
