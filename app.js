@@ -59,6 +59,15 @@
     $('#m2-deger').textContent = m2.value;
     $('#tl-deger').textContent = tl(m2.value * birim);
     m2.setAttribute('aria-valuetext', `${m2.value} metrekare, yaklaşık ${tl(m2.value * birim)} lira`);
+    // ölçekli plan: 1 m = 14 birim, en-boy oranı 1,6
+    const A = Number(m2.value), g = Math.sqrt(A * 1.6), d = A / g, P = 14;
+    const w = g * P, h = d * P, x = (420 - w) / 2, y = (300 - h) / 2 - 6;
+    const r = $('#plan-dis'); r.setAttribute('x', x); r.setAttribute('y', y); r.setAttribute('width', w); r.setAttribute('height', h);
+    $('#plan-olcu').setAttribute('d', `M${x} ${y - 14}h${w}M${x} ${y - 18}v8M${x + w} ${y - 18}v8M${x - 14} ${y}v${h}M${x - 18} ${y}h8M${x - 18} ${y + h}h8`);
+    const m = n => n.toFixed(1).replace('.', ',') + ' m';
+    const tg = $('#plan-g'); tg.setAttribute('x', x + w / 2); tg.setAttribute('y', y - 20); tg.textContent = m(g);
+    const td = $('#plan-d'); td.setAttribute('transform', `translate(${x - 20} ${y + h / 2}) rotate(-90)`); td.textContent = m(d);
+    const ta = $('#plan-a'); ta.setAttribute('x', x + w / 2); ta.setAttribute('y', y + h / 2); ta.textContent = A + ' m²';
   };
   m2.addEventListener('input', () => { hesapla(); $('#f-m2').value = m2.value; });
   $('#f-m2').value = m2.value;
