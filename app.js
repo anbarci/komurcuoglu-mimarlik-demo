@@ -22,26 +22,35 @@
     sahne.dataset.asama = n;
     liste.forEach((li, i) => { li.classList.toggle('aktif', i === n - 1); li.classList.toggle('gecti', i < n - 1); i === n - 1 ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current'); });
   };
-  let calisiyor = false, son = -1;
+  const pafta = $('.film-pafta');
+  let calisiyor = false, sonY = -1, ust = 0, yol = 1, hedef = 0, akis = 0;
+  const olc = () => { ust = film.getBoundingClientRect().top + scrollY; yol = Math.max(1, film.offsetHeight - sahne.offsetHeight); sonY = -1; };
+  addEventListener('resize', olc, { passive: true });
   const kare = () => {
-    const r = film.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, -r.top / (film.offsetHeight - sahne.offsetHeight)));
-    if (p !== son) {
-      son = p;
-      sahne.style.setProperty('--p', p.toFixed(3));
+    const y = scrollY;
+    if (y !== sonY) {
+      sonY = y;
+      const p = Math.min(1, Math.max(0, (y - ust) / yol));
+      pafta.style.setProperty('--p', p.toFixed(3));
       const v = p < 1 / 9 ? -1 : (p - 1 / 9) / (8 / 9);
-      if (v < 0) asamaGoster(1);
+      if (v < 0) { asamaGoster(1); hedef = 0; }
       else if (video.duration) {
-        const t = v * (video.duration - 0.05);
-        if (Math.abs(video.currentTime - t) > 0.03) video.currentTime = t;
-        asamaGoster(2 + sinir.filter(x => t >= x).length);
+        hedef = v * (video.duration - 0.05);
+        asamaGoster(2 + sinir.filter(x => hedef >= x).length);
       } else asamaGoster(Math.min(5, 2 + Math.floor(v * 4)));
+    }
+    // video hedefe yumuşak yaklaşır; önceki atlama bitmeden yenisi istenmez (telefonda çözücü tıkanmasın)
+    if (video.duration && !video.seeking && Math.abs(hedef - akis) > 0.04) {
+      akis += (hedef - akis) * 0.35;
+      if (Math.abs(hedef - akis) < 0.05) akis = hedef;
+      video.currentTime = akis;
     }
     if (calisiyor) requestAnimationFrame(kare);
   };
   if ('IntersectionObserver' in window) {
     asamaGoster(1);
-    video.addEventListener('loadeddata', () => { sahne.classList.add('video-hazir'); son = -1; });
+    video.addEventListener('loadeddata', () => { sahne.classList.add('video-hazir'); sonY = -1; });
+    olc();
     // aralık isteği desteklemeyen sunucuda da ileri-geri sarılsın diye film bellekten oynatılır
     const yukle = () => fetch(video.parentElement.clientWidth * (devicePixelRatio || 1) > 900 ? video.dataset.buyuk : video.dataset.kucuk)
       .then(r => r.ok ? r.blob() : Promise.reject()).then(b => { video.src = URL.createObjectURL(b); }).catch(() => {});
@@ -49,7 +58,7 @@
     // iOS Safari hiç oynatılmamış videoda kare atlamayı göstermez: ilk dokunuşta bir kez oynat-durdur
     const ac = () => { const p = video.play(); if (p) p.then(() => video.pause()).catch(() => {}); };
     addEventListener('touchstart', ac, { once: true, passive: true });
-    new IntersectionObserver(e => { calisiyor = e[0].isIntersecting; if (calisiyor) requestAnimationFrame(kare); }).observe(film);
+    new IntersectionObserver(e => { const once = calisiyor; calisiyor = e[0].isIntersecting; if (calisiyor && !once) { olc(); requestAnimationFrame(kare); } }).observe(film);
   } else asamaGoster(5);
 
   // Bütçe cetveli

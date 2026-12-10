@@ -116,7 +116,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .film-liste li.aktif { color: var(--murekkep); }
 .film-liste li.aktif::before { background: var(--kopya); border-color: var(--kopya); color: var(--yazi-ters); }
 .film-pafta { margin: 0; position: relative; background: var(--beyaz); border: 1.5px solid var(--murekkep); padding: clamp(.5rem, 1vw, .85rem); box-shadow: 0 1px 0 var(--golge-ince), 0 12px 22px -12px var(--golge-derin); }
-.film-pafta::before, .film-pafta::after { content: ""; position: absolute; inset: 0; z-index: -1; border: 1px solid var(--cizgi-koyu); box-shadow: 0 10px 18px -12px var(--golge-derin); background: linear-gradient(var(--izgara-silik) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, var(--izgara-silik) 1px, transparent 1px) 0 0 / 24px 24px, var(--beyaz); transition: transform .2s linear; }
+.film-pafta::before, .film-pafta::after { content: ""; position: absolute; inset: 0; z-index: -1; border: 1px solid var(--cizgi-koyu); box-shadow: 0 10px 18px -12px var(--golge-derin); background: linear-gradient(var(--izgara-silik) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, var(--izgara-silik) 1px, transparent 1px) 0 0 / 24px 24px, var(--beyaz); will-change: transform; }
 .film-pafta::before { transform: translate(calc(10px + var(--p) * 10px), calc(10px - var(--p) * 8px)) rotate(.3deg); }
 .film-pafta::after { transform: translate(calc(20px + var(--p) * 20px), calc(20px - var(--p) * 16px)) rotate(.6deg); }
 .film-ekran { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--kagit-2); }
