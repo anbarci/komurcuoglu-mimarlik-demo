@@ -126,8 +126,24 @@
     $('.proje-buyut').addEventListener('click', () => window.open(ana.src, '_blank', 'noopener'));
   }
 
-  // WhatsApp mesajı
+  // WhatsApp mesajı: doldurdukça önizlenir
   const form = $('#mesaj');
+  const mesaj = () => {
+    const d = new FormData(form);
+    return [
+      'Merhaba Mehmet Bey, web sitenizden yazıyorum.',
+      `İstediğim: ${d.get('is')}`,
+      `Arsa: ${d.get('arsa')}`,
+      d.get('yer').trim() ? `Yer: ${d.get('yer').trim()}` : '',
+      d.get('m2') ? `Yaklaşık alan: ${d.get('m2')} m²` : '',
+      d.get('not').trim() ? `Not: ${d.get('not').trim()}` : ''
+    ].filter(Boolean).join('\n');
+  };
+  const onizle = () => { $('#onizleme').textContent = mesaj(); };
+  form.addEventListener('input', onizle);
+  form.addEventListener('change', onizle);
+  m2.addEventListener('input', onizle);
+  onizle();
   form.addEventListener('submit', e => {
     e.preventDefault();
     const yer = $('#f-yer');
@@ -135,15 +151,6 @@
     yer.setAttribute('aria-invalid', String(bos));
     $('#f-yer-hata').hidden = !bos;
     if (bos) { yer.setAttribute('aria-describedby', 'f-yer-hata'); yer.focus(); return; }
-    const d = new FormData(form);
-    const satir = [
-      'Merhaba Mehmet Bey, web sitenizden yazıyorum.',
-      `İstediğim: ${d.get('is')}`,
-      `Arsa: ${d.get('arsa')}`,
-      `Yer: ${d.get('yer').trim()}`,
-      d.get('m2') ? `Yaklaşık alan: ${d.get('m2')} m²` : '',
-      d.get('not').trim() ? `Not: ${d.get('not').trim()}` : ''
-    ].filter(Boolean).join('\n');
-    window.open(`https://wa.me/${TEL}?text=${encodeURIComponent(satir)}`, '_blank', 'noopener');
+    window.open(`https://wa.me/${TEL}?text=${encodeURIComponent(mesaj())}`, '_blank', 'noopener');
   });
 })();

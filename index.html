@@ -208,25 +208,18 @@
       <h2 id="iletisim-baslik">Arsanızı konuşalım</h2>
       <a class="tel-buyuk" href="tel:+905455585588">0545 558 55 88</a>
       <ul class="kunye">
-        <li><svg class="ik" aria-hidden="true"><use href="#i-map-pin"/></svg>Denizli Merkez, Türkiye geneli hizmet</li>
+        <li><svg class="ik" aria-hidden="true"><use href="#i-map-pin"/></svg>Denizli Merkez, Türkiye geneli</li>
         <li><svg class="ik" aria-hidden="true"><use href="#i-brand-instagram"/></svg><a href="https://www.instagram.com/komurcuoglu_mimarlik/" rel="noopener" target="_blank">@komurcuoglu_mimarlik</a></li>
       </ul>
     </div>
     <form class="mesaj" id="mesaj" novalidate>
-      <p class="mesaj-bas">WhatsApp mesajı</p>
-      <div class="alan">
-        <label for="f-is">Ne yaptırmak istiyorsunuz?</label>
-        <select id="f-is" name="is">
-          <option>Hafif çelik ev / villa</option>
-          <option>Tiny house</option>
-          <option>Köy evi restorasyonu</option>
-          <option>İç mekân tasarımı</option>
-        </select>
-      </div>
-      <fieldset class="alan secim">
-        <legend>Arsanız var mı?</legend>
-        <label><input type="radio" name="arsa" value="Arsam var" checked>Var</label>
-        <label><input type="radio" name="arsa" value="Arsa arıyorum">Arıyorum</label>
+      <fieldset class="secim">
+        <legend>Ne yaptıracaksınız?</legend>
+        <label class="cip"><input type="radio" name="is" value="Hafif çelik ev / villa" checked><span>Çelik ev, villa</span></label><label class="cip"><input type="radio" name="is" value="Tiny house"><span>Tiny house</span></label><label class="cip"><input type="radio" name="is" value="Köy evi restorasyonu"><span>Restorasyon</span></label><label class="cip"><input type="radio" name="is" value="İç mekân tasarımı"><span>İç mekân</span></label>
+      </fieldset>
+      <fieldset class="secim">
+        <legend>Arsa</legend>
+        <label class="cip"><input type="radio" name="arsa" value="Arsam var" checked><span>Var</span></label><label class="cip"><input type="radio" name="arsa" value="Arsa arıyorum"><span>Arıyorum</span></label>
       </fieldset>
       <div class="alan-cift">
         <div class="alan">
@@ -240,10 +233,11 @@
         </div>
       </div>
       <div class="alan">
-        <label for="f-not">Notunuz</label>
-        <textarea id="f-not" name="not" rows="3"></textarea>
+        <label for="f-not">Not</label>
+        <textarea id="f-not" name="not" rows="2"></textarea>
       </div>
-      <button class="dugme dugme-wp" type="submit"><svg class="ik" aria-hidden="true"><use href="#i-brand-whatsapp"/></svg>WhatsApp’ta aç</button>
+      <div class="onizleme" aria-hidden="true"><p id="onizleme"></p></div>
+      <button class="dugme dugme-wp" type="submit"><svg class="ik" aria-hidden="true"><use href="#i-brand-whatsapp"/></svg>WhatsApp’ta gönder</button>
     </form>
   </div>
 </section>
