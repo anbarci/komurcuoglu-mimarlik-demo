@@ -46,6 +46,9 @@
     const yukle = () => fetch(video.parentElement.clientWidth * (devicePixelRatio || 1) > 900 ? video.dataset.buyuk : video.dataset.kucuk)
       .then(r => r.ok ? r.blob() : Promise.reject()).then(b => { video.src = URL.createObjectURL(b); }).catch(() => {});
     document.readyState === 'complete' ? yukle() : addEventListener('load', yukle);
+    // iOS Safari hiç oynatılmamış videoda kare atlamayı göstermez: ilk dokunuşta bir kez oynat-durdur
+    const ac = () => { const p = video.play(); if (p) p.then(() => video.pause()).catch(() => {}); };
+    addEventListener('touchstart', ac, { once: true, passive: true });
     new IntersectionObserver(e => { calisiyor = e[0].isIntersecting; if (calisiyor) requestAnimationFrame(kare); }).observe(film);
   } else asamaGoster(5);
 
