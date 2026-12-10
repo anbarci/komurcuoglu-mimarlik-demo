@@ -4,17 +4,50 @@
   const TEL = '905455585588';
   const tl = n => Math.round(n).toLocaleString('tr-TR');
 
-  // Duvar kesiti
+  // Duvar kesiti: ekrana girince katmanlar dıştan içe ayrılır
   const cizim = $('.cizim');
-  const sec = k => {
-    cizim.dataset.aktif = k;
-    $$('.katmanlar button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k)));
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const io = new IntersectionObserver(e => { if (e[0].isIntersecting) { cizim.classList.remove('kapali'); io.disconnect(); } }, { threshold: .45 });
+    io.observe(cizim);
+  } else cizim.classList.remove('kapali');
+
+  // Kaydırmalı giriş filmi: ilk 1/9 tasarım (pafta), kalanı video ileri-geri sarılır.
+  const film = $('.film');
+  const sahne = $('.film-sahne');
+  const liste = $$('.film-liste li');
+  const video = $('.film-video');
+  const sinir = [3.5, 10.5, 17];
+  const asamaGoster = n => {
+    if (sahne.dataset.asama === String(n)) return;
+    sahne.dataset.asama = n;
+    liste.forEach((li, i) => { li.classList.toggle('aktif', i === n - 1); li.classList.toggle('gecti', i < n - 1); i === n - 1 ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current'); });
   };
-  $$('.katmanlar button').forEach(b => {
-    b.addEventListener('click', () => sec(b.dataset.k));
-    b.addEventListener('mouseenter', () => sec(b.dataset.k));
-  });
-  $$('.cizim [data-k]').forEach(g => g.addEventListener('click', () => sec(g.dataset.k)));
+  let calisiyor = false, son = -1;
+  const kare = () => {
+    const r = film.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, -r.top / (film.offsetHeight - sahne.offsetHeight)));
+    if (p !== son) {
+      son = p;
+      sahne.style.setProperty('--p', p.toFixed(3));
+      const v = p < 1 / 9 ? -1 : (p - 1 / 9) / (8 / 9);
+      if (v < 0) asamaGoster(1);
+      else if (video.duration) {
+        const t = v * (video.duration - 0.05);
+        if (Math.abs(video.currentTime - t) > 0.03) video.currentTime = t;
+        asamaGoster(2 + sinir.filter(x => t >= x).length);
+      } else asamaGoster(Math.min(5, 2 + Math.floor(v * 4)));
+    }
+    if (calisiyor) requestAnimationFrame(kare);
+  };
+  if ('IntersectionObserver' in window) {
+    asamaGoster(1);
+    video.addEventListener('loadeddata', () => { sahne.classList.add('video-hazir'); son = -1; });
+    // aralık isteği desteklemeyen sunucuda da ileri-geri sarılsın diye film bellekten oynatılır
+    const yukle = () => fetch(video.parentElement.clientWidth * (devicePixelRatio || 1) > 900 ? video.dataset.buyuk : video.dataset.kucuk)
+      .then(r => r.ok ? r.blob() : Promise.reject()).then(b => { video.src = URL.createObjectURL(b); }).catch(() => {});
+    document.readyState === 'complete' ? yukle() : addEventListener('load', yukle);
+    new IntersectionObserver(e => { calisiyor = e[0].isIntersecting; if (calisiyor) requestAnimationFrame(kare); }).observe(film);
+  } else asamaGoster(5);
 
   // Bütçe cetveli
   const m2 = $('#m2');
@@ -24,7 +57,8 @@
     $('#tl-deger').textContent = tl(m2.value * birim);
     m2.setAttribute('aria-valuetext', `${m2.value} metrekare, yaklaşık ${tl(m2.value * birim)} lira`);
   };
-  m2.addEventListener('input', hesapla);
+  m2.addEventListener('input', () => { hesapla(); $('#f-m2').value = m2.value; });
+  $('#f-m2').value = m2.value;
   hesapla();
 
   // Galeri süzgeci
@@ -32,7 +66,16 @@
   const tumu = $('#tumu');
   let acildi = false;
   galeri.classList.add('kisa');
-  tumu.addEventListener('click', () => { acildi = true; galeri.classList.remove('kisa'); tumu.hidden = true; });
+  // 3 sütunda son satır boş kalmasın: gerekirse ilk görünenler 2 satır kaplar; 2 sütunda tek kalan son kare tam genişlik.
+  const duzenle = () => {
+    const gor = $$('li', galeri).filter(li => !li.hidden && !(galeri.classList.contains('kisa') && li.classList.contains('fazla')));
+    $$('li', galeri).forEach(li => li.classList.remove('buyuk', 'tek-son'));
+    const n = gor.length, buyuk = (3 - n % 3) % 3;
+    gor.slice(0, buyuk).forEach(li => li.classList.add('buyuk'));
+    if (n % 2) gor[n - 1].classList.add('tek-son');
+  };
+  duzenle();
+  tumu.addEventListener('click', () => { acildi = true; galeri.classList.remove('kisa'); tumu.hidden = true; duzenle(); });
   $$('.suzgec button').forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.kat;
     $$('.suzgec button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -40,6 +83,7 @@
     const kisa = k === 'hepsi' && !acildi;
     galeri.classList.toggle('kisa', kisa);
     tumu.hidden = !kisa;
+    duzenle();
   }));
 
   // Işık kutusu
@@ -52,7 +96,8 @@
     const img = $('img', l[sira]);
     $('#isik-img').src = img.src;
     $('#isik-img').alt = img.alt;
-    $('#isik-yazi').textContent = $('p', l[sira]).textContent;
+    const p = $('p', l[sira]);
+    $('#isik-yazi').textContent = `${$('strong', p).textContent}, ${p.lastChild.textContent.trim()} (${sira + 1} / ${l.length})`;
   };
   if (typeof isik.showModal === 'function') {
     $$('.kare', galeri).forEach(b => b.addEventListener('click', () => {
