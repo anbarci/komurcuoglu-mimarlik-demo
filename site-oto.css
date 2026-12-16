@@ -174,11 +174,23 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .cizim .yon { font-size: 16px; font-weight: 600; fill: var(--gri); }
 .rozet circle { fill: var(--beyaz); stroke: var(--murekkep); stroke-width: 2; }
 .rozet text { font-size: 18px; font-weight: 700; }
-/* katmanlar içten dışa sırayla hızlıca gelip duvarı kurar: iç yüzey, çelik, taş yünü, OSB, taş */
-.katman { transition: transform .42s cubic-bezier(.25, 1.35, .5, 1), opacity .2s ease; transition-delay: calc((4 - var(--i)) * 150ms); }
-.rozet { transition: transform .3s cubic-bezier(.25, 1.5, .5, 1), opacity .2s ease; transition-delay: calc((4 - var(--i)) * 150ms + 260ms); transform-box: fill-box; transform-origin: center; }
-.cizim.kapali .katman { opacity: 0; transform: translate(-140px, 70px); }
-.cizim.kapali .rozet { opacity: 0; transform: scale(.4); }
+/* katmanlar sağdan sırayla gelip öncekine çarparak oturur, sonunda bitişik tek duvar olur */
+.katman, .rozet { --dx: 0px; --dy: 0px; transform: translate(var(--dx), var(--dy)); }
+[data-k="celik"] { --dx: 11.1px; --dy: -7.5px; }
+[data-k="yun"] { --dx: 22.3px; --dy: -15.1px; }
+[data-k="osb"] { --dx: 33.5px; --dy: -22.7px; }
+[data-k="tas"] { --dx: 44.7px; --dy: -30.3px; }
+.cizim.kapali .katman, .cizim.kapali .rozet { opacity: 0; }
+.cizim:not(.kapali) .katman { animation: tak .46s cubic-bezier(.3, .9, .35, 1) both; animation-delay: calc((4 - var(--i)) * 230ms); }
+.cizim:not(.kapali) .rozet { animation: rozet-gel .25s ease-out both; animation-delay: calc(4 * 230ms + 460ms + var(--i) * 60ms); }
+@keyframes tak {
+  0% { opacity: 0; transform: translate(calc(var(--dx) + 420px), var(--dy)); }
+  12% { opacity: 1; }
+  62% { transform: translate(calc(var(--dx) - 7px), var(--dy)); }
+  80% { transform: translate(calc(var(--dx) + 3px), var(--dy)); }
+  100% { opacity: 1; transform: translate(var(--dx), var(--dy)); }
+}
+@keyframes rozet-gel { from { opacity: 0; } to { opacity: 1; } }
 .katman-anahtar { list-style: none; margin: 1.25rem 0 0; padding: 0; counter-reset: k; display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; }
 .katman-anahtar li { counter-increment: k; display: flex; align-items: center; gap: .5rem; font-weight: 600; }
 .katman-anahtar li::before { content: counter(k); width: 1.6rem; height: 1.6rem; display: grid; place-items: center; border: 2px solid var(--murekkep); border-radius: 50%; font-size: .8rem; }
