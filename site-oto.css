@@ -343,7 +343,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .film-yazi { gap: .75rem; }
   .film-liste { order: 0; }
   .film-liste li { padding: .4rem 0; }
-  .film-yazi { display: none; }
+  .film-ic { display: none; }
   .antet { grid-template-columns: 1fr 1fr; }
   .antet div { border-bottom: 1px solid var(--murekkep); }
   .antet div:nth-child(2n) { border-right: 0; }
