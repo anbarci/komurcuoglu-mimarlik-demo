@@ -35,11 +35,11 @@
     };
     const oynat = () => setTimeout(() => {
       sahne.classList.add('video-hazir');
-      video.playbackRate = 2;
+      video.playbackRate = 4;
       video.play().then(() => requestAnimationFrame(kare)).catch(bitir);
     }, Math.max(0, CIZIM * 1000 - (performance.now() - acilis)));
     video.addEventListener('ended', bitir);
-    video.defaultPlaybackRate = video.playbackRate = 2;
+    video.defaultPlaybackRate = video.playbackRate = 4;
     video.src = video.dataset.buyuk;
     video.readyState >= 3 ? oynat() : video.addEventListener('canplay', oynat, { once: true });
   }
