@@ -182,7 +182,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 [data-k="tas"] { --dx: 44.7px; --dy: -30.3px; }
 .cizim.kapali .katman, .cizim.kapali .rozet { opacity: 0; }
 .cizim:not(.kapali) .katman { animation: tak .46s cubic-bezier(.3, .9, .35, 1) both; animation-delay: calc((4 - var(--i)) * 230ms); }
-.cizim:not(.kapali) .rozet { animation: rozet-gel .25s ease-out both; animation-delay: calc(4 * 230ms + 460ms + var(--i) * 60ms); }
+.cizim .rozet { display: none; }
 @keyframes tak {
   0% { opacity: 0; transform: translate(calc(var(--dx) + 420px), var(--dy)); }
   12% { opacity: 1; }
