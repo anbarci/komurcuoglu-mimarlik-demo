@@ -344,6 +344,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .film-liste { order: 0; }
   .film-liste li { padding: .4rem 0; }
   .film-ic { display: none; }
+  .film-sahne { height: calc(60svh - var(--ust)); min-height: 360px; }
+  .film-ekran { position: absolute; inset: 0; aspect-ratio: auto; }
+  .film-ekran .kare { object-position: 50% 62%; }
   .antet { grid-template-columns: 1fr 1fr; }
   .antet div { border-bottom: 1px solid var(--murekkep); }
   .antet div:nth-child(2n) { border-right: 0; }

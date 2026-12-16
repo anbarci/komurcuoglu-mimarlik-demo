@@ -40,7 +40,7 @@
     }, Math.max(0, CIZIM * 1000 - (performance.now() - acilis)));
     video.addEventListener('ended', bitir);
     video.defaultPlaybackRate = video.playbackRate = 2;
-    video.src = innerWidth > 900 ? video.dataset.buyuk : video.dataset.kucuk;
+    video.src = video.dataset.buyuk;
     video.readyState >= 3 ? oynat() : video.addEventListener('canplay', oynat, { once: true });
   }
 
