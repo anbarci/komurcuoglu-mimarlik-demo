@@ -11,55 +11,45 @@
     io.observe(cizim);
   } else cizim.classList.remove('kapali');
 
-  // Kaydırmalı giriş filmi: ilk 1/9 tasarım (pafta), kalanı video ileri-geri sarılır.
-  const film = $('.film');
+  // Giriş filmi: sayfa açılınca kendiliğinden oynar; çizim, ardından yapım videosu, sonda bitmiş ev, sonra başa döner.
   const sahne = $('.film-sahne');
   const liste = $$('.film-liste li');
   const video = $('.film-video');
   const sinir = [3.5, 10.5, 17];
+  const CIZIM = 3, SON = 3;
   const asamaGoster = n => {
     if (sahne.dataset.asama === String(n)) return;
     sahne.dataset.asama = n;
     liste.forEach((li, i) => { li.classList.toggle('aktif', i === n - 1); li.classList.toggle('gecti', i < n - 1); i === n - 1 ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current'); });
   };
-  const pafta = $('.film-pafta');
-  let calisiyor = false, sonY = -1, ust = 0, yol = 1, hedef = 0, akis = 0;
-  const olc = () => { ust = film.getBoundingClientRect().top + scrollY; yol = Math.max(1, film.offsetHeight - sahne.offsetHeight); sonY = -1; };
-  addEventListener('resize', olc, { passive: true });
-  const kare = () => {
-    const y = scrollY;
-    if (y !== sonY) {
-      sonY = y;
-      const p = Math.min(1, Math.max(0, (y - ust) / yol));
-      pafta.style.setProperty('--p', p.toFixed(3));
-      const v = p < 1 / 9 ? -1 : (p - 1 / 9) / (8 / 9);
-      if (v < 0) { asamaGoster(1); hedef = 0; }
-      else if (video.duration) {
-        hedef = v * (video.duration - 0.05);
-        asamaGoster(2 + sinir.filter(x => hedef >= x).length);
-      } else asamaGoster(Math.min(5, 2 + Math.floor(v * 4)));
-    }
-    // video hedefe yumuşak yaklaşır; önceki atlama bitmeden yenisi istenmez (telefonda çözücü tıkanmasın)
-    if (video.duration && !video.seeking && Math.abs(hedef - akis) > 0.04) {
-      akis += (hedef - akis) * 0.35;
-      if (Math.abs(hedef - akis) < 0.05) akis = hedef;
-      video.currentTime = akis;
-    }
-    if (calisiyor) requestAnimationFrame(kare);
-  };
-  if ('IntersectionObserver' in window) {
+  const sessiz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (sessiz || !('IntersectionObserver' in window)) asamaGoster(5);
+  else {
     asamaGoster(1);
-    video.addEventListener('loadeddata', () => { sahne.classList.add('video-hazir'); sonY = -1; });
-    olc();
-    // aralık isteği desteklemeyen sunucuda da ileri-geri sarılsın diye film bellekten oynatılır
-    const yukle = () => fetch(video.parentElement.clientWidth * (devicePixelRatio || 1) > 900 ? video.dataset.buyuk : video.dataset.kucuk)
+    let gorunur = false, baslangic = performance.now();
+    const kare = simdi => {
+      const sure = video.duration || 0, gecen = (simdi - baslangic) / 1000;
+      let p;
+      if (gecen < CIZIM || !sure) { asamaGoster(1); p = Math.min(gecen, CIZIM) / (CIZIM + sure + SON || 1); if (!video.paused) video.pause(); }
+      else if (!video.ended && gecen < CIZIM + sure) {
+        if (video.paused) video.play().catch(() => {});
+        asamaGoster(2 + sinir.filter(x => video.currentTime >= x).length);
+        p = (CIZIM + video.currentTime) / (CIZIM + sure + SON);
+      } else if (gecen < CIZIM + sure + SON) { asamaGoster(5); p = 1; }
+      else { video.pause(); video.currentTime = 0; baslangic = simdi; p = 0; }
+      sahne.style.setProperty('--p', p.toFixed(3));
+      if (gorunur) requestAnimationFrame(kare);
+    };
+    video.addEventListener('loadeddata', () => { sahne.classList.add('video-hazir'); baslangic = performance.now(); });
+    const yukle = () => fetch(innerWidth * (devicePixelRatio || 1) > 900 ? video.dataset.buyuk : video.dataset.kucuk)
       .then(r => r.ok ? r.blob() : Promise.reject()).then(b => { video.src = URL.createObjectURL(b); }).catch(() => {});
-    document.readyState === 'complete' ? yukle() : addEventListener('load', yukle);
-    // iOS Safari hiç oynatılmamış videoda kare atlamayı göstermez: ilk dokunuşta bir kez oynat-durdur
-    const ac = () => { const p = video.play(); if (p) p.then(() => video.pause()).catch(() => {}); };
-    addEventListener('touchstart', ac, { once: true, passive: true });
-    new IntersectionObserver(e => { const once = calisiyor; calisiyor = e[0].isIntersecting; if (calisiyor && !once) { olc(); requestAnimationFrame(kare); } }).observe(film);
-  } else asamaGoster(5);
+    yukle();
+    new IntersectionObserver(e => {
+      const once = gorunur; gorunur = e[0].isIntersecting;
+      if (gorunur && !once) requestAnimationFrame(kare);
+      if (!gorunur) video.pause();
+    }).observe(sahne);
+  }
 
   // Bütçe cetveli
   const m2 = $('#m2');
