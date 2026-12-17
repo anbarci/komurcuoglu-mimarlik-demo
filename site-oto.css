@@ -477,3 +477,4 @@ button, input, select, textarea { font: inherit; color: inherit; }
 #arsa-svg .olcek path { stroke: #fff; stroke-width: 1.5; fill: none; }
 #arsa-svg .olcek text { fill: #fff; }
 #arsa-svg .ev-yazi.disarida { paint-order: stroke; stroke: rgba(0,0,0,.6); stroke-width: 3px; }
+.arsa .plan { margin: .8rem 0 0; scroll-margin-top: 110px; }

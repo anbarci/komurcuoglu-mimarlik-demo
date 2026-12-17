@@ -284,7 +284,8 @@
         n = O.duzle(tapu.geometri.coordinates[0]); cekmeZ = null;
         $('#plan-svg').setAttribute('hidden', ''); $('#arsa-svg').removeAttribute('hidden');
         hesapla2();
-        if (matchMedia('(max-width: 760px)').matches) $('.plan').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        // telefonda çizim formun çok üstünde kalıyor: sonucun hemen üstüne taşınır
+        if (matchMedia('(max-width: 760px)').matches) { $('#a-durum').after($('.plan')); $('.plan').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       } catch (err) { durum(err.message, true); }
     });
     ['#a-cekme', '#a-taks', '#a-emsal'].forEach(id => $(id).addEventListener('input', hesapla2));
