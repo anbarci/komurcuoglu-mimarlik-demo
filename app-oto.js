@@ -4,54 +4,34 @@
   const TEL = '905455585588';
   const tl = n => Math.round(n).toLocaleString('tr-TR');
 
-  // Duvar filmi: ekrana girince bir kez oynar, son karede (taş kaplı duvar) kalır
+  // Duvar filmi: ekrana girince bir kez oynayan animasyonlu resim yüklenir, son karede (taş kaplı duvar) kalır
   const duvar = $('.duvar-video');
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) duvar.addEventListener('loadeddata', () => { duvar.currentTime = duvar.duration; }, { once: true });
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) duvar.src = 'img/duvar-son.jpg';
   else new IntersectionObserver((e, o) => {
     if (!e[0].isIntersecting) return;
     o.disconnect();
-    duvar.play().catch(() => {
-      duvar.poster = 'img/duvar-son.jpg';
-      ['touchend', 'click'].forEach(t => addEventListener(t, () => duvar.play().catch(() => {}), { once: true, passive: true }));
-    });
-  }, { threshold: .5 }).observe(duvar);
+    const r = new Image();
+    r.onload = () => { duvar.src = r.src; };
+    r.src = duvar.dataset.src;
+  }, { threshold: .4 }).observe(duvar);
 
-  // Giriş filmi: sayfa açılınca çizim görünür, video hazır olunca bir kez oynar ve bitmiş evde kalır.
+  // Giriş filmi: sayfa açılınca çizim görünür; ardından bir kez oynayan animasyonlu resim yüklenir, bitmiş evde kalır
   const sahne = $('.film-sahne');
-  const liste = $$('.film-liste li');
-  const video = $('.film-video');
-  const sinir = [3.5, 10.5, 17];
+  const film = $('.film-video');
   const CIZIM = 1.2;
-  const asamaGoster = n => {
-    if (sahne.dataset.asama === String(n)) return;
-    sahne.dataset.asama = n;
-    liste.forEach((li, i) => { li.classList.toggle('aktif', i === n - 1); li.classList.toggle('gecti', i < n - 1); i === n - 1 ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current'); });
-  };
-  const bitir = () => { asamaGoster(5); sahne.style.setProperty('--p', 1); };
+  const bitir = () => { sahne.dataset.asama = 5; };
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) bitir();
   else {
-    asamaGoster(1);
+    sahne.dataset.asama = 1;
     const acilis = performance.now();
-    const kare = () => {
-      const sure = video.duration || 1;
-      asamaGoster(2 + sinir.filter(x => video.currentTime >= x).length);
-      sahne.style.setProperty('--p', (video.currentTime / sure).toFixed(3));
-      if (!video.ended) requestAnimationFrame(kare);
-    };
-    const basla = () => { sahne.classList.add('video-hazir'); video.playbackRate = 4; requestAnimationFrame(kare); };
-    // iOS Safari veriyi ancak play() çağrılınca indirir: hemen oynat-durdur ile ısıt, çizim süresi dolunca baştan oynat
-    const dokununca = () => { video.currentTime = 0; video.play().then(basla).catch(() => {}); };
-    video.addEventListener('ended', bitir);
-    video.defaultPlaybackRate = video.playbackRate = 4;
-    video.src = video.dataset.buyuk;
-    video.play().then(() => {
-      video.pause();
-      setTimeout(() => { video.currentTime = 0; video.play().then(basla).catch(bitir); }, Math.max(0, CIZIM * 1000 - (performance.now() - acilis)));
-    }).catch(() => {
-      // düşük güç modu gibi otomatik oynatma kapalıysa bitmiş ev görünür, ilk dokunuşta film oynar
+    const r = new Image();
+    r.onload = () => setTimeout(() => {
+      film.src = r.src;
+      sahne.classList.add('video-hazir');
       bitir();
-      ['touchend', 'click'].forEach(t => addEventListener(t, dokununca, { once: true, passive: true }));
-    });
+    }, Math.max(0, CIZIM * 1000 - (performance.now() - acilis)));
+    r.onerror = bitir;
+    r.src = film.dataset.src;
   }
 
   // Bütçe cetveli
