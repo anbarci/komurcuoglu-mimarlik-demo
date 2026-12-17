@@ -182,13 +182,15 @@
       sec.disabled = false;
     };
     const il = $('#a-il'), ilce = $('#a-ilce'), mah = $('#a-mah');
+    // plan, cetvel ve fiyat arsa gösterilince açılır
+    const ac = () => $('.fiyat-ic').classList.remove('bekliyor');
     let yuklendi = false, n = null, z = null, cekmeZ = null, tapu = null;
     // il listesi bölüme yaklaşınca yüklenir, Denizli seçili gelir
     new IntersectionObserver(async (e, o) => {
       if (!e[0].isIntersecting || yuklendi) return;
       yuklendi = true; o.disconnect();
       try { doldur(il, await getir({ t: 'il' }), 'İl seçin'); il.value = '42'; il.dispatchEvent(new Event('change')); }
-      catch (err) { durum(err.message, true); }
+      catch (err) { durum(err.message, true); ac(); } // sorgu çalışmıyorsa cetvel yine kullanılsın
     }, { rootMargin: '600px' }).observe(arsaForm);
     il.addEventListener('change', async () => {
       ilce.disabled = mah.disabled = true; mah.replaceChildren();
@@ -287,6 +289,7 @@
         if (!tapu.geometri || tapu.geometri.type !== 'Polygon') throw new Error('Bu parselin çizimi alınamadı');
         n = O.duzle(tapu.geometri.coordinates[0]); cekmeZ = null;
         $('#plan-svg').setAttribute('hidden', ''); $('#arsa-svg').removeAttribute('hidden');
+        ac();
         durum('');
         hesapla2();
         // seçili alan arsaya sığmıyorsa cetvel sığan en büyük eve çekilir

@@ -521,3 +521,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) { .dugme:hover { transform: none; } }
 .alan > label { padding-left: .9rem; }
 .onizleme { border-left: 0; border-radius: var(--kose-ic); box-shadow: inset 0 1px 3px rgba(28, 33, 36, .10); }
+.fiyat-ic.bekliyor > .plan, .fiyat-ic.bekliyor > .hesap { display: none; }
+.fiyat-ic > .plan, .fiyat-ic > .hesap { animation: arsa-acil .45s ease-out both; }
+.fiyat-ic > .hesap { animation-delay: .08s; }
+@keyframes arsa-acil { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .fiyat-ic > .plan, .fiyat-ic > .hesap { animation: none; } }
