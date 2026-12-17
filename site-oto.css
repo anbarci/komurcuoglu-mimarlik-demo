@@ -168,6 +168,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* kesit */
 .kesit { padding: clamp(4rem, 9vw, 7rem) 0; }
+.duvar-film { margin-top: 2rem; }
+.duvar-video { display: block; width: 100%; max-width: calc(66vh * 16 / 9); margin-inline: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; background: var(--kagit-2); box-shadow: 0 1px 0 var(--golge-ince), 0 24px 44px -28px var(--golge-derin); }
 .cizim { margin-top: 2rem; background: var(--beyaz); border: 1.5px solid var(--murekkep); padding: clamp(.75rem, 3vw, 2.5rem); box-shadow: 0 28px 50px -30px var(--golge-derin); }
 .cizim svg { display: block; width: 100%; height: auto; max-height: 62vh; margin: 0 auto; overflow: visible; }
 .cizim text { font: 600 14px var(--yazi); fill: var(--murekkep); }

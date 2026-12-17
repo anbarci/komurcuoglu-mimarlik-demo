@@ -4,12 +4,10 @@
   const TEL = '905455585588';
   const tl = n => Math.round(n).toLocaleString('tr-TR');
 
-  // Duvar kesiti: ekrana girince katmanlar dıştan içe ayrılır
-  const cizim = $('.cizim');
-  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const io = new IntersectionObserver(e => { if (e[0].isIntersecting) { cizim.classList.remove('kapali'); io.disconnect(); } }, { threshold: .45 });
-    io.observe(cizim);
-  } else cizim.classList.remove('kapali');
+  // Duvar filmi: ekrana girince bir kez oynar, son karede (taş kaplı duvar) kalır
+  const duvar = $('.duvar-video');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) duvar.addEventListener('loadeddata', () => { duvar.currentTime = duvar.duration; }, { once: true });
+  else new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { duvar.play().catch(() => {}); o.disconnect(); } }, { threshold: .5 }).observe(duvar);
 
   // Giriş filmi: sayfa açılınca çizim görünür, video hazır olunca bir kez oynar ve bitmiş evde kalır.
   const sahne = $('.film-sahne');
