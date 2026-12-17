@@ -242,7 +242,8 @@
       const kaynak = el('text', { class: 'kaynak', x: 412, y: 294, 'text-anchor': 'end' }); kaynak.textContent = 'Uydu: Esri, Maxar'; parca.push(kaynak);
       const A = Number(m2.value), yer = O.sigdir(z, A);
       if (yer) {
-        parca.push(el('rect', { class: 'ev', x: ox + yer.x * s, y: oy + yer.y * s, width: yer.g * s, height: yer.d * s }));
+        const kutu = { x: ox + yer.x * s, y: oy + yer.y * s, width: yer.g * s, height: yer.d * s };
+        parca.push(el('image', { ...kutu, class: 'ev-cati', href: yer.g >= yer.d ? 'img/cati.webp' : 'img/cati-dikey.webp', preserveAspectRatio: 'none' }), el('rect', { ...kutu, class: 'ev' }));
         const kucuk = yer.g * s < 70, t = el('text', { class: 'ev-yazi' + (kucuk ? ' disarida' : ''), x: ox + (yer.x + yer.g / 2) * s, y: oy + (kucuk ? yer.y * s - 8 : (yer.y + yer.d / 2) * s), 'text-anchor': 'middle', dy: kucuk ? '0' : '.35em' }); t.textContent = A + ' m²'; parca.push(t);
       }
       const bes = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find(v => v * s >= 60) ?? 1000, cubuk = bes * s;
