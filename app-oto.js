@@ -7,7 +7,14 @@
   // Duvar filmi: ekrana girince bir kez oynar, son karede (taş kaplı duvar) kalır
   const duvar = $('.duvar-video');
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) duvar.addEventListener('loadeddata', () => { duvar.currentTime = duvar.duration; }, { once: true });
-  else new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { duvar.play().catch(() => {}); o.disconnect(); } }, { threshold: .5 }).observe(duvar);
+  else new IntersectionObserver((e, o) => {
+    if (!e[0].isIntersecting) return;
+    o.disconnect();
+    duvar.play().catch(() => {
+      duvar.poster = 'img/duvar-son.jpg';
+      ['touchend', 'click'].forEach(t => addEventListener(t, () => duvar.play().catch(() => {}), { once: true, passive: true }));
+    });
+  }, { threshold: .5 }).observe(duvar);
 
   // Giriş filmi: sayfa açılınca çizim görünür, video hazır olunca bir kez oynar ve bitmiş evde kalır.
   const sahne = $('.film-sahne');
@@ -31,15 +38,20 @@
       sahne.style.setProperty('--p', (video.currentTime / sure).toFixed(3));
       if (!video.ended) requestAnimationFrame(kare);
     };
-    const oynat = () => setTimeout(() => {
-      sahne.classList.add('video-hazir');
-      video.playbackRate = 4;
-      video.play().then(() => requestAnimationFrame(kare)).catch(bitir);
-    }, Math.max(0, CIZIM * 1000 - (performance.now() - acilis)));
+    const basla = () => { sahne.classList.add('video-hazir'); video.playbackRate = 4; requestAnimationFrame(kare); };
+    // iOS Safari veriyi ancak play() çağrılınca indirir: hemen oynat-durdur ile ısıt, çizim süresi dolunca baştan oynat
+    const dokununca = () => { video.currentTime = 0; video.play().then(basla).catch(() => {}); };
     video.addEventListener('ended', bitir);
     video.defaultPlaybackRate = video.playbackRate = 4;
     video.src = video.dataset.buyuk;
-    video.readyState >= 3 ? oynat() : video.addEventListener('canplay', oynat, { once: true });
+    video.play().then(() => {
+      video.pause();
+      setTimeout(() => { video.currentTime = 0; video.play().then(basla).catch(bitir); }, Math.max(0, CIZIM * 1000 - (performance.now() - acilis)));
+    }).catch(() => {
+      // düşük güç modu gibi otomatik oynatma kapalıysa bitmiş ev görünür, ilk dokunuşta film oynar
+      bitir();
+      ['touchend', 'click'].forEach(t => addEventListener(t, dokununca, { once: true, passive: true }));
+    });
   }
 
   // Bütçe cetveli
