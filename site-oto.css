@@ -451,3 +451,28 @@ button, input, select, textarea { font: inherit; color: inherit; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
 }
+
+/* arsa ölçümü: ada/parsel → ölçekli parsel çizimi */
+.arsa { border-top: 1px solid var(--cizgi); padding-top: .9rem; }
+.arsa summary { cursor: pointer; font-weight: 650; color: var(--kopya); min-height: 44px; display: flex; align-items: center; }
+.arsa-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; margin-top: .6rem; }
+.arsa-form .alan:first-child { grid-column: 1 / -1; }
+.arsa-form button { grid-column: 1 / -1; justify-self: start; }
+.arsa-durum { margin: .6rem 0 0; color: var(--gri); }
+.arsa-durum[data-hata] { color: var(--hata); }
+.arsa-sonuc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem 1rem; margin: .8rem 0; font-variant-numeric: tabular-nums; }
+.arsa-sonuc dt { font-size: .85rem; color: var(--gri); }
+.arsa-sonuc dd { margin: 0; font-weight: 700; font-size: 1.15rem; }
+.arsa-not { font-size: .88rem; color: var(--gri); margin: 0 0 .8rem; }
+#arsa-svg { background: var(--murekkep); }
+#arsa-svg .parsel-golge { fill: none; stroke: rgba(0,0,0,.55); stroke-width: 5; stroke-linejoin: round; }
+#arsa-svg .parsel { fill: rgba(255,255,255,.12); stroke: #fff; stroke-width: 2.5; stroke-linejoin: round; }
+#arsa-svg .kaynak { fill: #fff; font-size: 9px; font-weight: 500; opacity: .85; }
+#arsa-svg .yapilabilir { fill: rgba(255,255,255,.28); stroke: none; shape-rendering: crispEdges; }
+#arsa-svg .ev { fill: var(--kopya); stroke: #fff; stroke-width: 1.5; }
+#arsa-svg .ev.sigmaz { fill: var(--hata); }
+#arsa-svg text { font: 600 12px var(--yazi); fill: var(--kopya); font-variant-numeric: tabular-nums; }
+#arsa-svg .ev-yazi { fill: var(--beyaz); font-size: 14px; font-weight: 760; }
+#arsa-svg .olcek path { stroke: #fff; stroke-width: 1.5; fill: none; }
+#arsa-svg .olcek text { fill: #fff; }
+#arsa-svg .ev-yazi.disarida { paint-order: stroke; stroke: rgba(0,0,0,.6); stroke-width: 3px; }

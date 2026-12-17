@@ -86,7 +86,8 @@
 <section id="fiyat" class="fiyat" aria-labelledby="fiyat-baslik">
   <div class="kap fiyat-ic">
     <figure class="plan">
-      <svg viewBox="0 0 420 300" role="img" aria-label="Seçilen alana göre ölçekli ev planı">
+      <svg id="arsa-svg" viewBox="0 0 420 300" role="img" aria-label="Arsanın ölçekli çizimi ve içine yerleşen ev" hidden></svg>
+      <svg id="plan-svg" viewBox="0 0 420 300" role="img" aria-label="Seçilen alana göre ölçekli ev planı">
         <defs>
           <pattern id="p-m" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M14 0H0v14" fill="none" stroke="var(--izgara-silik)" stroke-width="1"/></pattern>
           <pattern id="p-5m" width="70" height="70" patternUnits="userSpaceOnUse"><rect width="70" height="70" fill="url(#p-m)"/><path d="M70 0H0v70" fill="none" stroke="var(--cizgi)" stroke-width="1"/></pattern>
@@ -110,6 +111,14 @@
         <div class="cetvel-olcek" aria-hidden="true"><span style="--v:100">100</span><span style="--v:150">150</span><span style="--v:200">200</span><span style="--v:250">250</span><span style="--v:300">300</span></div>
       </div>
       <output class="sonuc" for="m2" aria-live="polite"><span class="sonuc-m2"><b id="m2-deger">120</b> m²</span><span class="sonuc-tl">≈ <b id="tl-deger">4.800.000</b> TL</span><span class="kdv">KDV hariç</span></output>
+      <details class="arsa" id="arsa">
+        <summary>Arsanız varsa: ada / parsel ile ölçün</summary>
+        <form class="arsa-form" id="arsa-form" novalidate><div class="alan"><label for="a-il">İl</label><select id="a-il" required><option value="">Yükleniyor…</option></select></div><div class="alan"><label for="a-ilce">İlçe</label><select id="a-ilce" required disabled></select></div><div class="alan"><label for="a-mah">Mahalle / köy</label><select id="a-mah" required disabled></select></div><div class="alan"><label for="a-ada">Ada</label><input id="a-ada" inputmode="numeric" pattern="[0-9]+" required></div><div class="alan"><label for="a-parsel">Parsel</label><input id="a-parsel" inputmode="numeric" pattern="[0-9]+" required></div><div class="alan"><label for="a-cekme">Sınırdan çekme, m</label><input id="a-cekme" type="number" min="0" max="20" step="0.5" value="5"></div><div class="alan"><label for="a-taks">TAKS</label><input id="a-taks" type="number" min="0" max="1" step="0.01" placeholder="imar durumundan"></div><div class="alan"><label for="a-emsal">Emsal (KAKS)</label><input id="a-emsal" type="number" min="0" max="5" step="0.01" placeholder="imar durumundan"></div><button class="dugme dugme-cizgi" type="submit">Arsayı ölç</button></form>
+        <p class="arsa-durum" id="a-durum" role="status" aria-live="polite"></p>
+        <dl class="arsa-sonuc" id="a-sonuc" hidden><div><dt>Tapu alanı</dt><dd id="a-tapu"></dd></div><div><dt>Çekme sonrası kalan</dt><dd id="a-kalan"></dd></div><div><dt>Tek katta en büyük ev</dt><dd id="a-tek"></dd></div><div><dt>İki katta toplam</dt><dd id="a-iki"></dd></div></dl>
+        <p class="arsa-not" id="a-not" hidden>İmar durumu (TAKS, emsal, çekme) belediyeden alınır; girilmezse yalnız arsanın biçimi hesaba katılır.</p>
+        <button type="button" class="dugme dugme-ana" id="a-aktar" hidden>Bu alanı hesaba aktar</button>
+      </details>
       <a class="dugme dugme-ana" href="tel:+905455585588"><svg class="ik" aria-hidden="true"><use href="#i-phone"/></svg>Bu alan için ara</a>
       <h3>Fiyata dahil değil</h3>
       <ul class="haric"><li><svg class="ik" aria-hidden="true"><use href="#i-map-2"/></svg>Arsa</li><li><svg class="ik" aria-hidden="true"><use href="#i-ruler-2"/></svg>Mimari proje</li><li><svg class="ik" aria-hidden="true"><use href="#i-armchair"/></svg>Mobilya</li><li><svg class="ik" aria-hidden="true"><use href="#i-fridge"/></svg>Beyaz eşya</li><li><svg class="ik" aria-hidden="true"><use href="#i-pool"/></svg>Peyzaj ve havuz</li><li><svg class="ik" aria-hidden="true"><use href="#i-device-tv"/></svg>TV ve klima</li></ul>
@@ -273,6 +282,7 @@
   <button type="button" class="isik-btn isik-sonraki" data-git="1" aria-label="Sonraki görsel"><svg class="ik" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
 </dialog>
 
+<script src="arsa-olcum.js" defer></script>
 <script src="app-oto.js" defer></script>
 </body>
 </html>
