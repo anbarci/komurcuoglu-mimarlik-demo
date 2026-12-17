@@ -6,12 +6,15 @@
 
   // Duvar filmi: ekrana girince bir kez oynayan animasyonlu resim yüklenir, son karede (taş kaplı duvar) kalır
   const duvar = $('.duvar-video');
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) duvar.src = 'img/duvar-son.jpg';
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { duvar.src = 'img/duvar-son.jpg'; $$('.katman-yan li').forEach(li => li.classList.add('geldi')); }
   else new IntersectionObserver((e, o) => {
     if (!e[0].isIntersecting) return;
     o.disconnect();
     const r = new Image();
-    r.onload = () => { duvar.src = r.src; };
+    r.onload = () => {
+      duvar.src = r.src;
+      $$('.katman-yan li').forEach(li => setTimeout(() => li.classList.add('geldi'), Number(li.dataset.ms)));
+    };
     r.src = duvar.dataset.src;
   }, { threshold: .4 }).observe(duvar);
 

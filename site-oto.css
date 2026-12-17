@@ -168,8 +168,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* kesit */
 .kesit { padding: clamp(4rem, 9vw, 7rem) 0; }
-.duvar-film { margin-top: 2rem; }
-.duvar-video { display: block; width: 100%; max-width: calc(66vh * 16 / 9); margin-inline: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; background: var(--kagit-2); box-shadow: 0 1px 0 var(--golge-ince), 0 24px 44px -28px var(--golge-derin); }
+.duvar-film { margin-top: 2rem; display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 2.5rem); align-items: center; }
+.katman-yan { margin: 0; flex-direction: column; flex-wrap: nowrap; gap: 0; border-top: 1px solid var(--cizgi); }
+.katman-yan li { padding: .8rem 0; border-bottom: 1px solid var(--cizgi); font-size: 1.05rem; opacity: 0; transform: translateX(48px); transition: opacity .25s ease, transform .45s cubic-bezier(.25, 1.35, .5, 1); }
+.katman-yan li.geldi { opacity: 1; transform: none; }
+@media (max-width: 760px) { .duvar-film { grid-template-columns: minmax(0, 1fr); } .katman-yan li { padding: .55rem 0; font-size: .98rem; } }
+.duvar-video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; background: var(--kagit-2); box-shadow: 0 1px 0 var(--golge-ince), 0 24px 44px -28px var(--golge-derin); }
 .cizim { margin-top: 2rem; background: var(--beyaz); border: 1.5px solid var(--murekkep); padding: clamp(.75rem, 3vw, 2.5rem); box-shadow: 0 28px 50px -30px var(--golge-derin); }
 .cizim svg { display: block; width: 100%; height: auto; max-height: 62vh; margin: 0 auto; overflow: visible; }
 .cizim text { font: 600 14px var(--yazi); fill: var(--murekkep); }
