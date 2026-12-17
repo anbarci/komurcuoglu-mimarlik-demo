@@ -107,6 +107,42 @@
     $('.proje-buyut').addEventListener('click', () => window.open(ana.src, '_blank', 'noopener'));
   }
 
+  // Kalem kalem hesap: birim fiyatı boş kalem "görüşmede" sayılır, toplama girmez
+  const kalemSatir = $$('.dokum .satir');
+  const km2 = $('#k-m2');
+  const kalemHesap = () => {
+    let toplam = 0;
+    const acik = [];
+    kalemSatir.forEach(sat => {
+      const sec = sat.classList.contains('sabit') || $('input[type=checkbox]', sat).checked;
+      const sayi = $('input[type=number]', sat);
+      const adet = sayi ? Math.max(0, Number(sayi.value) || 0) : 1;
+      const birim = sat.dataset.birim ? Number(sat.dataset.birim) : null;
+      const out = $('.tutar', sat);
+      sat.classList.toggle('secili', sec);
+      if (!sec) out.textContent = '';
+      else if (birim === null) { out.textContent = 'görüşmede'; acik.push(sat.dataset.ad); }
+      else { out.textContent = tl(adet * birim) + ' TL'; toplam += adet * birim; }
+    });
+    $('#k-toplam').textContent = tl(toplam) + ' TL';
+    $('#k-not').textContent = acik.length ? '+ ' + acik.join(', ') + ': fiyatı görüşmede' : '';
+  };
+  $('.dokum').addEventListener('input', kalemHesap);
+  const anaM2 = $('#m2');
+  if (anaM2) anaM2.addEventListener('input', () => { km2.value = anaM2.value; kalemHesap(); });
+  kalemHesap();
+  $('#k-gonder').addEventListener('click', () => {
+    kalemHesap();
+    const satirlar = kalemSatir.filter(s => s.classList.contains('secili')).map(s => {
+      const sayi = $('input[type=number]', s);
+      const olcu = s.classList.contains('sabit') ? 'm²' : (s.dataset.olcu || '');
+      const ad = s.dataset.ad || 'Anahtar teslim ev';
+      return '- ' + ad + (sayi ? ' ' + sayi.value + ' ' + olcu : '') + ': ' + $('.tutar', s).textContent;
+    });
+    const metin = 'Merhaba Mehmet Bey, sitedeki kalem kalem hesaptan yazıyorum.\n' + satirlar.join('\n') + '\nToplam (KDV hariç): ' + $('#k-toplam').textContent + ($('#k-not').textContent ? ' ' + $('#k-not').textContent : '');
+    window.open('https://wa.me/' + TEL + '?text=' + encodeURIComponent(metin), '_blank', 'noopener');
+  });
+
   // WhatsApp mesajı: doldurdukça önizlenir
   const form = $('#mesaj');
   const mesaj = () => {

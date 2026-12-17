@@ -237,6 +237,32 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .haric li { display: flex; align-items: center; gap: .45rem; padding: .5rem .6rem; border: 1px solid var(--cizgi); background: var(--beyaz); font-size: .9rem; font-weight: 560; }
 .haric .ik { color: var(--gri); }
 
+/* kalem kalem hesap: açık zeminli döküm fişi */
+.kalem { padding: clamp(4rem, 9vw, 7rem) 0; border-top: 1px solid var(--cizgi); }
+.dokum { margin-top: 2rem; max-width: 760px; background: var(--beyaz); border-radius: 12px; padding: clamp(1rem, 3vw, 2rem); box-shadow: 0 1px 0 var(--golge-ince), 0 20px 40px -26px var(--golge-derin); display: grid; }
+.satir { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto minmax(7.5rem, auto); align-items: center; gap: .9rem; padding: .85rem 0; border-bottom: 1px dashed var(--cizgi-koyu); color: var(--gri); }
+.satir.secili { color: var(--murekkep); }
+.satir input[type=checkbox] { width: 20px; height: 20px; margin: 0; accent-color: var(--kopya); cursor: pointer; }
+.satir .ad { font-weight: 640; cursor: pointer; }
+.satir.sabit .ad { cursor: default; }
+.satir .kutu { width: 20px; height: 20px; border-radius: 4px; background: var(--kopya); box-shadow: inset 0 0 0 5px var(--beyaz), 0 0 0 1.5px var(--kopya); }
+.miktar { font-size: .92rem; color: var(--gri); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.miktar input { width: 4.6rem; padding: .35rem .45rem; border: 1px solid var(--cizgi-koyu); border-radius: 6px; font: inherit; color: var(--murekkep); background: var(--kagit); text-align: right; }
+.tutar { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.toplam { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 1.2rem 0 1.1rem; flex-wrap: wrap; }
+.toplam span { font-weight: 700; }
+.toplam small { font-weight: 600; color: var(--gri); margin-left: .4rem; }
+.toplam-sag { display: grid; justify-items: end; gap: .2rem; text-align: right; }
+.toplam-sag small { margin: 0; font-size: .9rem; }
+#k-toplam { font-size: clamp(1.6rem, 3.4vw, 2.4rem); font-weight: 760; font-stretch: 112%; font-variation-settings: "wdth" 112; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; text-align: right; }
+.dokum .dugme-wa { justify-self: start; border-radius: 10px; padding-block: .55rem; box-shadow: 0 1px 2px rgba(20, 24, 26, .18), 0 4px 10px -4px rgba(20, 24, 26, .22); }
+@media (max-width: 760px) {
+  .satir { grid-template-columns: 22px minmax(0, 1fr) auto; row-gap: .35rem; }
+  .satir .miktar { grid-column: 2; }
+  .satir .tutar { grid-column: 3; grid-row: 1; }
+  .dokum .dugme-wa { justify-self: stretch; }
+}
+
 /* süreç */
 
 /* projeler */

@@ -118,6 +118,28 @@
 </section>
 
 
+<section id="kalem" class="kalem" aria-labelledby="kalem-baslik">
+  <div class="kap">
+    <h2 id="kalem-baslik">Kalem kalem hesap</h2>
+    <div class="dokum">
+      <div class="satir sabit" data-birim="40000">
+        <span class="kutu" aria-hidden="true"></span>
+        <span class="ad">Anahtar teslim ev</span>
+        <span class="miktar"><input type="number" id="k-m2" min="60" max="340" step="5" value="120" inputmode="numeric" aria-label="Ev, metrekare"> m² × 40.000</span>
+        <output class="tutar"></output>
+      </div>
+      <div class="satir" data-ad="Mimari proje" data-birim=""><input type="checkbox" id="k-proje"><label class="ad" for="k-proje">Mimari proje</label><span class="miktar">proje</span><output class="tutar"></output></div>
+      <div class="satir" data-ad="Havuz" data-birim="" data-olcu="m²"><input type="checkbox" id="k-havuz"><label class="ad" for="k-havuz">Havuz</label><span class="miktar"><input type="number" min="10" max="200" step="1" value="32" inputmode="numeric" aria-label="Havuz, metrekare"> m²</span><output class="tutar"></output></div>
+      <div class="satir" data-ad="Peyzaj" data-birim="" data-olcu="m²"><input type="checkbox" id="k-peyzaj"><label class="ad" for="k-peyzaj">Peyzaj</label><span class="miktar"><input type="number" min="20" max="5000" step="10" value="200" inputmode="numeric" aria-label="Peyzaj, metrekare"> m²</span><output class="tutar"></output></div>
+      <div class="satir" data-ad="Mobilya" data-birim=""><input type="checkbox" id="k-mobilya"><label class="ad" for="k-mobilya">Mobilya</label><span class="miktar">ev geneli</span><output class="tutar"></output></div>
+      <div class="satir" data-ad="Beyaz eşya" data-birim=""><input type="checkbox" id="k-beyaz"><label class="ad" for="k-beyaz">Beyaz eşya</label><span class="miktar">takım</span><output class="tutar"></output></div>
+      <div class="satir" data-ad="Klima" data-birim="" data-olcu="adet"><input type="checkbox" id="k-klima"><label class="ad" for="k-klima">Klima</label><span class="miktar"><input type="number" min="1" max="12" step="1" value="3" inputmode="numeric" aria-label="Klima, adet"> adet</span><output class="tutar"></output></div>
+      <div class="toplam" aria-live="polite"><span>Toplam <small>KDV hariç</small></span><span class="toplam-sag"><output id="k-toplam"></output><small id="k-not"></small></span></div>
+      <button type="button" class="dugme dugme-wa" id="k-gonder"><span class="ikon-kutu" aria-hidden="true"><svg class="ik"><use href="#i-brand-whatsapp"/></svg></span><span class="yazi">Bu hesabı WhatsApp’ta gönder</span></button>
+    </div>
+  </div>
+</section>
+
 <section id="projeler" class="projeler" aria-labelledby="projeler-baslik">
   <div class="kap">
     <h2 id="projeler-baslik">Tasarladığımız evler</h2>
