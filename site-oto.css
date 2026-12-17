@@ -452,18 +452,32 @@ button, input, select, textarea { font: inherit; color: inherit; }
   *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
 }
 
-/* arsa ölçümü: ada/parsel → ölçekli parsel çizimi */
-.arsa { border-top: 1px solid var(--cizgi); padding-top: .9rem; }
-.arsa summary { cursor: pointer; font-weight: 650; color: var(--kopya); min-height: 44px; display: flex; align-items: center; }
-.arsa-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; margin-top: .6rem; }
-.arsa-form .alan:first-child { grid-column: 1 / -1; }
-.arsa-form button { grid-column: 1 / -1; justify-self: start; }
-.arsa-durum { margin: .6rem 0 0; color: var(--gri); }
+/* kaç metrekare: üstte ada/parsel sorgusu, solda arsa, sağda arsa fişi + cetvel */
+.fiyat-ic { grid-template-areas: "ust ust" "plan hesap"; align-items: start; row-gap: clamp(1.5rem, 3vw, 2.5rem); }
+.fiyat-ust { grid-area: ust; display: grid; gap: 1.1rem; }
+.fiyat-ic > .plan { grid-area: plan; position: sticky; top: calc(var(--ust, 72px) + 1rem); }
+.fiyat-ic > .hesap { grid-area: hesap; }
+.parsel-sorgu { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, .6fr) minmax(0, .6fr) auto; gap: .6rem; align-items: end; padding: .9rem; background: var(--beyaz); border: 1.5px solid var(--murekkep); }
+.parsel-sorgu .dugme { min-height: 46px; white-space: nowrap; }
+.arsa-durum { margin: 0; color: var(--gri); }
+.arsa-durum:empty { display: none; }
 .arsa-durum[data-hata] { color: var(--hata); }
-.arsa-sonuc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem 1rem; margin: .8rem 0; font-variant-numeric: tabular-nums; }
-.arsa-sonuc dt { font-size: .85rem; color: var(--gri); }
-.arsa-sonuc dd { margin: 0; font-weight: 700; font-size: 1.15rem; }
-.arsa-not { font-size: .88rem; color: var(--gri); margin: 0 0 .8rem; }
+.arsa-fis { margin: 0; border-top: 1.5px solid var(--murekkep); font-variant-numeric: tabular-nums; }
+.arsa-fis div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid var(--cizgi); }
+.arsa-fis dt { color: var(--gri); font-size: .92rem; }
+.arsa-fis dd { margin: 0; font-weight: 700; text-align: right; }
+.arsa-fis .fis-yer dd { font-weight: 600; font-size: .92rem; }
+.cetvel.sinirli::after { content: ""; position: absolute; top: 0; height: 44px; left: calc((var(--sinir) - 60) / 280 * 100%); right: 0; pointer-events: none;
+  background: repeating-linear-gradient(135deg, rgba(196, 50, 40, .28) 0 2px, transparent 2px 7px); border-left: 2px solid var(--hata); }
+.imar summary { cursor: pointer; color: var(--kopya); font-weight: 650; min-height: 44px; display: flex; align-items: center; }
+.imar-alanlar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+.arsa-not { font-size: .88rem; color: var(--gri); margin: 0; }
+@media (max-width: 1080px) {
+  .fiyat-ic { grid-template-areas: "ust" "plan" "hesap"; }
+  .fiyat-ic > .plan { position: static; }
+  .parsel-sorgu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .parsel-sorgu > :not(.alan-no) { grid-column: 1 / -1; }
+}
 #arsa-svg { background: var(--murekkep); }
 #arsa-svg .parsel-golge { fill: none; stroke: rgba(0,0,0,.55); stroke-width: 5; stroke-linejoin: round; }
 #arsa-svg .parsel { fill: rgba(255,255,255,.12); stroke: #fff; stroke-width: 2.5; stroke-linejoin: round; }
@@ -471,10 +485,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 #arsa-svg .yapilabilir { fill: rgba(255,255,255,.28); stroke: none; shape-rendering: crispEdges; }
 #arsa-svg .ev { fill: none; stroke: #fff; stroke-width: 1; }
 #arsa-svg .ev-cati { filter: drop-shadow(1px 2px 2px rgba(0,0,0,.55)); }
-#arsa-svg .ev.sigmaz { fill: var(--hata); }
-#arsa-svg text { font: 600 12px var(--yazi); fill: var(--kopya); font-variant-numeric: tabular-nums; }
-#arsa-svg .ev-yazi { fill: #fff; font-size: 14px; font-weight: 760; paint-order: stroke; stroke: rgba(0,0,0,.6); stroke-width: 3px; }
+#arsa-svg text { font: 600 12px var(--yazi); fill: #fff; font-variant-numeric: tabular-nums; }
+#arsa-svg .ev-yazi { font-size: 14px; font-weight: 760; paint-order: stroke; stroke: rgba(0,0,0,.6); stroke-width: 3px; }
 #arsa-svg .olcek path { stroke: #fff; stroke-width: 1.5; fill: none; }
-#arsa-svg .olcek text { fill: #fff; }
-#arsa-svg .ev-yazi.disarida { paint-order: stroke; stroke: rgba(0,0,0,.6); stroke-width: 3px; }
-.arsa .plan { margin: .8rem 0 0; scroll-margin-top: 110px; }

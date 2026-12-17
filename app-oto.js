@@ -172,8 +172,8 @@
   });
 
   // Arsa ölçümü: ada/parsel ile Tapu Kadastro'dan geometri (parsel.php), çekme sonrası sığan en büyük ev
-  const arsa = $('#arsa');
-  if (arsa && typeof ArsaOlcum !== 'undefined') {
+  const arsaForm = $('#arsa-form');
+  if (arsaForm && typeof ArsaOlcum !== 'undefined') {
     const O = ArsaOlcum, svgNS = 'http://www.w3.org/2000/svg';
     const durum = (metin, hata) => { const d = $('#a-durum'); d.textContent = metin; d.toggleAttribute('data-hata', !!hata); };
     const getir = async q => { const r = await fetch('parsel.php?' + new URLSearchParams(q)); const j = await r.json().catch(() => ({ hata: 'Parsel sorgusu bu sunucuda çalışmıyor' })); if (!r.ok || j.hata) throw new Error(j.hata || 'Parsel sorgusu bu sunucuda çalışmıyor'); return j; };
@@ -183,12 +183,13 @@
     };
     const il = $('#a-il'), ilce = $('#a-ilce'), mah = $('#a-mah');
     let yuklendi = false, n = null, z = null, cekmeZ = null, tapu = null;
-    arsa.addEventListener('toggle', async () => {
-      if (!arsa.open || yuklendi) return;
-      yuklendi = true;
+    // il listesi bölüme yaklaşınca yüklenir, Denizli seçili gelir
+    new IntersectionObserver(async (e, o) => {
+      if (!e[0].isIntersecting || yuklendi) return;
+      yuklendi = true; o.disconnect();
       try { doldur(il, await getir({ t: 'il' }), 'İl seçin'); il.value = '42'; il.dispatchEvent(new Event('change')); }
-      catch (e) { durum(e.message, true); yuklendi = false; }
-    });
+      catch (err) { durum(err.message, true); }
+    }, { rootMargin: '600px' }).observe(arsaForm);
     il.addEventListener('change', async () => {
       ilce.disabled = mah.disabled = true; mah.replaceChildren();
       if (!il.value) return;
@@ -252,8 +253,7 @@
       const t0 = el('text', { x: 16, y: 279 }); t0.textContent = '0'; const t1 = el('text', { x: 16 + cubuk, y: 279, 'text-anchor': 'middle' }); t1.textContent = bes + ' m';
       olcek.append(t0, t1); parca.push(olcek);
       svg.replaceChildren(...parca);
-      $('#a-durum').textContent = yer ? `${A} m² ev tek katta bu arsaya sığıyor.` : `${A} m² ev tek katta sığmıyor; en çok ${tl(tekKat)} m².`;
-      $('#a-durum').toggleAttribute('data-hata', !yer);
+      durum(yer ? '' : `${A} m² tek katta sığmıyor; en çok ${tl(tekKat)} m².`, !yer);
     };
     const hesapla2 = () => {
       if (!n) return;
@@ -262,15 +262,19 @@
       const ust = taks ? taks * tapu.alan : Infinity;
       tekKat = O.enBuyuk(z, ust);
       const iki = Math.min(tekKat * 2, emsal ? emsal * tapu.alan : Infinity);
+      $('#a-yer').textContent = [tapu.ozet, tapu.mevkii].filter(Boolean).join(' · ');
       $('#a-tapu').textContent = m2tr(tapu.alan) + (tapu.nitelik ? ' · ' + tapu.nitelik : '');
       $('#a-kalan').textContent = m2tr(z.kalan);
       $('#a-tek').textContent = m2tr(tekKat);
       $('#a-iki').textContent = m2tr(Math.floor(iki / 5) * 5);
-      $('#a-not').textContent = /^\s*(tarla|bağ|bahçe|zeytin|mera|fındık)/i.test(tapu.nitelik)
-        ? `Niteliği ${tapu.nitelik.toLocaleLowerCase('tr')}: imarsız arazide ev izni ve büyüklük sınırı belediyeye göre değişir; TAKS ve emsali imar durumundan girin.`
-        : 'İmar durumu (TAKS, emsal, çekme) belediyeden alınır; girilmezse yalnız arsanın biçimi hesaba katılır.';
-      $('#a-sonuc').hidden = $('#a-not').hidden = false;
-      $('#a-aktar').hidden = tekKat < 60;
+      const tarim = /^\s*(tarla|bağ|bahçe|zeytin|mera|fındık)/i.test(tapu.nitelik);
+      $('#a-not').textContent = tarim ? `Tarım arazisinde (${tapu.nitelik.toLocaleLowerCase('tr')}) ev izni ve büyüklüğü belediyeye bağlıdır.` : '';
+      $('#a-not').hidden = !tarim;
+      $('#a-sonuc').hidden = false;
+      // cetvelde arsaya sığmayan kısım taralı
+      const cet = $('#cetvel'), sinir = Math.floor(tekKat / 5) * 5;
+      cet.classList.toggle('sinirli', sinir < Number(m2.max));
+      cet.style.setProperty('--sinir', Math.max(Number(m2.min), sinir));
       ciz();
     };
     $('#arsa-form').addEventListener('submit', async e => {
@@ -283,16 +287,14 @@
         if (!tapu.geometri || tapu.geometri.type !== 'Polygon') throw new Error('Bu parselin çizimi alınamadı');
         n = O.duzle(tapu.geometri.coordinates[0]); cekmeZ = null;
         $('#plan-svg').setAttribute('hidden', ''); $('#arsa-svg').removeAttribute('hidden');
+        durum('');
         hesapla2();
-        // telefonda çizim formun çok üstünde kalıyor: sonucun hemen üstüne taşınır
-        if (matchMedia('(max-width: 760px)').matches) { $('#a-durum').after($('.plan')); $('.plan').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        // seçili alan arsaya sığmıyorsa cetvel sığan en büyük eve çekilir
+        const sigan = Math.floor(tekKat / 5) * 5;
+        if (sigan >= Number(m2.min) && Number(m2.value) > sigan) { m2.value = Math.min(sigan, Number(m2.max)); m2.dispatchEvent(new Event('input')); }
       } catch (err) { durum(err.message, true); }
     });
     ['#a-cekme', '#a-taks', '#a-emsal'].forEach(id => $(id).addEventListener('input', hesapla2));
     m2.addEventListener('input', () => { if (n) ciz(); });
-    $('#a-aktar').addEventListener('click', () => {
-      m2.value = Math.min(Number(m2.max), Math.floor(tekKat / 5) * 5);
-      m2.dispatchEvent(new Event('input'));
-    });
   }
 })();
