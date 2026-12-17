@@ -107,39 +107,44 @@
     $('.proje-buyut').addEventListener('click', () => window.open(ana.src, '_blank', 'noopener'));
   }
 
-  // Kalem kalem hesap: birim fiyatı boş kalem "görüşmede" sayılır, toplama girmez
-  const kalemSatir = $$('.dokum .satir');
+  // Kalem kalem hesap: kart seçilince sağdaki dökümde satır olur; birim fiyatı boş kalem toplama girmez
+  const evSatir = $('.ev-satir');
   const km2 = $('#k-m2');
+  const kartlar = $$('.secenek');
   const kalemHesap = () => {
-    let toplam = 0;
-    const acik = [];
-    kalemSatir.forEach(sat => {
-      const sec = sat.classList.contains('sabit') || $('input[type=checkbox]', sat).checked;
-      const sayi = $('input[type=number]', sat);
-      const adet = sayi ? Math.max(0, Number(sayi.value) || 0) : 1;
-      const birim = sat.dataset.birim ? Number(sat.dataset.birim) : null;
-      const out = $('.tutar', sat);
-      sat.classList.toggle('secili', sec);
-      if (!sec) out.textContent = '';
-      else if (birim === null) { out.textContent = 'görüşmede'; acik.push(sat.dataset.ad); }
-      else { out.textContent = tl(adet * birim) + ' TL'; toplam += adet * birim; }
+    const satirlar = [{ ad: 'Anahtar teslim ev', miktar: km2.value + ' m²', tutar: km2.value * evSatir.dataset.birim }];
+    kartlar.forEach(k => {
+      const sec = $('input[type=checkbox]', k).checked;
+      k.classList.toggle('secili', sec);
+      if (!sec) return;
+      const sayi = $('input[type=number]', k);
+      const birim = k.dataset.birim ? Number(k.dataset.birim) : null;
+      satirlar.push({ ad: k.dataset.ad, miktar: sayi ? sayi.value + ' ' + k.dataset.olcu : '', tutar: birim === null ? null : (sayi ? sayi.value : 1) * birim });
     });
-    $('#k-toplam').textContent = tl(toplam) + ' TL';
-    $('#k-not').textContent = acik.length ? '+ ' + acik.join(', ') + ': fiyatı görüşmede' : '';
+    $('#k-toplam').textContent = tl(satirlar.reduce((t, s) => t + (s.tutar || 0), 0)) + ' TL';
+    const once = new Set($$('#k-dokum li').map(li => li.dataset.ad));
+    $('#k-dokum').innerHTML = satirlar.map(s => `<li data-ad="${s.ad}"${once.has(s.ad) ? '' : ' class="yeni"'}><span>${s.ad}${s.miktar ? ` <small>${s.miktar}</small>` : ''}</span><b>${s.tutar === null ? 'görüşmede' : tl(s.tutar) + ' TL'}</b></li>`).join('');
+    return satirlar;
   };
-  $('.dokum').addEventListener('input', kalemHesap);
+  $('.kalem-ic').addEventListener('click', e => {
+    const b = e.target.closest('.eksi, .arti');
+    if (!b) return;
+    const sayi = $('input', b.parentElement);
+    const adim = Number(sayi.step) || 1;
+    sayi.value = Math.min(Number(sayi.max), Math.max(Number(sayi.min), Number(sayi.value) + (b.classList.contains('arti') ? adim : -adim)));
+    const kartEl = b.closest('.secenek');
+    if (kartEl) $('input[type=checkbox]', kartEl).checked = true;
+    kalemHesap();
+  });
+  $('.kalem-ic').addEventListener('input', kalemHesap);
   const anaM2 = $('#m2');
   if (anaM2) anaM2.addEventListener('input', () => { km2.value = anaM2.value; kalemHesap(); });
   kalemHesap();
   $('#k-gonder').addEventListener('click', () => {
-    kalemHesap();
-    const satirlar = kalemSatir.filter(s => s.classList.contains('secili')).map(s => {
-      const sayi = $('input[type=number]', s);
-      const olcu = s.classList.contains('sabit') ? 'm²' : (s.dataset.olcu || '');
-      const ad = s.dataset.ad || 'Anahtar teslim ev';
-      return '- ' + ad + (sayi ? ' ' + sayi.value + ' ' + olcu : '') + ': ' + $('.tutar', s).textContent;
-    });
-    const metin = 'Merhaba Mehmet Bey, sitedeki kalem kalem hesaptan yazıyorum.\n' + satirlar.join('\n') + '\nToplam (KDV hariç): ' + $('#k-toplam').textContent + ($('#k-not').textContent ? ' ' + $('#k-not').textContent : '');
+    const satirlar = kalemHesap();
+    const metin = 'Merhaba Mehmet Bey, sitedeki kalem kalem hesaptan yazıyorum.\n'
+      + satirlar.map(s => `- ${s.ad}${s.miktar ? ' ' + s.miktar : ''}: ${s.tutar === null ? 'fiyatı görüşmede' : tl(s.tutar) + ' TL'}`).join('\n')
+      + '\nToplam (KDV hariç): ' + $('#k-toplam').textContent;
     window.open('https://wa.me/' + TEL + '?text=' + encodeURIComponent(metin), '_blank', 'noopener');
   });
 
