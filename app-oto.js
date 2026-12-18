@@ -289,12 +289,16 @@
         if (!tapu.geometri || tapu.geometri.type !== 'Polygon') throw new Error('Bu parselin çizimi alınamadı');
         n = O.duzle(tapu.geometri.coordinates[0]); cekmeZ = null;
         $('#plan-svg').setAttribute('hidden', ''); $('#arsa-svg').removeAttribute('hidden');
-        ac();
-        durum('');
         hesapla2();
         // seçili alan arsaya sığmıyorsa cetvel sığan en büyük eve çekilir
         const sigan = Math.floor(tekKat / 5) * 5;
         if (sigan >= Number(m2.min) && Number(m2.value) > sigan) { m2.value = Math.min(sigan, Number(m2.max)); m2.dispatchEvent(new Event('input')); }
+        // sonuç uydu görüntüsü gelince açılır; boş koyu harita görünmesin (en çok 5 sn beklenir)
+        durum('Uydu görüntüsü alınıyor…');
+        const href = $('#arsa-svg image')?.getAttribute('href');
+        if (href) await new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = href; setTimeout(r, 5000); });
+        ac();
+        ciz(); // sığma durumunu yeniden yazar
       } catch (err) { durum(err.message, true); }
     });
     ['#a-cekme', '#a-taks', '#a-emsal'].forEach(id => $(id).addEventListener('input', hesapla2));

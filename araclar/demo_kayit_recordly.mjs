@@ -27,50 +27,59 @@ const birak = async () => { await pg.mouse.up(); const t = zaman(), son = basis.
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const git = async (x, y, ms = 700) => {
   const n = Math.max(8, Math.round(ms / 16)), x0 = px, y0 = py;
-  for (let i = 1; i <= n; i++) { const k = ease(i / n); await hareket(x0 + (x - x0) * k, y0 + (y - y0) * k); await bekle(16); }
+  const yay = Math.min(60, Math.hypot(x - x0, y - y0) * .12), nx = -(y - y0), ny = x - x0, nl = Math.hypot(nx, ny) || 1;
+  for (let i = 1; i <= n; i++) { const k = ease(i / n), b = Math.sin(Math.PI * k) * yay; await hareket(x0 + (x - x0) * k + nx / nl * b, y0 + (y - y0) * k + ny / nl * b); await bekle(16); }
   px = x; py = y;
 };
 const merkez = async sec => pg.$eval(sec, e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.left, r.top, r.width, r.height]; });
-const tikla = async () => { await bas(); await bekle(90); await birak(); };
+const tikla = async () => { await bekle(180); await bas(); await bekle(110); await birak(); };
 
 const olay = [];
 const rec = await pg.screencast({ path: `${OUT}/ham.webm` });
 T0 = Date.now(); iz.push({ timeMs: 0, cx: +(px / W).toFixed(4), cy: +(py / H).toFixed(4) });
 const not = (ad, extra = {}) => olay.push({ ad, t: (Date.now() - T0) / 1000, ...extra });
 
-await bekle(1500);
+await bekle(2200);
 not('kaydir');
 await pg.evaluate(() => { const f = document.querySelector('#fiyat'); scrollTo({ top: f.getBoundingClientRect().top + scrollY - 40, behavior: 'smooth' }); });
-await bekle(1400);
+await bekle(1600);
 const form = await merkez('#arsa-form');
 not('form', { cx: form[0], cy: form[1] });
 
-let [x, y] = await merkez('#a-ilce'); await git(x, y, 800); await tikla(); await pg.select('#a-ilce', '6157'); await bekle(900);
-[x, y] = await merkez('#a-mah'); await git(x, y, 600); await tikla(); await pg.select('#a-mah', '168903'); await bekle(700);
-[x, y] = await merkez('#a-ada'); await git(x, y, 600); await tikla(); await pg.keyboard.type('150', { delay: 140 }); await bekle(300);
-[x, y] = await merkez('#a-parsel'); await git(x, y, 500); await tikla(); await pg.keyboard.type('1', { delay: 140 }); await bekle(400);
-[x, y] = await merkez('#arsa-form button'); await git(x, y, 600);
+let [x, y] = await merkez('#a-ilce'); await git(x, y, 900); await tikla(); await bekle(250); await pg.select('#a-ilce', '6157'); await bekle(1100);
+[x, y] = await merkez('#a-mah'); await git(x, y, 750); await tikla(); await bekle(250); await pg.select('#a-mah', '168903'); await bekle(900);
+[x, y] = await merkez('#a-ada'); await git(x, y, 700); await tikla(); await pg.keyboard.type('150', { delay: 190 }); await bekle(450);
+[x, y] = await merkez('#a-parsel'); await git(x, y, 600); await tikla(); await pg.keyboard.type('1', { delay: 190 }); await bekle(550);
+[x, y] = await merkez('#arsa-form button'); await git(x, y, 700);
 not('goster'); await tikla();
-await pg.waitForFunction(() => performance.getEntriesByType('resource').some(e => e.name.includes('arcgisonline') && e.responseEnd > 0), { timeout: 15000 });
-await bekle(500);
+await pg.waitForFunction(() => !document.querySelector('.fiyat-ic').classList.contains('bekliyor'), { timeout: 15000 });
 not('acildi');
-await bekle(2600);
+await bekle(1600);
+// arsayı ve fişi göster: imleç parsel sınırının üstünden fişteki "Tek katta en çok" satırına
+const ev = await pg.$eval('#arsa-svg .ev', e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+await git(ev[0], ev[1] + 30, 1000); not('arsa'); await bekle(1400);
+const tek = await merkez('#a-tek'); await git(tek[0] - 40, tek[1], 900); not('fis'); await bekle(1400);
 
 // cetvel: arsaya sığmayan büyüklüğe sürükle, sonra geri
 const [, , cl, ct, cw, ch] = await merkez('#m2');
-const vx = v => cl + (v - 60) / 280 * cw, cy = ct + ch / 2;
+const vx = v => cl + 7 + (v - 60) / 280 * (cw - 14), cy = ct + ch / 2; // tutamak 14 px
 const v0 = Number(await pg.$eval('#m2', e => e.value));
 await git(vx(v0), cy, 900);
 not('cetvel', { cx: cl + cw / 2, cy });
+const surukle = async (a, b, ms) => { const n = Math.round(ms / 16); for (let i = 1; i <= n; i++) { await hareket(vx(a + (b - a) * ease(i / n)), cy); await bekle(16); } };
 px = vx(v0); py = cy; await bas();
-for (let v = v0; v <= 150; v += 1.5) { await hareket(vx(v), cy); await bekle(16); }
-px = vx(150); await bekle(900);
-for (let v = 150; v >= v0; v -= 1.5) { await hareket(vx(v), cy); await bekle(16); }
+await surukle(v0, 60, 900); await bekle(700);      // küçük ev: çatı küçülür
+await surukle(60, v0, 900); await bekle(500);
+not('asim');
+await surukle(v0, 150, 1400); await bekle(1600);   // sığmayan büyüklük: taralı kısım + uyarı
+await surukle(150, v0, 1400);
 await hareket(vx(v0), cy); px = vx(v0); await birak();
-await bekle(1300);
+const sonDeger = Number(await pg.$eval('#m2', e => e.value));
+console.assert(sonDeger === v0, `cetvel ${v0} yerine ${sonDeger}`);
+await bekle(1600);
 not('bitis');
-await git(px + 60, cy + 90, 700);
-await bekle(1500);
+await git(px + 160, cy + 120, 900);
+await bekle(2000);
 not('son');
 await rec.stop();
 writeFileSync(`${OUT}/../recordly-olaylar.json`, JSON.stringify({ W, H, olay }, null, 1));
