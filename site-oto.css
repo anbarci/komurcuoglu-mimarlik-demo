@@ -625,10 +625,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .katman-yan li::before { display: none; }
   .katman-yan li.secili button { background: var(--kopya-hale); }
 }
-.kadran-halka { display: none; }
+/* telefonda katman kadranı: silindir lens halkası (3B derinlik) */
 @media (max-width: 760px) {
-  .kadran-halka { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 64px; pointer-events: none; overflow: visible; }
-  .kadran-halka line { stroke: var(--cizgi-koyu); stroke-width: 1.2; stroke-linecap: round; }
-  .kadran-halka line.uzun { stroke: var(--murekkep); stroke-width: 1.6; }
-  .katman-kadran::before { top: 2px; height: 24px; z-index: 2; }
+  .katman-kadran { margin-top: .75rem; border-radius: 22px; background: linear-gradient(180deg, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 45%), linear-gradient(90deg, rgba(28, 33, 36, .16), rgba(28, 33, 36, 0) 28%, rgba(28, 33, 36, 0) 72%, rgba(28, 33, 36, .16)), var(--kagit-2);
+    box-shadow: inset 0 10px 14px -12px rgba(28, 33, 36, .45), inset 0 -10px 14px -12px rgba(28, 33, 36, .45), 0 1px 0 rgba(255, 255, 255, .8), var(--derin-1); overflow: hidden; }
+  .katman-kadran::after { background: linear-gradient(90deg, var(--kagit-2) 0, transparent 18%, transparent 82%, var(--kagit-2) 100%); opacity: .9; }
+  .katman-kadran::before { top: 0; height: 16px; width: 3px; border-radius: 0 0 2px 2px; box-shadow: none; }
+  .katman-yan { padding: 1.5rem calc(50% - 62px) 1.1rem; }
+  .katman-yan li { flex-basis: 124px; perspective: 300px; perspective-origin: 50% 50%; }
+  .katman-yan { scroll-behavior: auto; position: relative; }
+  .katman-yan li { transform-style: preserve-3d; transition: opacity .25s ease; backface-visibility: hidden; }
+  .katman-yan li button { display: grid; justify-items: center; gap: .45rem; width: 100%; background: none; backface-visibility: hidden; }
+  .katman-yan li button::before { content: ""; justify-self: stretch; width: 124px; height: 10px; background: repeating-linear-gradient(90deg, var(--cizgi-koyu) 0 1px, transparent 1px 10px), linear-gradient(90deg, transparent 49.4%, var(--murekkep) 49.4% 50.6%, transparent 50.6%) 0 0 / 100% 14px no-repeat; }
+  .katman-yan li button i { display: none; }
+  .katman-yan li.secili button { background: none; }
 }
