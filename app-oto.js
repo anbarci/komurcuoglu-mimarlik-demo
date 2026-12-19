@@ -313,7 +313,7 @@
     const SEVIYE = [
       { ad: 'Ekonomik', tl: 95000, parca: [['Parlak seramik 30×60', 80, 30], ['Köşe duşakabin, akrilik tekne', 60, 50], ['Ayaklı klozet', 68, 86], ['Beyaz dolap, krom batarya', 30, 75]] },
       { ad: 'Orta', tl: 165000, parca: [['Mat porselen 60×120', 79, 25], ['Sıfır eşikli cam duş', 59, 56], ['Asma klozet, gömme rezervuar', 72, 85], ['Meşe asma dolap, siyah armatür', 30, 78]] },
-      { ad: 'Üst', tl: 290000, parca: [['Doğal traverten', 79, 25], ['Yağmur duş, ışıklı taş niş', 60, 52], ['Pirinç kumanda ve armatür', 75, 58], ['Ceviz dolap, taş lavabo', 30, 78]] },
+      { ad: 'Üst', tl: 290000, parca: [['Doğal traverten', 79, 25], ['Yağmur duş, ışıklı taş niş', 56, 45, 'sol'], ['Pirinç kumanda ve armatür', 75, 58], ['Ceviz dolap, taş lavabo', 30, 78]] },
     ];
     const resimler = $$('.banyo-gorsel img'), dugmeler = $$('.seviye-adlar button');
     let etkin = -1;
@@ -328,10 +328,10 @@
       $('#banyo-tl').textContent = tl(s.tl);
       const et = $('#banyo-etiket');
       if (!et.children.length) et.append(...s.parca.map(() => document.createElement('li')));
-      s.parca.forEach(([ad, x, y], i) => {
+      s.parca.forEach(([ad, x, y, yon], i) => {
         const li = et.children[i];
         li.style.setProperty('--x', x); li.style.setProperty('--y', y);
-        li.classList.toggle('sol', x > 65);
+        li.classList.toggle('sol', yon ? yon === 'sol' : x > 65);
         li.replaceChildren(Object.assign(document.createElement('span'), { textContent: ad }));
       });
       $('#banyo-liste').replaceChildren(...s.parca.map(([ad]) => Object.assign(document.createElement('li'), { textContent: ad })));
