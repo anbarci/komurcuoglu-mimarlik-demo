@@ -605,3 +605,23 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .kalem-sonuc .ev-satir .miktar { width: min(200px, 50%); }
 .miktar-deger { display: flex; align-items: baseline; gap: .25rem; }
 .secenek .miktar-deger b, .ev-satir .miktar-deger b { padding: 0; }
+
+/* duvar katmanları: tıklanınca o katmanın görseli; telefonda lens halkası gibi yatay kadran */
+.duvar-video { transition: opacity .25s ease; }
+.duvar-video.degisiyor { opacity: .35; }
+.katman-yan li { gap: 0; }
+.katman-yan li button { display: flex; align-items: center; gap: .5rem; flex: 1; margin-left: .5rem; padding: .25rem .5rem; border: 0; border-radius: var(--yuvarlak); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background-color .2s, color .2s; }
+.katman-yan li button:hover { background: var(--kopya-hale); }
+.katman-yan li.secili::before { background: var(--kopya); border-color: var(--kopya); color: #fff; }
+.katman-yan li.secili button { color: var(--kopya); }
+@media (max-width: 760px) {
+  .katman-kadran { position: relative; margin-top: .5rem; }
+  .katman-kadran::before { content: ""; position: absolute; left: 50%; top: 0; z-index: 1; width: 3px; height: 20px; translate: -50% 0; border-radius: 2px; background: var(--kopya); box-shadow: 0 0 0 3px var(--kopya-hale); }
+  .katman-kadran::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, var(--kagit) 0, transparent 22%, transparent 78%, var(--kagit) 100%); }
+  .katman-yan { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; border: 0; padding: 1.7rem calc(50% - 75px) .6rem;
+    background: repeating-linear-gradient(90deg, var(--cizgi-koyu) 0 1px, transparent 1px 12px) 0 6px / 100% 9px repeat-x; background-attachment: local; }
+  .katman-yan::-webkit-scrollbar { display: none; }
+  .katman-yan li { flex: 0 0 150px; flex-direction: column; justify-content: center; gap: .35rem; padding: 0; border: 0; scroll-snap-align: center; font-size: .92rem; text-align: center; }
+  .katman-yan li button { flex: none; margin: 0; justify-content: center; text-align: center; white-space: nowrap; transform-origin: 50% 50%; will-change: transform; }
+  .katman-yan li::before { transition: background-color .2s, border-color .2s, color .2s; }
+}

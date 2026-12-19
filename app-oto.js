@@ -12,7 +12,7 @@
     o.disconnect();
     const r = new Image();
     r.onload = () => {
-      duvar.src = r.src;
+      if (!duvar.dataset.elle) duvar.src = r.src;
       $$('.katman-yan li').forEach(li => setTimeout(() => li.classList.add('geldi'), Number(li.dataset.ms)));
     };
     r.src = duvar.dataset.src;
@@ -373,5 +373,52 @@
       otur(Math.min(200, Math.max(0, (Math.round(Number(bSeviye.value) / 100) + yon) * 100)));
     });
     goster();
+  }
+
+  // Duvar katmanları: tıklanan katmanın görseli gösterilir; telefonda yatay kadranda ortaya gelen katman seçilir
+  const katmanlar = $$('.katman-yan li');
+  if (katmanlar.length) {
+    const liste = $('.katman-yan');
+    let secili = -1;
+    const sec = i => {
+      if (i === secili) return;
+      secili = i;
+      duvar.dataset.elle = '1';
+      katmanlar.forEach((li, j) => { li.classList.toggle('secili', j === i); $('button', li).setAttribute('aria-pressed', String(j === i)); });
+      const yeni = katmanlar[i].dataset.img;
+      if (duvar.getAttribute('src') === yeni) return;
+      duvar.classList.add('degisiyor');
+      const r = new Image();
+      r.onload = () => { duvar.src = yeni; duvar.classList.remove('degisiyor'); };
+      r.src = yeni;
+    };
+    const kadran = () => matchMedia('(max-width: 760px)').matches;
+    katmanlar.forEach((li, i) => $('button', li).addEventListener('click', () => {
+      if (kadran()) li.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      sec(i);
+    }));
+    // lens halkası: ortadan uzaklaştıkça katman adı döner ve küçülür
+    let kare = 0, durdu, kullanici = false;
+    ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(o => liste.addEventListener(o, () => { kullanici = true; }, { passive: true }));
+    const egil = () => {
+      kare = 0;
+      if (!kadran()) { katmanlar.forEach(li => { $('button', li).style.transform = ''; li.style.opacity = ''; }); return; }
+      const merkez = liste.scrollLeft + liste.clientWidth / 2;
+      let en = 0, enUzak = Infinity;
+      katmanlar.forEach((li, i) => {
+        const d = (li.offsetLeft + li.offsetWidth / 2 - merkez) / li.offsetWidth;
+        if (Math.abs(d) < enUzak) { enUzak = Math.abs(d); en = i; }
+        $('button', li).style.transform = `perspective(420px) rotateY(${(-d * 32).toFixed(1)}deg) scale(${(1 - Math.min(Math.abs(d), 2) * .12).toFixed(3)})`;
+        if (li.classList.contains('geldi')) li.style.opacity = (1 - Math.min(Math.abs(d), 2) * .3).toFixed(2);
+      });
+      clearTimeout(durdu);
+      if (kullanici) durdu = setTimeout(() => sec(en), 120);
+    };
+    liste.addEventListener('scroll', () => { if (!kare) kare = requestAnimationFrame(egil); }, { passive: true });
+    addEventListener('resize', () => { if (!kare) kare = requestAnimationFrame(egil); });
+    // katmanlar gelip bitince kadran son katmanda (taş) durur
+    setTimeout(egil, 0);
+    new MutationObserver(() => { if (kadran() && katmanlar.every(li => li.classList.contains('geldi'))) { liste.scrollLeft = liste.scrollWidth; egil(); } })
+      .observe(katmanlar.at(-1), { attributes: true, attributeFilter: ['class'] });
   }
 })();
