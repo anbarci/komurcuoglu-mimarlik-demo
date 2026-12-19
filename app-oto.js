@@ -461,4 +461,14 @@
     new MutationObserver((_, g) => { if (katmanlar.every(li => li.classList.contains('geldi'))) { g.disconnect(); if (kadran() && !kullanici) { ortala(katmanlar.at(-1), 'instant'); egil(); } } })
       .observe(katmanlar.at(-1), { attributes: true, attributeFilter: ['class'] });
   }
+
+  // gece modu düğmesi: seçim saklanır; elle seçilmediyse cihazın ayarı izlenir
+  const temaD = $('.tema-dugme');
+  if (temaD) {
+    const kok = document.documentElement;
+    const yaz = () => { const g = kok.dataset.tema === 'gece'; temaD.setAttribute('aria-pressed', String(g)); temaD.setAttribute('aria-label', g ? 'Gündüz modu' : 'Gece modu'); };
+    temaD.addEventListener('click', () => { kok.dataset.tema = kok.dataset.tema === 'gece' ? 'gunduz' : 'gece'; localStorage.setItem('tema', kok.dataset.tema); yaz(); });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => { if (!localStorage.getItem('tema')) { kok.dataset.tema = e.matches ? 'gece' : 'gunduz'; yaz(); } });
+    yaz();
+  }
 })();
