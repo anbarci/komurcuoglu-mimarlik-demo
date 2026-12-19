@@ -623,5 +623,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .katman-yan::-webkit-scrollbar { display: none; }
   .katman-yan li { flex: 0 0 150px; flex-direction: column; justify-content: center; gap: .35rem; padding: 0; border: 0; scroll-snap-align: center; font-size: .92rem; text-align: center; }
   .katman-yan li button { flex: none; margin: 0; justify-content: center; text-align: center; white-space: nowrap; transform-origin: 50% 50%; will-change: transform; }
-  .katman-yan li::before { transition: background-color .2s, border-color .2s, color .2s; }
+  .katman-yan li::before { display: none; }
+  .katman-yan li.secili button { background: var(--kopya-hale); }
+  .katman-yan { padding-top: 1.9rem; }
 }
