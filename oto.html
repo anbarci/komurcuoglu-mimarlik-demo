@@ -131,37 +131,29 @@
     <h2 id="kalem-baslik">Kalem kalem hesap</h2>
     <div class="kalem-ic">
       <div class="kalem-sol">
-        <div class="ev-satir" data-birim="40000"><b>Anahtar teslim ev</b><span class="adet"><button type="button" class="eksi" aria-label="Ev alanını azalt">−</button><span class="deger"><input type="number" id="k-m2" value="120" min="60" max="340" step="5" inputmode="numeric" aria-label="Ev, metrekare"><span>m²</span></span><button type="button" class="arti" aria-label="Ev alanını artır">+</button></span></div>
-        <ul class="secenekler">
-        <li class="secenek" data-k="proje" data-ad="Mimari proje" data-birim="" data-olcu="">
-          <label><input type="checkbox"><img src="img/asama-1-cizim.webp" alt="" loading="lazy" decoding="async"><b>Mimari proje</b></label>
-          
-        </li>
-        <li class="secenek" data-k="havuz" data-ad="Havuz" data-birim="" data-olcu="m²">
-          <label><input type="checkbox"><img src="img/avlu-havuz.webp" alt="" loading="lazy" decoding="async"><b>Havuz</b></label>
-          <span class="adet"><button type="button" class="eksi" aria-label="Havuz azalt">−</button><span class="deger"><input type="number" value="32" min="10" max="200" step="2" inputmode="numeric" aria-label="Havuz, m²"><span>m²</span></span><button type="button" class="arti" aria-label="Havuz artır">+</button></span>
-        </li>
-        <li class="secenek" data-k="peyzaj" data-ad="Peyzaj" data-birim="" data-olcu="m²">
-          <label><input type="checkbox"><img src="img/avlu-havadan.webp" alt="" loading="lazy" decoding="async"><b>Peyzaj</b></label>
-          <span class="adet"><button type="button" class="eksi" aria-label="Peyzaj azalt">−</button><span class="deger"><input type="number" value="200" min="20" max="5000" step="20" inputmode="numeric" aria-label="Peyzaj, m²"><span>m²</span></span><button type="button" class="arti" aria-label="Peyzaj artır">+</button></span>
-        </li>
-        <li class="secenek" data-k="mobilya" data-ad="Mobilya" data-birim="" data-olcu="">
-          <label><input type="checkbox"><img src="img/avlu-salon.webp" alt="" loading="lazy" decoding="async"><b>Mobilya</b></label>
-          
-        </li>
-        <li class="secenek" data-k="beyaz" data-ad="Beyaz eşya" data-birim="" data-olcu="">
-          <label><input type="checkbox"><img src="img/avlu-mutfak.webp" alt="" loading="lazy" decoding="async"><b>Beyaz eşya</b></label>
-          
-        </li>
-        <li class="secenek" data-k="klima" data-ad="Klima" data-birim="" data-olcu="adet">
-          <label><input type="checkbox"><img src="img/tas-yatak-odasi.webp" alt="" loading="lazy" decoding="async"><b>Klima</b></label>
-          <span class="adet"><button type="button" class="eksi" aria-label="Klima azalt">−</button><span class="deger"><input type="number" value="3" min="1" max="12" step="1" inputmode="numeric" aria-label="Klima, adet"><span>adet</span></span><button type="button" class="arti" aria-label="Klima artır">+</button></span>
-        </li>
+        <figure class="kalem-sahne">
+      <img src="img/avlu-giris.webp" data-k="ev" class="gor" alt="Anahtar teslim tek katlı ev, giriş cephesi" width="1600" height="900" decoding="async">
+      <img src="img/asama-1-cizim.webp" data-k="proje" alt="Mimari proje çizimi: taş cepheli tek katlı ev" width="1600" height="900" loading="lazy" decoding="async">
+      <img src="img/avlu-havuz.webp" data-k="havuz" alt="Avlulu evde havuz ve veranda" width="1600" height="900" loading="lazy" decoding="async">
+      <img src="img/avlu-havadan.webp" data-k="peyzaj" alt="Havadan görünüm: bahçe, havuz ve peyzaj" width="1600" height="900" loading="lazy" decoding="async">
+      <img src="img/avlu-salon.webp" data-k="mobilya" alt="Taş şömineli, mobilyalı salon" width="1600" height="900" loading="lazy" decoding="async">
+      <img src="img/avlu-mutfak.webp" data-k="beyaz" alt="Ada mutfak ve ankastre beyaz eşya" width="1600" height="900" loading="lazy" decoding="async">
+      <img src="img/tas-yatak-odasi.webp" data-k="klima" alt="Bahçeye açılan yatak odası" width="1600" height="900" loading="lazy" decoding="async">
+          <figcaption id="kalem-sahne-ad">Anahtar teslim ev</figcaption>
+        </figure>
+        <ul class="secenekler kalem-secim">
+        <li class="secenek" data-k="proje" data-ad="Mimari proje" data-birim="60000" data-olcu=""><label><input type="checkbox"><img src="img/asama-1-cizim.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span class="secenek-ad"><b>Mimari proje</b><small class="kalem-tutar"></small></span><span class="isaret" aria-hidden="true"></span></label></li>
+        <li class="secenek" data-k="havuz" data-ad="Havuz" data-birim="9500" data-olcu="m²"><label><input type="checkbox"><img src="img/avlu-havuz.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span class="secenek-ad"><b>Havuz</b><small class="kalem-tutar"></small></span><span class="isaret" aria-hidden="true"></span></label><span class="adet"><button type="button" class="eksi" aria-label="Havuz azalt">−</button><span class="deger"><input type="number" value="32" min="10" max="200" step="2" inputmode="numeric" aria-label="Havuz, m²"><span>m²</span></span><button type="button" class="arti" aria-label="Havuz artır">+</button></span></li>
+        <li class="secenek" data-k="peyzaj" data-ad="Peyzaj" data-birim="1250" data-olcu="m²"><label><input type="checkbox"><img src="img/avlu-havadan.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span class="secenek-ad"><b>Peyzaj</b><small class="kalem-tutar"></small></span><span class="isaret" aria-hidden="true"></span></label><span class="adet"><button type="button" class="eksi" aria-label="Peyzaj azalt">−</button><span class="deger"><input type="number" value="200" min="20" max="5000" step="20" inputmode="numeric" aria-label="Peyzaj, m²"><span>m²</span></span><button type="button" class="arti" aria-label="Peyzaj artır">+</button></span></li>
+        <li class="secenek" data-k="mobilya" data-ad="Mobilya" data-birim="185000" data-olcu=""><label><input type="checkbox"><img src="img/avlu-salon.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span class="secenek-ad"><b>Mobilya</b><small class="kalem-tutar"></small></span><span class="isaret" aria-hidden="true"></span></label></li>
+        <li class="secenek" data-k="beyaz" data-ad="Beyaz eşya" data-birim="125000" data-olcu=""><label><input type="checkbox"><img src="img/avlu-mutfak.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span class="secenek-ad"><b>Beyaz eşya</b><small class="kalem-tutar"></small></span><span class="isaret" aria-hidden="true"></span></label></li>
+        <li class="secenek" data-k="klima" data-ad="Klima" data-birim="32000" data-olcu="adet"><label><input type="checkbox"><img src="img/tas-yatak-odasi.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span class="secenek-ad"><b>Klima</b><small class="kalem-tutar"></small></span><span class="isaret" aria-hidden="true"></span></label><span class="adet"><button type="button" class="eksi" aria-label="Klima azalt">−</button><span class="deger"><input type="number" value="3" min="1" max="12" step="1" inputmode="numeric" aria-label="Klima, adet"><span>adet</span></span><button type="button" class="arti" aria-label="Klima artır">+</button></span></li>
         </ul>
       </div>
       <aside class="kalem-sonuc" aria-live="polite">
         <p class="sonuc-ust">Toplam <small>KDV hariç</small></p>
         <output id="k-toplam" class="sonuc-sayi"></output>
+        <div class="ev-satir" data-birim="40000"><b>Anahtar teslim ev</b><span class="adet"><button type="button" class="eksi" aria-label="Ev alanını azalt">−</button><span class="deger"><input type="number" id="k-m2" value="120" min="60" max="340" step="5" inputmode="numeric" aria-label="Ev, metrekare"><span>m²</span></span><button type="button" class="arti" aria-label="Ev alanını artır">+</button></span></div>
         <ul id="k-dokum" class="dokum-liste"></ul>
         <button type="button" class="dugme dugme-wa" id="k-gonder"><span class="ikon-kutu" aria-hidden="true"><svg class="ik"><use href="#i-brand-whatsapp"/></svg></span><span class="yazi">Bu hesabı gönder</span></button>
       </aside>

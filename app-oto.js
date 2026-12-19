@@ -116,9 +116,17 @@
       const birim = k.dataset.birim ? Number(k.dataset.birim) : null;
       satirlar.push({ ad: k.dataset.ad, miktar: sayi ? sayi.value + ' ' + k.dataset.olcu : '', tutar: birim === null ? null : (sayi ? sayi.value : 1) * birim });
     });
+    kartlar.forEach(k => {
+      const sayi = $('input[type=number]', k);
+      $('.kalem-tutar', k).textContent = k.dataset.birim ? `+ ${tl((sayi ? sayi.value : 1) * k.dataset.birim)} TL${sayi ? ` · ${sayi.value} ${k.dataset.olcu}` : ''}` : 'görüşmede';
+    });
     $('#k-toplam').textContent = tl(satirlar.reduce((t, s) => t + (s.tutar || 0), 0)) + ' TL';
     const once = new Set($$('#k-dokum li').map(li => li.dataset.ad));
-    $('#k-dokum').innerHTML = satirlar.map(s => `<li data-ad="${s.ad}"${once.has(s.ad) ? '' : ' class="yeni"'}><span>${s.ad}${s.miktar ? ` <small>${s.miktar}</small>` : ''}</span><b>${s.tutar === null ? 'görüşmede' : tl(s.tutar) + ' TL'}</b></li>`).join('');
+    // ev satırı fişin başında m² ayarıyla duruyor; tutarı orada, dökümde tekrar yazılmaz
+    let evTutar = $('.ev-tutar', evSatir);
+    if (!evTutar) { evTutar = Object.assign(document.createElement('small'), { className: 'ev-tutar' }); $('b', evSatir).append(evTutar); }
+    evTutar.textContent = tl(satirlar[0].tutar) + ' TL';
+    $('#k-dokum').innerHTML = satirlar.slice(1).map(s => `<li data-ad="${s.ad}"${once.has(s.ad) ? '' : ' class="yeni"'}><span>${s.ad}${s.miktar ? ` <small>${s.miktar}</small>` : ''}</span><b>${s.tutar === null ? 'görüşmede' : tl(s.tutar) + ' TL'}</b></li>`).join('');
     return satirlar;
   };
   $('.kalem-ic').addEventListener('click', e => {
@@ -132,6 +140,20 @@
     kalemHesap();
   });
   $('.kalem-ic').addEventListener('input', kalemHesap);
+  // sahne: seçilen ya da üzerine gelinen kalemin görseli büyük görünür; boşta en son seçilen ya da ev
+  let sonSecilen = 'ev';
+  const sahneGoster = k => {
+    $$('.kalem-sahne img').forEach(r => r.classList.toggle('gor', r.dataset.k === k));
+    $('#kalem-sahne-ad').textContent = k === 'ev' ? 'Anahtar teslim ev' : $(`.secenek[data-k="${k}"]`).dataset.ad;
+  };
+  kartlar.forEach(k => {
+    $('input[type=checkbox]', k).addEventListener('change', e => {
+      sonSecilen = e.target.checked ? k.dataset.k : ($$('.secenek.secili').at(-1)?.dataset.k || 'ev');
+      sahneGoster(e.target.checked ? k.dataset.k : sonSecilen);
+    });
+    k.addEventListener('mouseenter', () => sahneGoster(k.dataset.k));
+    k.addEventListener('mouseleave', () => sahneGoster(sonSecilen));
+  });
   const anaM2 = $('#m2');
   if (anaM2) anaM2.addEventListener('input', () => { km2.value = anaM2.value; kalemHesap(); });
   kalemHesap();
