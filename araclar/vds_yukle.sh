@@ -8,4 +8,4 @@ git -C "$(dirname "$0")/.." archive HEAD | tar -x -C "$GECICI"
 rsync -az --delete --exclude araclar --exclude test --exclude .onbellek -e "ssh -i $ANAHTAR -o BatchMode=yes" "$GECICI/" "$SUNUCU:/var/www/komurcuoglu/"
 ssh -i "$ANAHTAR" -o BatchMode=yes "$SUNUCU" 'mkdir -p /var/www/komurcuoglu/.onbellek && chown -R www-data:www-data /var/www/komurcuoglu'
 rm -rf "$GECICI"
-echo "yüklendi: http://156.233.34.80/oto.html"
+echo "yüklendi: https://156.233.34.80/oto.html"
