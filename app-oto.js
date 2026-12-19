@@ -305,14 +305,15 @@
     m2.addEventListener('input', () => { if (n) ciz(); });
   }
 
-  // Banyo seviyeleri: cetvel 0–200, her seviye 100 aralıkla; görseller konuma göre karışır, bırakınca en yakına oturur
+  // Banyo seviyeleri: cetvel 0–200, her seviye 100 aralıkla; görseller konuma göre karışır, bırakınca en yakına oturur.
+  // Etiketler görselde ilgili parçanın yanında (x, y yüzde; üç görselde parçalar biraz farklı yerde)
   const bSeviye = $('#banyo-seviye');
   if (bSeviye) {
     // shortcut: yer tutucu fiyat ve malzemeler; Mehmet Bey'in gerçek banyo fiyatları gelince değiştir
     const SEVIYE = [
-      { ad: 'Ekonomik', tl: 95000, liste: ['Beyaz parlak seramik 30×60', 'Köşe duşakabin, akrilik tekne', 'Ayaklı klozet', 'Beyaz lavabo dolabı, krom batarya'] },
-      { ad: 'Orta', tl: 165000, liste: ['Mat porselen 60×120', 'Sıfır eşikli cam duş, lineer gider', 'Gömme rezervuar, asma klozet', 'Meşe görünümlü asma dolap, siyah armatür'] },
-      { ad: 'Üst', tl: 290000, liste: ['Doğal traverten kaplama', 'Yağmur başlıklı duş, ışıklı taş niş', 'Pirinç armatür ve kumanda paneli', 'Ceviz dolap, taş lavabo, ışıklı ayna'] },
+      { ad: 'Ekonomik', tl: 95000, parca: [['Parlak seramik 30×60', 80, 30], ['Köşe duşakabin, akrilik tekne', 60, 50], ['Ayaklı klozet', 68, 86], ['Beyaz dolap, krom batarya', 30, 75]] },
+      { ad: 'Orta', tl: 165000, parca: [['Mat porselen 60×120', 79, 25], ['Sıfır eşikli cam duş', 59, 56], ['Asma klozet, gömme rezervuar', 72, 85], ['Meşe asma dolap, siyah armatür', 30, 78]] },
+      { ad: 'Üst', tl: 290000, parca: [['Doğal traverten', 79, 25], ['Yağmur duş, ışıklı taş niş', 60, 52], ['Pirinç kumanda ve armatür', 75, 58], ['Ceviz dolap, taş lavabo', 30, 78]] },
     ];
     const resimler = $$('.banyo-gorsel img'), dugmeler = $$('.seviye-adlar button');
     let etkin = -1;
@@ -323,9 +324,18 @@
       etkin = k;
       const s = SEVIYE[k];
       dugmeler.forEach(d => d.setAttribute('aria-pressed', String(Number(d.dataset.k) === k)));
+      $('#banyo-ad').textContent = s.ad;
       $('#banyo-tl').textContent = tl(s.tl);
-      $('#banyo-liste').replaceChildren(...s.liste.map(m => Object.assign(document.createElement('li'), { textContent: m })));
-      bSeviye.setAttribute('aria-valuetext', `${s.ad}, yaklaşık ${tl(s.tl)} lira`);
+      const et = $('#banyo-etiket');
+      if (!et.children.length) et.append(...s.parca.map(() => document.createElement('li')));
+      s.parca.forEach(([ad, x, y], i) => {
+        const li = et.children[i];
+        li.style.setProperty('--x', x); li.style.setProperty('--y', y);
+        li.classList.toggle('sol', x > 65);
+        li.replaceChildren(Object.assign(document.createElement('span'), { textContent: ad }));
+      });
+      $('#banyo-liste').replaceChildren(...s.parca.map(([ad]) => Object.assign(document.createElement('li'), { textContent: ad })));
+      bSeviye.setAttribute('aria-valuetext', `${s.ad}, yaklaşık ${tl(s.tl)} lira: ${s.parca.map(p => p[0]).join(', ')}`);
     };
     const otur = hedef => {
       const bas = Number(bSeviye.value), t0 = performance.now(), sure = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 280;
