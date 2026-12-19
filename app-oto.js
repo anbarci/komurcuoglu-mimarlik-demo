@@ -375,16 +375,22 @@
     goster();
   }
 
-  // Duvar katmanları: tıklanan katmanın görseli gösterilir; telefonda yatay kadranda ortaya gelen katman seçilir
+  // Duvar katmanları: tıklanan katmanın görseli gösterilir.
+  // Telefonda kadran: katman adları dönen bir silindirde, ince çentikler ayrı ve yuvarlak bir halkada; sondan sonra baştaki gelir (döngü)
   const katmanlar = $$('.katman-yan li');
   if (katmanlar.length) {
     const liste = $('.katman-yan');
+    katmanlar.forEach((li, i) => { li.dataset.i = i; });
+    // döngü için iki yana kopyalar (masaüstünde gizli); kopyalar seçilince asıl katman seçilir
+    const kopya = () => katmanlar.map(li => { const k = li.cloneNode(true); k.classList.add('klon', 'geldi'); k.setAttribute('aria-hidden', 'true'); $('button', k).tabIndex = -1; return k; });
+    liste.prepend(...kopya()); liste.append(...kopya());
+    const tumu = $$('li', liste), dugme = li => $('button', li);
     let secili = -1;
     const sec = i => {
       if (i === secili) return;
       secili = i;
       duvar.dataset.elle = '1';
-      katmanlar.forEach((li, j) => { li.classList.toggle('secili', j === i); $('button', li).setAttribute('aria-pressed', String(j === i)); });
+      tumu.forEach(li => { const s = Number(li.dataset.i) === i; li.classList.toggle('secili', s); dugme(li).setAttribute('aria-pressed', String(s)); });
       const yeni = katmanlar[i].dataset.img;
       if (duvar.getAttribute('src') === yeni) return;
       duvar.classList.add('degisiyor');
@@ -393,38 +399,52 @@
       r.src = yeni;
     };
     const kadran = () => matchMedia('(max-width: 760px)').matches;
-    katmanlar.forEach((li, i) => $('button', li).addEventListener('click', () => {
-      if (kadran()) li.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-      sec(i);
-    }));
-    // lens halkası: katmanlar bir silindirin yüzeyinde; ortadaki öne bakar, yanlardakiler derinliğe dönerek kaçar
-    // halka uçlarda kesilmesin: iki yana yalnız çentikten oluşan devam parçaları (telefonda görünür)
-    const hayalet = () => Object.assign(document.createElement('li'), { className: 'hayalet', innerHTML: '<span class="cizgi"></span>', ariaHidden: 'true' });
-    for (let i = 0; i < 3; i++) { liste.prepend(hayalet()); liste.append(hayalet()); }
-    const tumu = $$('li', liste), yuz = li => $('button', li) || $('.cizgi', li);
+    const ortala = (li, nasil = 'smooth') => liste.scrollTo({ left: li.offsetLeft + li.offsetWidth / 2 - liste.clientWidth / 2, behavior: nasil });
+    tumu.forEach(li => dugme(li).addEventListener('click', () => { if (kadran()) ortala(li); sec(Number(li.dataset.i)); }));
+
+    // çentik halkası: 10 px'lik çok sayıda ince yüz, her biri 4°; böylece köşeli değil yuvarlak döner
+    const ADIM = 4, YUZ = 10, N = 47, RF = YUZ / 2 / Math.tan(ADIM / 2 * Math.PI / 180), ORTA = (N - 1) / 2;
+    const halka = Object.assign(document.createElement('div'), { className: 'halka3b' });
+    halka.setAttribute('aria-hidden', 'true');
+    const yuzler = Array.from({ length: N }, () => halka.appendChild(document.createElement('i')));
+    $('.katman-kadran').prepend(halka);
+
     let kare = 0, durdu, kullanici = false;
     ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(o => liste.addEventListener(o, () => { kullanici = true; }, { passive: true }));
     const egil = () => {
       kare = 0;
-      if (!kadran()) { tumu.forEach(li => { const b = yuz(li); b.style.transform = ''; b.style.opacity = ''; }); return; }
-      const merkez = liste.scrollLeft + liste.clientWidth / 2;
-      let en = 0, enUzak = Infinity;
+      if (!kadran()) { tumu.forEach(li => { dugme(li).style.transform = ''; dugme(li).style.opacity = ''; }); return; }
+      const w = katmanlar[0].offsetWidth, merkez = liste.scrollLeft + liste.clientWidth / 2;
+      // katman adları: her katman 56°; yüzler teğet olacak yarıçapta
+      const Rc = w / 2 / Math.tan(28 * Math.PI / 180);
+      let en = null, enUzak = Infinity;
       tumu.forEach(li => {
-        const d = (li.offsetLeft + li.offsetWidth / 2 - merkez) / li.offsetWidth;
-        const i = katmanlar.indexOf(li);
-        if (i >= 0 && Math.abs(d) < enUzak) { enUzak = Math.abs(d); en = i; }
-        const aci = Math.max(-85, Math.min(85, d * 56)), r = aci * Math.PI / 180, Rc = li.offsetWidth / 2 / Math.tan(28 * Math.PI / 180); // çokgen silindir: komşu yüzlerin kenarları birleşir
-        yuz(li).style.transform = `translateX(${(Rc * Math.sin(r) - d * li.offsetWidth).toFixed(1)}px) translateZ(${(Rc * Math.cos(r) - Rc).toFixed(1)}px) rotateY(${aci.toFixed(1)}deg)`;
-        yuz(li).style.opacity = Math.max(0, Math.cos(r) * 1.15 - .15).toFixed(2);
+        const d = (li.offsetLeft + li.offsetWidth / 2 - merkez) / w;
+        if (Math.abs(d) < enUzak) { enUzak = Math.abs(d); en = li; }
+        const aci = Math.max(-89, Math.min(89, d * 56)), r = aci * Math.PI / 180;
+        dugme(li).style.transform = `translateX(${(Rc * Math.sin(r) - d * w).toFixed(1)}px) translateZ(${(Rc * Math.cos(r) - Rc).toFixed(1)}px) rotateY(${aci.toFixed(1)}deg)`;
+        dugme(li).style.opacity = Math.abs(d) > 1.7 ? 0 : Math.max(0, Math.cos(r) * 1.15 - .15).toFixed(2);
+      });
+      // çentikler: katman başına 14 çentik (140 px / 10 px), katman ortasındaki uzun
+      const taban = katmanlar[0].offsetLeft + w / 2, u = (merkez - taban) / YUZ, g = Math.floor(u), faz = u - g;
+      yuzler.forEach((y, k) => {
+        const o = k - ORTA, aci = (o - faz) * ADIM * (56 / 14 / ADIM), r = aci * Math.PI / 180;
+        y.style.transform = `translateX(${(RF * Math.sin(r) - YUZ / 2).toFixed(1)}px) translateZ(${(RF * Math.cos(r) - RF).toFixed(1)}px) rotateY(${aci.toFixed(1)}deg)`;
+        y.style.opacity = Math.abs(aci) > 88 ? 0 : Math.max(0, Math.cos(r)).toFixed(2);
+        y.classList.toggle('uzun', (((g + o) % 14) + 14) % 14 === 0);
       });
       clearTimeout(durdu);
-      if (kullanici) durdu = setTimeout(() => sec(en), 120);
+      durdu = setTimeout(() => {
+        // kopya ortadaysa aynı görünen asıl katmana sessizce atla: sonsuz döngü
+        if (en.classList.contains('klon')) { liste.scrollLeft += katmanlar[Number(en.dataset.i)].offsetLeft - en.offsetLeft; }
+        if (kullanici) sec(Number(en.dataset.i));
+      }, 140);
     };
     liste.addEventListener('scroll', () => { if (!kare) kare = requestAnimationFrame(egil); }, { passive: true });
     addEventListener('resize', () => { if (!kare) kare = requestAnimationFrame(egil); });
-    // katmanlar gelip bitince kadran son katmanda (taş) durur
-    setTimeout(egil, 0);
-    new MutationObserver(() => { if (kadran() && katmanlar.every(li => li.classList.contains('geldi'))) { const son = katmanlar.at(-1); liste.scrollTo({ left: son.offsetLeft + son.offsetWidth / 2 - liste.clientWidth / 2, behavior: 'instant' }); egil(); } })
+    // açılışta ve katmanlar gelip bitince kadran son katmanda (taş) durur
+    requestAnimationFrame(() => { if (kadran()) ortala(katmanlar.at(-1), 'instant'); egil(); });
+    new MutationObserver((_, g) => { if (katmanlar.every(li => li.classList.contains('geldi'))) { g.disconnect(); if (kadran() && !kullanici) { ortala(katmanlar.at(-1), 'instant'); egil(); } } })
       .observe(katmanlar.at(-1), { attributes: true, attributeFilter: ['class'] });
   }
 })();

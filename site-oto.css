@@ -652,3 +652,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .katman-yan li { justify-content: flex-start; }
   .katman-yan li.hayalet { flex-direction: column; }
 }
+.katman-yan li.klon, .halka3b { display: none; }
+@media (max-width: 760px) {
+  .katman-yan li.hayalet { display: none; }
+  .katman-yan li.klon { display: flex; }
+  .katman-yan li button::before { display: none; }
+  .katman-kadran { perspective: 300px; }
+  .halka3b { display: block; position: absolute; left: 50%; top: 1.5rem; z-index: 1; width: 0; height: 12px; transform-style: preserve-3d; pointer-events: none; }
+  .halka3b i { position: absolute; left: 0; top: 0; width: 10px; height: 10px; backface-visibility: hidden; background: linear-gradient(var(--cizgi-koyu), var(--cizgi-koyu)) center / 1px 100% no-repeat; }
+  .halka3b i.uzun { height: 14px; background-image: linear-gradient(var(--murekkep), var(--murekkep)); background-size: 1.6px 100%; }
+  .katman-yan { padding-top: 2.4rem; }
+}
