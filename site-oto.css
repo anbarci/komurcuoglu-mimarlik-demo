@@ -631,12 +631,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
     box-shadow: inset 0 10px 14px -12px rgba(28, 33, 36, .45), inset 0 -10px 14px -12px rgba(28, 33, 36, .45), 0 1px 0 rgba(255, 255, 255, .8), var(--derin-1); overflow: hidden; }
   .katman-kadran::after { background: linear-gradient(90deg, var(--kagit-2) 0, transparent 18%, transparent 82%, var(--kagit-2) 100%); opacity: .9; }
   .katman-kadran::before { top: 0; height: 16px; width: 3px; border-radius: 0 0 2px 2px; box-shadow: none; }
-  .katman-yan { padding: 1.5rem calc(50% - 62px) 1.1rem; }
-  .katman-yan li { flex-basis: 124px; perspective: 300px; perspective-origin: 50% 50%; }
+  .katman-yan { padding: 1.5rem calc(50% - 70px) 1.1rem; }
+  .katman-yan { gap: 0; }
+  .katman-yan li { flex: 0 0 140px; }
+  .katman-yan { perspective: 300px; }
   .katman-yan { scroll-behavior: auto; position: relative; }
   .katman-yan li { transform-style: preserve-3d; transition: opacity .25s ease; backface-visibility: hidden; }
-  .katman-yan li button { display: grid; justify-items: center; gap: .45rem; width: 100%; background: none; backface-visibility: hidden; }
-  .katman-yan li button::before { content: ""; justify-self: stretch; width: 124px; height: 10px; background: repeating-linear-gradient(90deg, var(--cizgi-koyu) 0 1px, transparent 1px 10px), linear-gradient(90deg, transparent 49.4%, var(--murekkep) 49.4% 50.6%, transparent 50.6%) 0 0 / 100% 14px no-repeat; }
+  .katman-yan li button { display: grid; justify-items: center; gap: .45rem; width: 100%; padding: 0 0 .2rem; background: none; backface-visibility: hidden; }
+  .katman-yan li button::before { content: ""; justify-self: stretch; width: 140px; height: 10px; margin-inline: 0; background: repeating-linear-gradient(90deg, var(--cizgi-koyu) 0 1px, transparent 1px 10px), linear-gradient(90deg, transparent 49.4%, var(--murekkep) 49.4% 50.6%, transparent 50.6%) 0 0 / 100% 14px no-repeat; }
   .katman-yan li button i { display: none; }
   .katman-yan li.secili button { background: none; }
 }

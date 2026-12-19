@@ -402,15 +402,15 @@
     ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(o => liste.addEventListener(o, () => { kullanici = true; }, { passive: true }));
     const egil = () => {
       kare = 0;
-      if (!kadran()) { katmanlar.forEach(li => { $('button', li).style.transform = ''; li.style.opacity = ''; }); return; }
+      if (!kadran()) { katmanlar.forEach(li => { const b = $('button', li); b.style.transform = ''; b.style.opacity = ''; }); return; }
       const merkez = liste.scrollLeft + liste.clientWidth / 2;
       let en = 0, enUzak = Infinity;
       katmanlar.forEach((li, i) => {
         const d = (li.offsetLeft + li.offsetWidth / 2 - merkez) / li.offsetWidth;
         if (Math.abs(d) < enUzak) { enUzak = Math.abs(d); en = i; }
-        const aci = Math.max(-85, Math.min(85, d * 56)), r = aci * Math.PI / 180, Rc = li.offsetWidth / (56 * Math.PI / 180);
+        const aci = Math.max(-85, Math.min(85, d * 56)), r = aci * Math.PI / 180, Rc = li.offsetWidth / 2 / Math.tan(28 * Math.PI / 180); // çokgen silindir: komşu yüzlerin kenarları birleşir
         $('button', li).style.transform = `translateX(${(Rc * Math.sin(r) - d * li.offsetWidth).toFixed(1)}px) translateZ(${(Rc * Math.cos(r) - Rc).toFixed(1)}px) rotateY(${aci.toFixed(1)}deg)`;
-        if (li.classList.contains('geldi')) li.style.opacity = Math.max(0, Math.cos(r) * 1.15 - .15).toFixed(2);
+        $('button', li).style.opacity = Math.max(0, Math.cos(r) * 1.15 - .15).toFixed(2);
       });
       clearTimeout(durdu);
       if (kullanici) durdu = setTimeout(() => sec(en), 120);
