@@ -385,18 +385,22 @@
     const kopya = () => katmanlar.map(li => { const k = li.cloneNode(true); k.classList.add('klon', 'geldi'); k.setAttribute('aria-hidden', 'true'); $('button', k).tabIndex = -1; return k; });
     liste.prepend(...kopya()); liste.append(...kopya());
     const tumu = $$('li', liste), dugme = li => $('button', li);
-    let secili = -1;
+    let secili = -1, onceki = -1;
+    const kutu = document.createElement('span');
+    kutu.className = 'duvar-kutu'; duvar.before(kutu); kutu.append(duvar);
     const sec = i => {
       if (i === secili) return;
-      secili = i;
+      onceki = secili; secili = i;
       duvar.dataset.elle = '1';
       tumu.forEach(li => { const s = Number(li.dataset.i) === i; li.classList.toggle('secili', s); dugme(li).setAttribute('aria-pressed', String(s)); });
       const yeni = katmanlar[i].dataset.img;
-      if (duvar.getAttribute('src') === yeni) return;
-      duvar.classList.add('degisiyor');
-      const r = new Image();
-      r.onload = () => { duvar.src = yeni; duvar.classList.remove('degisiyor'); };
-      r.src = yeni;
+      if (duvar.getAttribute('src') === yeni && !kutu.querySelector('.duvar-ust')) return;
+      // yeni katman duvarın üstüne sürülür: dışa doğru gidince sağdan, içe doğru gidince soldan (döngüde kısa yön)
+      const ileri = onceki < 0 || ((i - onceki + katmanlar.length) % katmanlar.length) <= katmanlar.length / 2;
+      kutu.querySelectorAll('.duvar-ust').forEach(u => u.remove());
+      const ust = Object.assign(new Image(), { className: 'duvar-ust ' + (ileri ? 'sagdan' : 'soldan'), alt: '' });
+      ust.onload = () => { kutu.append(ust); ust.addEventListener('animationend', () => { duvar.src = yeni; duvar.onload = () => ust.remove(); }, { once: true }); };
+      ust.src = yeni;
     };
     const kadran = () => matchMedia('(max-width: 760px)').matches;
     const ortala = (li, nasil = 'smooth') => liste.scrollTo({ left: li.offsetLeft + li.offsetWidth / 2 - liste.clientWidth / 2, behavior: nasil });

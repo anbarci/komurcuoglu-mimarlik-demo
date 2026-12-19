@@ -669,3 +669,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .katman-kadran { border-radius: 50% / 16px; }
   .katman-kadran::after { opacity: .45; }
 }
+/* katman görseli geçişi: yeni katman duvarın üstüne sürülür (silinme değil, kaplama hissi) */
+.duvar-kutu { position: relative; display: block; min-width: 0; border-radius: var(--kose-ic); overflow: hidden; }
+.duvar-ust { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: .65s cubic-bezier(.65, 0, .35, 1) both;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0 40%, #000 60%); mask-image: linear-gradient(90deg, transparent 0 40%, #000 60%); -webkit-mask-size: 250% 100%; mask-size: 250% 100%; }
+.duvar-ust.sagdan { animation-name: duvar-sagdan; }
+.duvar-ust.soldan { animation-name: duvar-soldan; -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 60%); mask-image: linear-gradient(90deg, #000 40%, transparent 60%); }
+/* yumuşak kenarlı süpürme: maske kaydıkça yeni katman yandan duvarın üstüne yayılır (çerçeve yerinde kalır) */
+@keyframes duvar-sagdan { from { -webkit-mask-position: 0 0; mask-position: 0 0; } to { -webkit-mask-position: 100% 0; mask-position: 100% 0; } }
+@keyframes duvar-soldan { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .duvar-ust { animation-duration: .01s; } }
