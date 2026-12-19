@@ -441,6 +441,8 @@
         y.style.opacity = Math.abs((o - faz) * YUZ / R) >= Math.PI / 2 ? 0 : Math.max(.15, Math.cos(a)).toFixed(2);
         y.classList.toggle('uzun', (((g + o) % 14) + 14) % 14 === 0);
       });
+      // çevirirken ortaya gelen katmanın görseli hemen gelir
+      if (kullanici) sec(Number(en.dataset.i));
       clearTimeout(durdu);
       durdu = setTimeout(() => {
         // kopya ortadaysa aynı görünen asıl katmana sessizce atla: sonsuz döngü
