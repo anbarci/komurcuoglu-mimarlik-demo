@@ -682,10 +682,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* gece modu */
 html[data-tema="gece"] {
-  --kagit: #121618; --kagit-2: #1A1F22; --beyaz: #1F2528; --murekkep: #E7EBED; --gri: #9DA8AE; --cizgi: #30393E; --cizgi-koyu: #5E6A70;
-  --kopya: #4C6FEA; --kopya-koyu: #3D5FDA; --kopya-acik: #8FA8F5; --kopya-hale: rgba(110, 140, 240, .22); --kopya-soluk: #2B3C72;
-  --hata: #FF8277; --golge-ince: rgba(0, 0, 0, .35); --golge-derin: rgba(0, 0, 0, .75); --izgara-silik: rgba(110, 140, 240, .08);
-  --parlak-ust: inset 0 1px 0 rgba(255, 255, 255, .12); color-scheme: dark;
+  /* derin, sıcak siyah: mavi-gri değil; yüzeyler tek ton yükselir, çizgiler saç teli inceliğinde */
+  --kagit: #0A0A0B; --kagit-2: #111113; --beyaz: #17171A; --murekkep: #F3F1EC; --gri: #A29E97; --cizgi: #242428; --cizgi-koyu: #4B4A4F;
+  --kopya: #5C7CFA; --kopya-koyu: #4A69E8; --kopya-acik: #9DB1FF; --kopya-hale: rgba(92, 124, 250, .2); --kopya-soluk: #23305F;
+  --hata: #FF8A7E; --golge-ince: rgba(255, 255, 255, .05); --golge-derin: rgba(0, 0, 0, .85); --izgara-silik: rgba(255, 255, 255, .04);
+  --derin-1: inset 0 1px 0 rgba(255, 255, 255, .05), 0 1px 2px rgba(0, 0, 0, .6), 0 8px 18px -8px rgba(0, 0, 0, .8);
+  --derin-2: inset 0 1px 0 rgba(255, 255, 255, .06), 0 2px 4px rgba(0, 0, 0, .6), 0 24px 48px -20px rgba(0, 0, 0, .9);
+  --parlak-ust: inset 0 1px 0 rgba(255, 255, 255, .16); color-scheme: dark;
 }
 .tema-dugme { display: grid; place-items: center; width: 44px; height: 44px; margin-left: .75rem; border: 0; border-radius: 50%; background: var(--beyaz); color: var(--murekkep); cursor: pointer; box-shadow: 0 0 0 1px var(--cizgi), var(--derin-1); transition: background-color .2s, transform .15s; }
 .tema-dugme:hover { transform: translateY(-1px); }
@@ -704,3 +707,5 @@ html[data-tema="gece"] img:not(.marka img):not(.duvar-video):not(.duvar-ust) { f
 @media (max-width: 1080px) { .tema-dugme { margin-left: auto; margin-right: .5rem; } .tema-dugme + .ust-ara { margin-left: 0; } }
 html[data-tema="gece"] .cip input:checked + span, html[data-tema="gece"] .film-liste li.gecti::before { color: var(--kagit); }
 html[data-tema="gece"] .alan input, html[data-tema="gece"] .alan select, html[data-tema="gece"] .alan textarea { border-color: var(--cizgi-koyu); background: var(--kagit-2); }
+html[data-tema="gece"] .ust { background: rgba(10, 10, 11, .86); backdrop-filter: saturate(140%) blur(10px); }
+html[data-tema="gece"] .banyo-etiket span, html[data-tema="gece"] .kalem-sahne figcaption { background: rgba(23, 23, 26, .9); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 6px 16px -6px rgba(0, 0, 0, .8); }
