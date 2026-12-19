@@ -663,3 +663,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .halka3b i.uzun { height: 14px; background-image: linear-gradient(var(--murekkep), var(--murekkep)); background-size: 1.6px 100%; }
   .katman-yan { padding-top: 2.4rem; }
 }
+@media (max-width: 760px) {
+  /* tek silindir: yumuşak perspektif (JS'deki P ile aynı), bant kenarları silindir gibi kavisli */
+  .katman-yan, .katman-kadran { perspective: 900px; }
+  .katman-kadran { border-radius: 50% / 16px; }
+  .katman-kadran::after { opacity: .45; }
+}

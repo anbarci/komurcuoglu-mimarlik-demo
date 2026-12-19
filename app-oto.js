@@ -403,7 +403,8 @@
     tumu.forEach(li => dugme(li).addEventListener('click', () => { if (kadran()) ortala(li); sec(Number(li.dataset.i)); }));
 
     // çentik halkası: 10 px'lik çok sayıda ince yüz, her biri 4°; böylece köşeli değil yuvarlak döner
-    const ADIM = 4, YUZ = 10, N = 47, RF = YUZ / 2 / Math.tan(ADIM / 2 * Math.PI / 180), ORTA = (N - 1) / 2;
+    // tek silindir: çentikler ve adlar aynı yüzeyde; açı = yay uzunluğu / R (px). P: CSS perspektifiyle aynı olmalı
+    const P = 900, YUZ = 10, N = 71, ORTA = (N - 1) / 2;
     const halka = Object.assign(document.createElement('div'), { className: 'halka3b' });
     halka.setAttribute('aria-hidden', 'true');
     const yuzler = Array.from({ length: N }, () => halka.appendChild(document.createElement('i')));
@@ -415,22 +416,29 @@
       kare = 0;
       if (!kadran()) { tumu.forEach(li => { dugme(li).style.transform = ''; dugme(li).style.opacity = ''; }); return; }
       const w = katmanlar[0].offsetWidth, merkez = liste.scrollLeft + liste.clientWidth / 2;
-      // katman adları: her katman 56°; yüzler teğet olacak yarıçapta
-      const Rc = w / 2 / Math.tan(28 * Math.PI / 180);
+      // yarıçap: 90°'deki çentik perspektifle bandın kenarına düşsün (H = görünen yarı genişlik)
+      const H = liste.clientWidth / 2 - 10, R = H * P / (P - H);
+      const yerlestir = (el, px) => {
+        const a = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, px / R));
+        el.style.transform = `translateX(${(R * Math.sin(a)).toFixed(2)}px) translateZ(${(R * Math.cos(a) - R).toFixed(2)}px) rotateY(${(a * 180 / Math.PI).toFixed(2)}deg)`;
+        return a;
+      };
       let en = null, enUzak = Infinity;
       tumu.forEach(li => {
-        const d = (li.offsetLeft + li.offsetWidth / 2 - merkez) / w;
+        const px = li.offsetLeft + li.offsetWidth / 2 - merkez, d = px / w;
         if (Math.abs(d) < enUzak) { enUzak = Math.abs(d); en = li; }
-        const aci = Math.max(-89, Math.min(89, d * 56)), r = aci * Math.PI / 180;
-        dugme(li).style.transform = `translateX(${(Rc * Math.sin(r) - d * w).toFixed(1)}px) translateZ(${(Rc * Math.cos(r) - Rc).toFixed(1)}px) rotateY(${aci.toFixed(1)}deg)`;
-        dugme(li).style.opacity = Math.abs(d) > 1.7 ? 0 : Math.max(0, Math.cos(r) * 1.15 - .15).toFixed(2);
+        const b = dugme(li), a = Math.abs(px / R);
+        // ad akışta zaten px kadar kaymış; silindir konumuna taşımak için akıştaki kaymayı geri al
+        yerlestir(b, px);
+        b.style.transform = `translateX(${(-px).toFixed(2)}px) ` + b.style.transform;
+        b.style.opacity = a >= Math.PI / 2 * .92 ? 0 : Math.max(0, Math.cos(a) * 1.2 - .2).toFixed(2);
       });
-      // çentikler: katman başına 14 çentik (140 px / 10 px), katman ortasındaki uzun
+      // çentikler: 10 px'de bir, katman başına 14; katman ortasındaki uzun
       const taban = katmanlar[0].offsetLeft + w / 2, u = (merkez - taban) / YUZ, g = Math.floor(u), faz = u - g;
       yuzler.forEach((y, k) => {
-        const o = k - ORTA, aci = (o - faz) * ADIM * (56 / 14 / ADIM), r = aci * Math.PI / 180;
-        y.style.transform = `translateX(${(RF * Math.sin(r) - YUZ / 2).toFixed(1)}px) translateZ(${(RF * Math.cos(r) - RF).toFixed(1)}px) rotateY(${aci.toFixed(1)}deg)`;
-        y.style.opacity = Math.abs(aci) > 88 ? 0 : Math.max(0, Math.cos(r)).toFixed(2);
+        const o = k - ORTA, a = yerlestir(y, (o - faz) * YUZ);
+        y.style.transform = `translateX(-${YUZ / 2}px) ` + y.style.transform;
+        y.style.opacity = Math.abs((o - faz) * YUZ / R) >= Math.PI / 2 ? 0 : Math.max(.15, Math.cos(a)).toFixed(2);
         y.classList.toggle('uzun', (((g + o) % 14) + 14) % 14 === 0);
       });
       clearTimeout(durdu);
