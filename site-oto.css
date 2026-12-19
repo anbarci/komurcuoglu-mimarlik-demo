@@ -584,3 +584,24 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .kalem-secim { align-items: start; }
 .ev-satir .ev-tutar { display: block; margin-top: .15rem; color: var(--gri); font-weight: 650; font-size: .85rem; font-variant-numeric: tabular-nums; }
 .dokum-liste:empty { display: none; }
+
+/* miktar cetveli: +/- sayaç yerine; değer kalın, altında çentikli ince cetvel ve hap tutamak */
+.miktar { display: grid; grid-template-columns: minmax(0, 1fr); gap: .1rem; min-width: 150px; }
+.miktar-deger { font-variant-numeric: tabular-nums; line-height: 1; }
+.miktar-deger b { font-size: 1.15rem; font-weight: 760; color: var(--murekkep); }
+.miktar-deger small { color: var(--gri); font-weight: 600; font-size: .8rem; }
+.miktar input { -webkit-appearance: none; appearance: none; width: 100%; height: 26px; margin: 0; background:
+  repeating-linear-gradient(90deg, var(--cizgi-koyu) 0 1px, transparent 1px 8px) 0 100% / 100% 7px no-repeat,
+  linear-gradient(var(--murekkep), var(--murekkep)) 0 100% / 100% 1.5px no-repeat; cursor: pointer; }
+.miktar input::-webkit-slider-runnable-track { height: 26px; background: transparent; }
+.miktar input::-moz-range-track { height: 26px; background: transparent; }
+.miktar input::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 22px; margin-top: 2px; border-radius: var(--yuvarlak); background: var(--kopya); border: 0; box-shadow: 0 0 0 4px var(--kopya-hale), var(--derin-1); }
+.miktar input::-moz-range-thumb { width: 12px; height: 22px; border-radius: var(--yuvarlak); background: var(--kopya); border: 0; box-shadow: 0 0 0 4px var(--kopya-hale), var(--derin-1); }
+.miktar input:focus-visible { outline: none; }
+.miktar input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--kopya-soluk), var(--derin-1); }
+.kalem-secim .secenek .miktar { display: none; flex: 1 1 100%; margin: .2rem .4rem .3rem calc(48px + .75rem); }
+.kalem-secim .secenek.secili .miktar { display: grid; }
+.kalem-secim .secenek.secili:has(.miktar) { border-radius: 26px; }
+.kalem-sonuc .ev-satir .miktar { width: min(200px, 50%); }
+.miktar-deger { display: flex; align-items: baseline; gap: .25rem; }
+.secenek .miktar-deger b, .ev-satir .miktar-deger b { padding: 0; }

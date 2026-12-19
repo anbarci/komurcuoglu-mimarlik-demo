@@ -112,12 +112,12 @@
       const sec = $('input[type=checkbox]', k).checked;
       k.classList.toggle('secili', sec);
       if (!sec) return;
-      const sayi = $('input[type=number]', k);
+      const sayi = $('.miktar input', k);
       const birim = k.dataset.birim ? Number(k.dataset.birim) : null;
       satirlar.push({ ad: k.dataset.ad, miktar: sayi ? sayi.value + ' ' + k.dataset.olcu : '', tutar: birim === null ? null : (sayi ? sayi.value : 1) * birim });
     });
     kartlar.forEach(k => {
-      const sayi = $('input[type=number]', k);
+      const sayi = $('.miktar input', k);
       $('.kalem-tutar', k).textContent = k.dataset.birim ? `+ ${tl((sayi ? sayi.value : 1) * k.dataset.birim)} TL${sayi ? ` · ${sayi.value} ${k.dataset.olcu}` : ''}` : 'görüşmede';
     });
     $('#k-toplam').textContent = tl(satirlar.reduce((t, s) => t + (s.tutar || 0), 0)) + ' TL';
@@ -129,15 +129,13 @@
     $('#k-dokum').innerHTML = satirlar.slice(1).map(s => `<li data-ad="${s.ad}"${once.has(s.ad) ? '' : ' class="yeni"'}><span>${s.ad}${s.miktar ? ` <small>${s.miktar}</small>` : ''}</span><b>${s.tutar === null ? 'görüşmede' : tl(s.tutar) + ' TL'}</b></li>`).join('');
     return satirlar;
   };
-  $('.kalem-ic').addEventListener('click', e => {
-    const b = e.target.closest('.eksi, .arti');
-    if (!b) return;
-    const sayi = $('input', b.parentElement);
-    const adim = Number(sayi.step) || 1;
-    sayi.value = Math.min(Number(sayi.max), Math.max(Number(sayi.min), Number(sayi.value) + (b.classList.contains('arti') ? adim : -adim)));
-    const kartEl = b.closest('.secenek');
+  // miktar cetveli: değer yazısı kaydırırken güncellenir, kalem seçili değilse seçilir
+  $('.kalem-ic').addEventListener('input', e => {
+    const r = e.target.closest('.miktar input');
+    if (!r) return;
+    $('.miktar-deger b', r.parentElement).textContent = tl(r.value);
+    const kartEl = r.closest('.secenek');
     if (kartEl) $('input[type=checkbox]', kartEl).checked = true;
-    kalemHesap();
   });
   $('.kalem-ic').addEventListener('input', kalemHesap);
   // sahne: seçilen ya da üzerine gelinen kalemin görseli büyük görünür; boşta en son seçilen ya da ev
@@ -155,7 +153,7 @@
     k.addEventListener('mouseleave', () => sahneGoster(sonSecilen));
   });
   const anaM2 = $('#m2');
-  if (anaM2) anaM2.addEventListener('input', () => { km2.value = anaM2.value; kalemHesap(); });
+  if (anaM2) anaM2.addEventListener('input', () => { km2.value = anaM2.value; $('.miktar-deger b', km2.parentElement).textContent = km2.value; kalemHesap(); });
   kalemHesap();
   $('#k-gonder').addEventListener('click', () => {
     const satirlar = kalemHesap();
