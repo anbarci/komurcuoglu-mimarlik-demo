@@ -397,18 +397,33 @@
       if (kadran()) li.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
       sec(i);
     }));
-    // lens halkası: ortadan uzaklaştıkça katman adı döner ve küçülür
+    // lens halkası: büyük bir dairenin üst yayı; çentikler kaydırdıkça döner, adlar yayın üstünde eğilerek kayar
+    const R = 300, R2 = 270, NS = 'http://www.w3.org/2000/svg';
+    const halka = document.createElementNS(NS, 'svg'); halka.classList.add('kadran-halka'); halka.setAttribute('aria-hidden', 'true');
+    const cevir = document.createElementNS(NS, 'g');
+    for (let a = 0; a < 360; a += 3) {
+      const uzun = a % 15 === 0, r = a * Math.PI / 180, l = document.createElementNS(NS, 'line');
+      l.setAttribute('x1', (R * Math.sin(r)).toFixed(1)); l.setAttribute('y1', (-R * Math.cos(r)).toFixed(1));
+      l.setAttribute('x2', ((R - (uzun ? 16 : 9)) * Math.sin(r)).toFixed(1)); l.setAttribute('y2', (-(R - (uzun ? 16 : 9)) * Math.cos(r)).toFixed(1));
+      if (uzun) l.classList.add('uzun');
+      cevir.append(l);
+    }
+    const merkezG = document.createElementNS(NS, 'g'); merkezG.append(cevir); halka.append(merkezG);
+    $('.katman-kadran').prepend(halka);
     let kare = 0, durdu, kullanici = false;
     ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(o => liste.addEventListener(o, () => { kullanici = true; }, { passive: true }));
     const egil = () => {
       kare = 0;
       if (!kadran()) { katmanlar.forEach(li => { $('button', li).style.transform = ''; li.style.opacity = ''; }); return; }
       const merkez = liste.scrollLeft + liste.clientWidth / 2;
+      merkezG.setAttribute('transform', `translate(${liste.clientWidth / 2} ${R + 8})`);
+      cevir.setAttribute('transform', `rotate(${(-liste.scrollLeft / R * 180 / Math.PI).toFixed(2)})`);
       let en = 0, enUzak = Infinity;
       katmanlar.forEach((li, i) => {
         const d = (li.offsetLeft + li.offsetWidth / 2 - merkez) / li.offsetWidth;
         if (Math.abs(d) < enUzak) { enUzak = Math.abs(d); en = i; }
-        $('button', li).style.transform = `perspective(420px) rotateY(${(-d * 32).toFixed(1)}deg) scale(${(1 - Math.min(Math.abs(d), 2) * .12).toFixed(3)})`;
+        const x = Math.max(-R2 + 1, Math.min(R2 - 1, d * li.offsetWidth)), aci = Math.asin(x / R2);
+        $('button', li).style.transform = `translateY(${(R2 - Math.sqrt(R2 * R2 - x * x)).toFixed(1)}px) rotate(${aci.toFixed(3)}rad) scale(${(1 - Math.min(Math.abs(d), 2) * .1).toFixed(3)})`;
         if (li.classList.contains('geldi')) li.style.opacity = (1 - Math.min(Math.abs(d), 2) * .3).toFixed(2);
       });
       clearTimeout(durdu);
