@@ -739,3 +739,8 @@ html[data-tema="gece"] .haric li, html[data-tema="gece"] .cip span { background:
 html[data-tema="gece"] .cip input:checked + span { background: var(--kopya); color: var(--yazi-ters); box-shadow: none; }
 html[data-tema="gece"] img:not(.marka img):not(.duvar-video):not(.duvar-ust) { filter: brightness(.9) saturate(.9) sepia(.07); }
 html[data-tema="gece"] .duvar-video, html[data-tema="gece"] .duvar-ust { filter: brightness(.92) sepia(.05); }
+/* gece: ince çizgiler seçilebilir olsun; yüzey çok hafif dolgulu, kenar belirgin */
+html[data-tema="gece"] .kalem-secim .secenek, html[data-tema="gece"] .parsel-sorgu, html[data-tema="gece"] .kalem-sonuc, html[data-tema="gece"] .haric li, html[data-tema="gece"] .cip span {
+  background: rgba(255, 255, 255, .03); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .17), 0 10px 24px -14px rgba(0, 0, 0, .9); }
+html[data-tema="gece"] .kalem-secim .secenek.secili { background: rgba(200, 180, 140, .07); box-shadow: inset 0 0 0 1.5px var(--kopya), 0 10px 24px -14px rgba(0, 0, 0, .9); }
+html[data-tema="gece"] .kalem-secim .isaret { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .3); }
