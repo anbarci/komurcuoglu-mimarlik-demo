@@ -526,3 +526,22 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .fiyat-ic > .hesap { animation-delay: .08s; }
 @keyframes arsa-acil { from { opacity: 0; transform: translateY(14px); } }
 @media (prefers-reduced-motion: reduce) { .fiyat-ic > .plan, .fiyat-ic > .hesap { animation: none; } }
+
+/* banyo: aynı banyonun üç seviyesi; cetvel kaydıkça görseller birbirine geçer, bırakınca en yakın seviyeye oturur */
+.banyo { padding: clamp(4rem, 9vw, 7rem) 0; border-top: 1px solid var(--cizgi); }
+.banyo-ic { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
+.banyo-ic h2 { grid-column: 1 / -1; }
+.banyo-gorsel { position: relative; margin: 0; aspect-ratio: 16 / 9; border-radius: var(--kose); overflow: hidden; background: var(--kagit-2); box-shadow: 0 0 0 1px var(--golge-ince), var(--derin-2); }
+.banyo-gorsel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.banyo-panel { display: grid; gap: 1rem; }
+.seviye-cetvel { padding-bottom: 0; }
+.seviye-adlar { display: flex; justify-content: space-between; gap: .5rem; margin-top: -.4rem; }
+.seviye-adlar button { min-height: 44px; padding: .45rem 1rem; border: 0; border-radius: var(--yuvarlak); background: transparent; color: var(--gri); font: 640 .95rem var(--yazi); cursor: pointer; transition: background-color .2s, color .2s, box-shadow .2s; }
+.seviye-adlar button[aria-pressed="true"] { background: var(--kopya); color: var(--yazi-ters); box-shadow: var(--parlak-ust), var(--derin-1); }
+.banyo-fiyat { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1rem; font-variant-numeric: tabular-nums; }
+.banyo-liste { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--murekkep); }
+.banyo-liste li { padding: .6rem 0; border-bottom: 1px solid var(--cizgi); font-weight: 560; animation: banyo-gel .35s ease-out both; }
+.banyo-liste li:nth-child(2) { animation-delay: .04s; } .banyo-liste li:nth-child(3) { animation-delay: .08s; } .banyo-liste li:nth-child(4) { animation-delay: .12s; }
+@keyframes banyo-gel { from { opacity: 0; transform: translateX(10px); } }
+@media (max-width: 1080px) { .banyo-ic { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .banyo-liste li { animation: none; } }

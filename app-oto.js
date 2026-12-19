@@ -304,4 +304,44 @@
     ['#a-cekme', '#a-taks', '#a-emsal'].forEach(id => $(id).addEventListener('input', hesapla2));
     m2.addEventListener('input', () => { if (n) ciz(); });
   }
+
+  // Banyo seviyeleri: cetvel 0–200, her seviye 100 aralıkla; görseller konuma göre karışır, bırakınca en yakına oturur
+  const bSeviye = $('#banyo-seviye');
+  if (bSeviye) {
+    // shortcut: yer tutucu fiyat ve malzemeler; Mehmet Bey'in gerçek banyo fiyatları gelince değiştir
+    const SEVIYE = [
+      { ad: 'Ekonomik', tl: 95000, liste: ['Beyaz parlak seramik 30×60', 'Köşe duşakabin, akrilik tekne', 'Ayaklı klozet', 'Beyaz lavabo dolabı, krom batarya'] },
+      { ad: 'Orta', tl: 165000, liste: ['Mat porselen 60×120', 'Sıfır eşikli cam duş, lineer gider', 'Gömme rezervuar, asma klozet', 'Meşe görünümlü asma dolap, siyah armatür'] },
+      { ad: 'Üst', tl: 290000, liste: ['Doğal traverten kaplama', 'Yağmur başlıklı duş, ışıklı taş niş', 'Pirinç armatür ve kumanda paneli', 'Ceviz dolap, taş lavabo, ışıklı ayna'] },
+    ];
+    const resimler = $$('.banyo-gorsel img'), dugmeler = $$('.seviye-adlar button');
+    let etkin = -1;
+    const goster = () => {
+      const v = Number(bSeviye.value), k = Math.round(v / 100);
+      resimler.forEach(r => { r.style.opacity = Math.max(0, 1 - Math.abs(v - 100 * Number(r.dataset.k)) / 100); });
+      if (k === etkin) return;
+      etkin = k;
+      const s = SEVIYE[k];
+      dugmeler.forEach(d => d.setAttribute('aria-pressed', String(Number(d.dataset.k) === k)));
+      $('#banyo-tl').textContent = tl(s.tl);
+      $('#banyo-liste').replaceChildren(...s.liste.map(m => Object.assign(document.createElement('li'), { textContent: m })));
+      bSeviye.setAttribute('aria-valuetext', `${s.ad}, yaklaşık ${tl(s.tl)} lira`);
+    };
+    const otur = hedef => {
+      const bas = Number(bSeviye.value), t0 = performance.now(), sure = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 280;
+      const adim = t => { const k = sure ? Math.min(1, (t - t0) / sure) : 1; bSeviye.value = bas + (hedef - bas) * (1 - Math.pow(1 - k, 3)); goster(); if (k < 1) requestAnimationFrame(adim); };
+      requestAnimationFrame(adim);
+    };
+    bSeviye.addEventListener('input', goster);
+    bSeviye.addEventListener('change', () => otur(Math.round(Number(bSeviye.value) / 100) * 100));
+    dugmeler.forEach(d => d.addEventListener('click', () => otur(Number(d.dataset.k) * 100)));
+    // klavyede ok tuşu bir seviye atlar (adım 1 olduğu için yoksa yerinden oynamaz)
+    bSeviye.addEventListener('keydown', e => {
+      const yon = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+      if (!yon) return;
+      e.preventDefault();
+      otur(Math.min(200, Math.max(0, (Math.round(Number(bSeviye.value) / 100) + yon) * 100)));
+    });
+    goster();
+  }
 })();

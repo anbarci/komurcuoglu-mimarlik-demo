@@ -169,6 +169,25 @@
   </div>
 </section>
 
+<section id="banyo" class="banyo" aria-labelledby="banyo-baslik">
+  <div class="kap banyo-ic">
+    <h2 id="banyo-baslik">Banyo</h2>
+    <figure class="banyo-gorsel">
+      <img src="img/banyo-ekonomik.webp" data-k="0" width="1600" height="900" loading="lazy" decoding="async" alt="Ekonomik banyo: beyaz parlak seramik, köşe duşakabin, ayaklı klozet, beyaz lavabo dolabı">
+      <img src="img/banyo-orta.webp" data-k="1" width="1600" height="900" loading="lazy" decoding="async" alt="Orta seviye banyo: büyük ebat mat porselen, sıfır eşikli cam duş, asma klozet, meşe görünümlü dolap">
+      <img src="img/banyo-ust.webp" data-k="2" width="1600" height="900" loading="lazy" decoding="async" alt="Üst seviye banyo: traverten kaplama, yağmur başlıklı duş ve taş niş, pirinç armatür, ceviz dolap ve taş lavabo">
+    </figure>
+    <div class="banyo-panel">
+      <div class="cetvel seviye-cetvel">
+        <input type="range" id="banyo-seviye" min="0" max="200" step="1" value="100" aria-label="Banyo kalite seviyesi">
+      </div>
+      <div class="seviye-adlar" role="group" aria-label="Seviye"><button type="button" data-k="0">Ekonomik</button><button type="button" data-k="1">Orta</button><button type="button" data-k="2">Üst</button></div>
+      <output class="banyo-fiyat" for="banyo-seviye" aria-live="polite"><span class="sonuc-tl">≈ <b id="banyo-tl"></b> TL</span><span class="kdv">KDV hariç</span></output>
+      <ul class="banyo-liste" id="banyo-liste"></ul>
+    </div>
+  </div>
+</section>
+
 <section id="projeler" class="projeler" aria-labelledby="projeler-baslik">
   <div class="kap">
     <h2 id="projeler-baslik">Tasarladığımız evler</h2>
