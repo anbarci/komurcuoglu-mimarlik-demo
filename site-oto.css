@@ -798,11 +798,11 @@ html[data-tema="gece"] .ig-yapis .ev { filter: drop-shadow(0 0 .6px rgba(255, 25
 .ig-yapis.kalk::before { transition: height .7s cubic-bezier(.4, 0, .2, 1); }
 .ig-yapis.kalk .ev { animation: none; }
 .ig-yapis.kalk .ig-kapat { opacity: 0; pointer-events: none; transition: opacity .2s; }
-.vinc.kos .araba { translate: -82px 0; }
-.ig-yapis.kos { translate: calc(var(--kos) * -1) 0; }
+.vinc.kos .araba { translate: 20px 0; }
+.ig-yapis.kos { translate: var(--kos) 0; }
 .vinc.git { translate: 200px 0; opacity: 0; transition: translate .7s cubic-bezier(.5, 0, .75, 0), opacity .7s; }
-.ig-yapis.git { translate: calc(200px - var(--kos)) 0; opacity: 0; transition: translate .7s cubic-bezier(.5, 0, .75, 0), opacity .7s; }
+.ig-yapis.git { translate: calc(200px + var(--kos)) 0; opacity: 0; transition: translate .7s cubic-bezier(.5, 0, .75, 0), opacity .7s; }
 .vinc-yok .vinc, .vinc-yok .ig-yapis { display: none; }
-.vinc, .ig-yapis { --kos: 82px; }
-@media (min-width: 761px) { .vinc, .ig-yapis { --kos: 107px; } }
+.vinc, .ig-yapis { --kos: 20px; }
+@media (min-width: 761px) { .vinc, .ig-yapis { --kos: 26px; } }
 @media (max-width: 760px) { .vinc-yok .tema-dugme { margin-right: .5rem; } }

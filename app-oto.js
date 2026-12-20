@@ -457,7 +457,7 @@
   addEventListener('resize', guncelle);
   guncelle();
 
-  // kapatınca: vinç evi yukarı çeker, araba sola koşar, vinç sağdan çekilir; oturum boyunca kapalı kalır
+  // kapatınca: vinç evi yukarı çeker, araba sağa, kuleye koşar, vinç sağdan çekilir; oturum boyunca kapalı kalır
   const vinc = document.querySelector('.vinc');
   const gizle = () => document.documentElement.classList.add('vinc-yok');
   ig.querySelector('.ig-kapat').addEventListener('click', () => {
