@@ -54,8 +54,7 @@
     const td = $('#plan-d'); td.setAttribute('transform', `translate(${x - 20} ${y + h / 2}) rotate(-90)`); td.textContent = m(d);
     const ta = $('#plan-a'); ta.setAttribute('x', x + w / 2); ta.setAttribute('y', y + h / 2); ta.textContent = A + ' m²';
   };
-  m2.addEventListener('input', () => { hesapla(); $('#f-m2').value = m2.value; });
-  $('#f-m2').value = m2.value;
+  m2.addEventListener('input', hesapla);
   hesapla();
 
   // Projeler: sekme projeyi, küçük görsel ana görseli seçer; ana görsel tam ekran açılır
@@ -161,34 +160,6 @@
       + satirlar.map(s => `- ${s.ad}${s.miktar ? ' ' + s.miktar : ''}: ${s.tutar === null ? 'fiyatı görüşmede' : tl(s.tutar) + ' TL'}`).join('\n')
       + '\nToplam (KDV hariç): ' + $('#k-toplam').textContent;
     window.open('https://wa.me/' + TEL + '?text=' + encodeURIComponent(metin), '_blank', 'noopener');
-  });
-
-  // WhatsApp mesajı: doldurdukça önizlenir
-  const form = $('#mesaj');
-  const mesaj = () => {
-    const d = new FormData(form);
-    return [
-      'Merhaba Mehmet Bey, web sitenizden yazıyorum.',
-      `İstediğim: ${d.get('is')}`,
-      `Arsa: ${d.get('arsa')}`,
-      d.get('yer').trim() ? `Yer: ${d.get('yer').trim()}` : '',
-      d.get('m2') ? `Yaklaşık alan: ${d.get('m2')} m²` : '',
-      d.get('not').trim() ? `Not: ${d.get('not').trim()}` : ''
-    ].filter(Boolean).join('\n');
-  };
-  const onizle = () => { $('#onizleme').textContent = mesaj(); };
-  form.addEventListener('input', onizle);
-  form.addEventListener('change', onizle);
-  m2.addEventListener('input', onizle);
-  onizle();
-  form.addEventListener('submit', e => {
-    e.preventDefault();
-    const yer = $('#f-yer');
-    const bos = !yer.value.trim();
-    yer.setAttribute('aria-invalid', String(bos));
-    $('#f-yer-hata').hidden = !bos;
-    if (bos) { yer.setAttribute('aria-describedby', 'f-yer-hata'); yer.focus(); return; }
-    window.open(`https://wa.me/${TEL}?text=${encodeURIComponent(mesaj())}`, '_blank', 'noopener');
   });
 
   // Arsa ölçümü: ada/parsel ile Tapu Kadastro'dan geometri (parsel.php), çekme sonrası sığan en büyük ev
