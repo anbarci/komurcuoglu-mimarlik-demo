@@ -167,7 +167,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .proje-yan .kucuk { margin: 0; }
 
 /* kesit */
-.kesit { padding: clamp(4rem, 9vw, 7rem) 0; }
+.kesit { padding: clamp(4rem, 9vw, 7rem) 0; border-top: 1px solid var(--cizgi); }
 .duvar-film { margin-top: 2rem; display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 2.5rem); align-items: center; }
 .katman-yan { margin: 0; flex-direction: column; flex-wrap: nowrap; gap: 0; border-top: 1px solid var(--cizgi); }
 .katman-yan li { padding: .8rem 0; border-bottom: 1px solid var(--cizgi); font-size: 1.05rem; opacity: 0; transform: translateX(48px); transition: opacity .25s ease, transform .45s cubic-bezier(.25, 1.35, .5, 1); }
@@ -721,16 +721,14 @@ html[data-tema="gece"] .banyo-etiket span, html[data-tema="gece"] .kalem-sahne f
 
 /* telefon öncelikli: bölümler arası boşluk sıkı; gece modunda bölümler çizgiyle değil yumuşak ton geçişiyle ayrılır */
 @media (max-width: 760px) {
-  .kesit { padding-top: 1.25rem; }
   .duvar-film { margin-top: 0; }
   .kesit, .fiyat, .kalem, .banyo, .iletisim, .ses { padding-block: 2.75rem; }
   .projeler, .sss { padding-block: 2.5rem; }
 }
-html[data-tema="gece"] :is(.fiyat, .kalem, .banyo, .sss, .iletisim) { border-top: 0; background: linear-gradient(180deg, var(--kagit-2) 0, var(--kagit) 160px); }
+html[data-tema="gece"] :is(.fiyat, .kesit, .kalem, .banyo, .sss, .iletisim) { border-top: 0; background: linear-gradient(180deg, var(--kagit-2) 0, var(--kagit) 160px); }
 html[data-tema="gece"] .projeler { border-block: 0; background: linear-gradient(180deg, var(--kagit) 0, var(--kagit-2) 140px, var(--kagit-2) calc(100% - 140px), var(--kagit) 100%); }
 html[data-tema="gece"] .film-ekran::after { content: ""; position: absolute; inset: auto 0 0; height: 22%; z-index: 2; pointer-events: none; background: linear-gradient(180deg, rgba(10, 10, 11, 0), var(--kagit)); }
 html[data-tema="gece"] .cetvel input::-webkit-slider-thumb, html[data-tema="gece"] .miktar input::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(255, 255, 255, .06), var(--derin-1); }
-@media (max-width: 760px) { .kesit { padding-top: 1.25rem; } }
 
 /* gece modu: premium vurgu firmanın kendi malzemesinden (doğal taş şampanyası); kutu az, ince çizgi çok */
 html[data-tema="gece"] {
