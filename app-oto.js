@@ -466,7 +466,7 @@
   const temaD = $('.tema-dugme');
   if (temaD) {
     const kok = document.documentElement;
-    const yaz = () => { const g = kok.dataset.tema === 'gece'; temaD.setAttribute('aria-pressed', String(g)); temaD.setAttribute('aria-label', g ? 'Gündüz modu' : 'Gece modu'); };
+    const yaz = () => temaD.setAttribute('aria-checked', String(kok.dataset.tema === 'gece'));
     temaD.addEventListener('click', () => { kok.dataset.tema = kok.dataset.tema === 'gece' ? 'gunduz' : 'gece'; localStorage.setItem('tema', kok.dataset.tema); yaz(); });
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => { if (!localStorage.getItem('tema')) { kok.dataset.tema = e.matches ? 'gece' : 'gunduz'; yaz(); } });
     yaz();
