@@ -759,7 +759,13 @@ html[data-tema="gece"] .kalem-secim .isaret { box-shadow: inset 0 0 0 1.5px rgba
 .ig-yapis .ik { width: 20px; height: 20px; }
 .ig-yapis:hover, .ig-yapis:active { padding-left: 4px; }
 .ig-yapis:focus-visible { outline: 2px solid var(--murekkep); outline-offset: 3px; }
-@media (max-width: 760px) { .ig-yapis { --alt: calc(4.75rem + env(safe-area-inset-bottom)); --boy: 115px; } }
+@media (max-width: 760px) {
+  :root { --vinc: clamp(84px, 100vw - 236px, 132px); }
+  .vinc { top: calc((var(--ust) - 34px) / 2); width: var(--vinc); display: flex; justify-content: flex-end; overflow: hidden; }
+  .vinc svg { flex: none; }
+  .tema-dugme { margin-right: calc(var(--vinc) + 6px - var(--kenar)); }
+  .ig-yapis { --alt: calc(4.75rem + env(safe-area-inset-bottom)); --boy: 115px; --kanca: calc((var(--ust) - 34px) / 2 + 33px); --son: calc(var(--ust) + 18px); }
+}
 @media (min-width: 761px) {
   .vinc svg { width: 172px; height: 44px; }
   .ig-yapis { --kanca: calc(var(--ust) + 43px); --boy: 140px; width: 48px; }
