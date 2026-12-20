@@ -456,4 +456,15 @@
   addEventListener('scroll', () => { if (!bekliyor) { bekliyor = true; requestAnimationFrame(guncelle); } }, { passive: true });
   addEventListener('resize', guncelle);
   guncelle();
+
+  // kapatınca: vinç evi yukarı çeker, araba sola koşar, vinç sağdan çekilir; oturum boyunca kapalı kalır
+  const vinc = document.querySelector('.vinc');
+  const gizle = () => document.documentElement.classList.add('vinc-yok');
+  ig.querySelector('.ig-kapat').addEventListener('click', () => {
+    sessionStorage.setItem('vinc', 'kapali');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return gizle();
+    const sira = (ms, sinif) => setTimeout(() => { ig.classList.add(sinif); vinc.classList.add(sinif); }, ms);
+    sira(0, 'kalk'); sira(750, 'kos'); sira(1600, 'git');
+    setTimeout(gizle, 2350);
+  });
 })();
