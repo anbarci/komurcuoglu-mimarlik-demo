@@ -472,3 +472,17 @@
     yaz();
   }
 })();
+
+(() => {
+  const ig = document.querySelector('.ig-yapis');
+  if (!ig) return;
+  let bekliyor = false;
+  const guncelle = () => {
+    bekliyor = false;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    ig.style.setProperty('--ig-ilerleme', max > 0 ? Math.min(1, scrollY / max).toFixed(4) : 0);
+  };
+  addEventListener('scroll', () => { if (!bekliyor) { bekliyor = true; requestAnimationFrame(guncelle); } }, { passive: true });
+  addEventListener('resize', guncelle);
+  guncelle();
+})();
