@@ -690,15 +690,15 @@ html[data-tema="gece"] {
   --derin-2: inset 0 1px 0 rgba(255, 255, 255, .06), 0 2px 4px rgba(0, 0, 0, .6), 0 24px 48px -20px rgba(0, 0, 0, .9);
   --parlak-ust: inset 0 1px 0 rgba(255, 255, 255, .16); color-scheme: dark;
 }
-.tema-dugme { --gen: 64px; --yuk: 34px; --top: 28px; position: relative; display: flex; align-items: center; justify-content: space-between; flex: none; box-sizing: border-box; width: var(--gen); height: var(--yuk); margin-left: .75rem; padding: 0 calc((var(--top) - 16px) / 2 + 3px); border: 0; border-radius: 999px; background: rgba(28, 33, 36, .08); color: var(--murekkep); cursor: pointer; box-shadow: inset 0 1px 3px rgba(28, 33, 36, .22), inset 0 0 0 1px var(--cizgi); -webkit-tap-highlight-color: transparent; }
-.tema-dugme::before { content: ""; position: absolute; z-index: 0; left: 3px; top: calc((var(--yuk) - var(--top)) / 2); width: var(--top); height: var(--top); border-radius: 50%; background: var(--beyaz); box-shadow: var(--parlak-ust), 0 1px 2px rgba(28, 33, 36, .2), 0 3px 8px -3px rgba(28, 33, 36, .35); transition: translate .3s cubic-bezier(.3, 1.3, .5, 1), background-color .3s; }
+.tema-dugme { --gen: 58px; --yuk: 32px; --top: 26px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; flex: none; box-sizing: border-box; width: var(--yuk); height: var(--gen); margin-left: .75rem; padding: calc((var(--top) - 16px) / 2 + 3px) 0; border: 0; border-radius: 999px; background: rgba(28, 33, 36, .08); color: var(--murekkep); cursor: pointer; box-shadow: inset 0 1px 3px rgba(28, 33, 36, .22), inset 0 0 0 1px var(--cizgi); -webkit-tap-highlight-color: transparent; }
+.tema-dugme::before { content: ""; position: absolute; z-index: 0; top: 3px; left: calc((var(--yuk) - var(--top)) / 2); width: var(--top); height: var(--top); border-radius: 50%; background: var(--beyaz); box-shadow: var(--parlak-ust), 0 1px 2px rgba(28, 33, 36, .2), 0 3px 8px -3px rgba(28, 33, 36, .35); transition: translate .3s cubic-bezier(.3, 1.3, .5, 1), background-color .3s; }
 .tema-dugme .ik { position: relative; z-index: 1; width: 16px; height: 16px; transition: color .3s, opacity .3s; }
 .tema-dugme .gunes { order: -1; }
 .tema-dugme .ay { opacity: .45; }
 .tema-dugme:hover .ay { opacity: .8; }
 .tema-dugme:focus-visible { outline: 2px solid var(--murekkep); outline-offset: 3px; }
 html[data-tema="gece"] .tema-dugme { background: rgba(255, 255, 255, .06); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 255, 255, .14); }
-html[data-tema="gece"] .tema-dugme::before { translate: calc(var(--gen) - var(--top) - 6px) 0; background: var(--kopya); }
+html[data-tema="gece"] .tema-dugme::before { translate: 0 calc(var(--gen) - var(--top) - 6px); background: var(--kopya); }
 html[data-tema="gece"] .tema-dugme .ay { opacity: 1; color: var(--yazi-ters); }
 html[data-tema="gece"] .tema-dugme .gunes { opacity: .45; }
 html[data-tema="gece"] .tema-dugme:hover .gunes { opacity: .8; }
@@ -711,7 +711,7 @@ html[data-tema="gece"] img:not(.marka img):not(.duvar-video):not(.duvar-ust) { f
 @media (max-width: 760px) {
   html[data-tema="gece"] .katman-kadran { background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, 0) 45%), linear-gradient(90deg, rgba(0, 0, 0, .45), rgba(0, 0, 0, 0) 28%, rgba(0, 0, 0, 0) 72%, rgba(0, 0, 0, .45)), var(--kagit-2);
     box-shadow: inset 0 10px 14px -12px rgba(0, 0, 0, .8), inset 0 -10px 14px -12px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 255, 255, .05), var(--derin-1); }
-  .tema-dugme { --gen: 50px; --yuk: 30px; --top: 24px; margin-left: auto; margin-right: .5rem; }
+  .tema-dugme { --gen: 50px; --yuk: 28px; --top: 22px; margin-left: auto; margin-right: .5rem; }
 }
 @media (max-width: 1080px) { .tema-dugme { margin-left: auto; margin-right: .5rem; } .tema-dugme + .ust-ara { margin-left: 0; } }
 html[data-tema="gece"] .cip input:checked + span, html[data-tema="gece"] .film-liste li.gecti::before { color: var(--kagit); }
@@ -769,7 +769,7 @@ html[data-tema="gece"] .kalem-secim .isaret { box-shadow: inset 0 0 0 1.5px rgba
 .ig-yapis:hover, .ig-yapis:active { padding-left: 4px; }
 .ig-yapis:focus-visible { outline: 2px solid var(--murekkep); outline-offset: 3px; }
 @media (max-width: 760px) {
-  :root { --vinc: clamp(56px, 100vw - 264px, 132px); }
+  :root { --vinc: clamp(56px, 100vw - 242px, 132px); }
   .vinc { top: calc((var(--ust) - 34px) / 2); width: var(--vinc); display: flex; justify-content: flex-end; overflow: hidden; }
   .vinc svg { flex: none; }
   .tema-dugme { margin-right: calc(var(--vinc) + 6px - var(--kenar)); }
