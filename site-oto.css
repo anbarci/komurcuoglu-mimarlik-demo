@@ -784,9 +784,9 @@ html[data-tema="gece"] .ig-yapis .ev { filter: drop-shadow(0 0 .6px rgba(255, 25
 @media (prefers-reduced-motion: reduce) { .ig-yapis, .ig-yapis::before { transition: none; } .ig-yapis .ev { animation: none; } }
 
 .film-kapanis { position: absolute; left: max(var(--kenar), (100% - 1280px) / 2); right: var(--kenar); top: clamp(1.1rem, 4vw, 3rem); z-index: 3; margin: 0; color: #1C2124; font-size: clamp(1.35rem, 2.6vw, 2.4rem); font-weight: 350; font-stretch: 92%; letter-spacing: -.015em; line-height: 1.08; pointer-events: none; }
-.film-kapanis span { display: block; opacity: 0; translate: 0 10px; transition: opacity 1s ease, translate 1s cubic-bezier(.2, .7, .2, 1); }
-.film-kapanis span + span { color: rgba(28, 33, 36, .58); transition-delay: .35s; }
-.film-sahne.bitti .film-kapanis span { opacity: 1; translate: 0 0; }
+.film-kapanis span { display: block; opacity: 0; translate: 0 10px; transition: opacity 1.4s ease, translate 1.4s cubic-bezier(.2, .7, .2, 1); }
+.film-kapanis span + span { color: rgba(28, 33, 36, .58); transition-delay: .6s; }
+.film-sahne.yazi .film-kapanis span { opacity: 1; translate: 0 0; }
 @media (prefers-reduced-motion: reduce) { .film-kapanis span { transition: none; translate: none; } }
 
 .ig-kapat { position: absolute; top: 4px; right: -5px; z-index: 1; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: var(--beyaz); color: var(--murekkep); cursor: pointer; box-shadow: 0 0 0 1px var(--cizgi), 0 2px 6px rgba(20, 24, 26, .3); }

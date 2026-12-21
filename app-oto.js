@@ -22,7 +22,8 @@
   const sahne = $('.film-sahne');
   const film = $('.film-video');
   const CIZIM = 1.2;
-  const bitir = (ms = 0) => { sahne.dataset.asama = 5; setTimeout(() => sahne.classList.add('bitti'), ms); };
+  const bitir = () => { sahne.dataset.asama = 5; };
+  setTimeout(() => sahne.classList.add('yazi'), 300);
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) bitir();
   else {
     sahne.dataset.asama = 1;
@@ -31,9 +32,9 @@
     r.onload = () => setTimeout(() => {
       film.src = r.src;
       sahne.classList.add('video-hazir');
-      bitir(5300); // film.webp tek sefer ~5,1 sn oynar
+      bitir();
     }, Math.max(0, CIZIM * 1000 - (performance.now() - acilis)));
-    r.onerror = () => bitir();
+    r.onerror = bitir;
     r.src = film.dataset.src;
   }
 
