@@ -13,7 +13,8 @@ if ($t === 'il') { exit(json_encode([['ad' => 'Denizli', 'id' => 42]], JSON_UNES
 $q = fn($katman, $par, $bicim = 'json') => "$ARC/$katman/query?" . http_build_query($par) . '&f=' . $bicim;
 switch ($t) {
     case 'ilce':
-        $url = $q(2, ['where' => '1=1', 'outFields' => 'tapukimlikno,ad', 'returnGeometry' => 'false', 'orderByFields' => 'ad']);
+        $url = $q(0, ['where' => '1=1', 'outFields' => 'ilce_objectid_tapu,ilcead', 'returnDistinctValues' => 'true',
+            'returnGeometry' => 'false', 'orderByFields' => 'ilcead']);
         $sure = 30 * 86400; break;
     case 'mahalle':
         $id = $sayi('id');
@@ -54,8 +55,12 @@ if ($t === 'parsel') {
         'nitelik' => $pr['tapucinsaciklama'] ?? '', 'mevkii' => '',
         'ozet' => trim(($pr['ilcead'] ?? '') . ' ' . ($pr['tapumahallead'] ?? '')) . " $a/$p"];
 } else {
-    $al = $t === 'ilce' ? ['ad', 'tapukimlikno'] : ['tapumahallead', 'mahalle_tapukimlikno'];
-    $cikti = array_map(fn($f) => ['ad' => $f['attributes'][$al[0]], 'id' => (int)$f['attributes'][$al[1]]], $veri['features'] ?? []);
+    $al = $t === 'ilce' ? ['ilcead', 'ilce_objectid_tapu'] : ['tapumahallead', 'mahalle_tapukimlikno'];
+    $cikti = [];
+    foreach ($veri['features'] ?? [] as $f) {
+        $ad = $f['attributes'][$al[0]] ?? null; $id = $f['attributes'][$al[1]] ?? null;
+        if ($ad !== null && $id !== null) $cikti[] = ['ad' => $ad, 'id' => (int)$id];
+    }
 }
 $json = json_encode($cikti, JSON_UNESCAPED_UNICODE);
 file_put_contents($dosya, $json);
