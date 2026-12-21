@@ -4,7 +4,7 @@ header('Content-Type: application/json; charset=utf-8');
 
 $t = $_GET['t'] ?? '';
 $sayi = fn($k) => ctype_digit((string)($_GET[$k] ?? '')) ? (int)$_GET[$k] : null;
-$API = 'https://cbsapi.tkgm.gov.tr/megsiswebapi.v3.1/api';
+$API = 'https://cbsapi.tkgm.gov.tr/megsiswebapi.v4/api'; // v3.1 Aralık 2026'da kapatıldı ("Uygulamayı güncelleyiniz")
 
 switch ($t) {
     case 'il':      $url = 'https://parselsorgu.tkgm.gov.tr/app/modules/administrativeQuery/data/ilListe.json'; $sure = 30 * 86400; break;
@@ -30,7 +30,7 @@ $kod = curl_getinfo($c, CURLINFO_HTTP_CODE);
 
 $veri = $govde ? json_decode($govde, true) : null;
 if ($kod === 404) { http_response_code(404); exit('{"hata":"Bu ada/parsel bulunamadı"}'); }
-if ($kod !== 200 || !$veri) { http_response_code(502); exit('{"hata":"Tapu Kadastro servisine ulaşılamadı"}'); }
+if ($kod !== 200 || !$veri || str_contains($govde, 'güncelleyiniz')) { http_response_code(502); exit('{"hata":"Tapu Kadastro servisine ulaşılamadı"}'); }
 
 if ($t === 'parsel') {
     $p = $veri['properties'] ?? [];
