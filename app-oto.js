@@ -452,9 +452,14 @@
     bekliyor = false;
     const max = document.documentElement.scrollHeight - innerHeight;
     ig.style.setProperty('--ig-ilerleme', max > 0 ? Math.min(1, scrollY / max).toFixed(4) : 0);
+    // 100dvh bazı uygulama içi tarayıcılarda gerçek ekrandan uzun; ev alt çubuğun arkasına girmesin diye ölçülür
+    const cubuk = document.querySelector('.alt-cubuk');
+    const zemin = cubuk && getComputedStyle(cubuk).display !== 'none' ? cubuk.getBoundingClientRect().top - 8 : innerHeight - 24;
+    ig.style.setProperty('--ilk', Math.round(zemin - ig.offsetHeight) + 'px');
   };
   addEventListener('scroll', () => { if (!bekliyor) { bekliyor = true; requestAnimationFrame(guncelle); } }, { passive: true });
   addEventListener('resize', guncelle);
+  visualViewport?.addEventListener('resize', guncelle);
   guncelle();
 
   // kapatınca: vinç evi yukarı çeker, araba sağa, kuleye koşar, vinç sağdan çekilir; oturum boyunca kapalı kalır
