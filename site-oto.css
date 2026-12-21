@@ -875,3 +875,18 @@ html[data-tema="gece"] .ig-yapis .ev { filter: drop-shadow(0 0 .6px rgba(255, 25
 .kalem-secim .mz-kart .miktar { display: grid; }
 .kalem-secim .mz-kart .secenek-ad small { white-space: normal; }
 .kalem-secim .mz-kart { border-radius: 26px; }
+
+/* malzeme kartı: ad + seçili seçenek tek satır, altında 4 seçenek görseli (kaydırıcı yerine) */
+.kalem-secim .mz-kart { display: grid; gap: .55rem; padding: .75rem .8rem .8rem; }
+.mz-ust { min-width: 0; line-height: 1.25; }
+.mz-ust b { display: block; font-weight: 680; }
+.mz-ust small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--gri); font-size: .82rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mz-secenek { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem; }
+.mz-secenek button { aspect-ratio: 1; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: var(--kagit-2); cursor: pointer; box-shadow: inset 0 0 0 1px var(--cizgi); transition: box-shadow .15s; -webkit-tap-highlight-color: transparent; }
+.mz-secenek img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mz-secenek button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--kopya), 0 4px 10px -5px rgba(28, 33, 36, .4); }
+.mz-secenek button:focus-visible { outline: 2px solid var(--kopya); outline-offset: 2px; }
+.kalem-grup summary { padding-inline: .8rem; }
+#kalem-sahne-ad { max-width: calc(100% - 1.5rem); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.kalem-secim .mz-ust b { padding: 0; }
+.kalem-secim .mz-secenek img { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; flex: initial; }

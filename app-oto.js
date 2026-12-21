@@ -111,7 +111,7 @@
   const kalemHesap = () => {
     const satirlar = [{ ad: 'Yapı bedeli', miktar: km2.value + ' m²', tutar: km2.value * evSatir.dataset.birim }];
     malzeme.yenile();
-    malzeme.gruplar().forEach(g => satirlar.push({ ad: g.ad, miktar: 'seçimler', tutar: g.tutar }));
+    malzeme.gruplar().forEach(g => satirlar.push({ ad: g.ad, miktar: '', tutar: g.tutar }));
     kartlar.forEach(k => {
       const sec = $('input[type=checkbox]', k).checked;
       k.classList.toggle('secili', sec);
@@ -372,11 +372,14 @@
       g.k.forEach(x => {
         const j = tum.indexOf(x);
         const li = document.createElement('li'); li.className = 'secenek mz-kart';
-        li.innerHTML = `<label><img alt="" width="96" height="96" loading="lazy" decoding="async"><span class="secenek-ad"><b>${x.t}</b><small class="kalem-tutar"></small></span></label><span class="miktar"><output class="miktar-deger"><b></b> <small>/ 4 seçenek</small></output><input type="range" min="1" max="4" step="1" aria-label="${x.t}, seçenek"></span>`;
-        const r = $('input', li); r.value = secim[j] + 1;
-        r.addEventListener('input', () => { secim[j] = r.value - 1; mzSahne(j); });
+        li.innerHTML = `<div class="mz-ust"><b>${x.t}</b><small class="kalem-tutar"></small></div><div class="mz-secenek" role="group" aria-label="${x.t}">${x.s.map((o, i) => `<button type="button" aria-pressed="${i === secim[j]}" aria-label="${o[0]}" title="${o[0]}"><img src="img/malzeme/k/${x.d}-${i + 1}.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></button>`).join('')}</div>`;
+        const dugmeler = [...li.querySelectorAll('.mz-secenek button')];
+        dugmeler.forEach((d, i) => d.addEventListener('click', () => {
+          secim[j] = i;
+          dugmeler.forEach((y, k) => y.setAttribute('aria-pressed', String(k === i)));
+          mzSahne(j); kalemHesap();
+        }));
         li.addEventListener('mouseenter', () => mzSahne(j));
-        li.addEventListener('focusin', () => mzSahne(j));
         li.addEventListener('mouseleave', () => sahneGoster(sonSecilen));
         ul.append(li); kartlarMz.push(li);
       });
@@ -388,9 +391,7 @@
       yenile: () => {
         kartlarMz.forEach((li, j) => {
           const x = tum[j], i = secim[j];
-          $('img', li).src = `img/malzeme/k/${x.d}-${i + 1}.webp`;
           $('.kalem-tutar', li).textContent = `${x.s[i][0]} · ${tl(tutar(x, i))} TL · ${miktar(x)}`;
-          $('.miktar-deger b', li).textContent = i + 1;
         });
         ozetler.forEach((o, gi) => { o.textContent = tl(grupToplam(MALZEME[gi])) + ' TL'; });
       },
