@@ -1,18 +1,33 @@
 <?php
-// TKGM parsel sorgusu için ara katman: il/ilçe/mahalle listeleri ve parsel geometrisi, dosya önbellekli.
+// Parsel sorgusu ara katmanı: Denizli Büyükşehir açık harita servisi (TKGM kaynaklı), dosya önbellekli.
+// Not: TKGM megsiswebapi Aralık 2026'da girişsiz kapandı; bu servis yalnız Denizli'yi kapsar.
 header('Content-Type: application/json; charset=utf-8');
 
 $t = $_GET['t'] ?? '';
 $sayi = fn($k) => ctype_digit((string)($_GET[$k] ?? '')) ? (int)$_GET[$k] : null;
-$API = 'https://cbsapi.tkgm.gov.tr/megsiswebapi.v4/api'; // v3.1 Aralık 2026'da kapatıldı ("Uygulamayı güncelleyiniz")
+$ARC = 'https://cbsportal.denizli.bel.tr/server/rest/services/megsis/tkgm_parsel/MapServer';
 
+// Denizli-only il listesi; servise gitmeye gerek yok
+if ($t === 'il') { exit(json_encode([['ad' => 'Denizli', 'id' => 42]], JSON_UNESCAPED_UNICODE)); }
+
+$q = fn($katman, $par, $bicim = 'json') => "$ARC/$katman/query?" . http_build_query($par) . '&f=' . $bicim;
 switch ($t) {
-    case 'il':      $url = 'https://parselsorgu.tkgm.gov.tr/app/modules/administrativeQuery/data/ilListe.json'; $sure = 30 * 86400; break;
-    case 'ilce':    $id = $sayi('id'); $url = $id ? "$API/idariYapi/ilceListe/$id" : null; $sure = 30 * 86400; break;
-    case 'mahalle': $id = $sayi('id'); $url = $id ? "$API/idariYapi/mahalleListe/$id" : null; $sure = 30 * 86400; break;
+    case 'ilce':
+        $url = $q(2, ['where' => '1=1', 'outFields' => 'tapukimlikno,ad', 'returnGeometry' => 'false', 'orderByFields' => 'ad']);
+        $sure = 30 * 86400; break;
+    case 'mahalle':
+        $id = $sayi('id');
+        $url = $id ? $q(0, ['where' => "ilce_objectid_tapu=$id", 'outFields' => 'mahalle_tapukimlikno,tapumahallead',
+            'returnDistinctValues' => 'true', 'returnGeometry' => 'false', 'orderByFields' => 'tapumahallead']) : null;
+        $sure = 30 * 86400; break;
     case 'parsel':
         [$m, $a, $p] = [$sayi('m'), $sayi('a'), $sayi('p')];
-        $url = ($m && $a !== null && $p !== null) ? "$API/parsel/$m/$a/$p" : null; $sure = 7 * 86400; break;
+        // m, a, p ctype_digit ile tam sayıya çevrildi; tırnak içine yalnız bu sayılar girer (enjeksiyon yok)
+        $url = ($m && $a !== null && $p !== null)
+            ? $q(0, ['where' => "mahalle_tapukimlikno=$m AND adano='$a' AND parselno='$p'",
+                'outFields' => 'tapualan,tapucinsaciklama,tapumahallead,ilcead', 'outSR' => '4326', 'returnGeometry' => 'true'], 'geojson')
+            : null;
+        $sure = 7 * 86400; break;
     default: $url = null;
 }
 if (!$url) { http_response_code(400); exit('{"hata":"Eksik ya da hatalı bilgi"}'); }
@@ -23,21 +38,24 @@ $dosya = $dizin . '/' . sha1($url) . '.json';
 if (is_file($dosya) && time() - filemtime($dosya) < $sure) { readfile($dosya); exit; }
 
 $c = curl_init($url);
-curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20, CURLOPT_USERAGENT => 'Mozilla/5.0',
-    CURLOPT_HTTPHEADER => ['Referer: https://parselsorgu.tkgm.gov.tr/']]);
+curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 25, CURLOPT_USERAGENT => 'Mozilla/5.0']);
 $govde = curl_exec($c);
 $kod = curl_getinfo($c, CURLINFO_HTTP_CODE);
-
 $veri = $govde ? json_decode($govde, true) : null;
-if ($kod === 404) { http_response_code(404); exit('{"hata":"Bu ada/parsel bulunamadı"}'); }
-if ($kod !== 200 || !$veri || strpos($govde, 'güncelleyiniz') !== false) { http_response_code(502); exit('{"hata":"Tapu Kadastro servisine ulaşılamadı"}'); }
+
+// ArcGIS 200 içinde {"error":...} dönebilir
+if ($kod !== 200 || !is_array($veri) || isset($veri['error'])) { http_response_code(502); exit('{"hata":"Harita servisine ulaşılamadı"}'); }
 
 if ($t === 'parsel') {
-    $p = $veri['properties'] ?? [];
-    $cikti = ['geometri' => $veri['geometry'] ?? null, 'alan' => (float)str_replace(['.', ','], ['', '.'], $p['alan'] ?? '0'),
-        'nitelik' => $p['nitelik'] ?? '', 'mevkii' => $p['mevkii'] ?? '', 'ozet' => trim(($p['ilceAd'] ?? '') . ' ' . ($p['ozet'] ?? ''))];
+    $f = $veri['features'][0] ?? null;
+    if (!$f) { http_response_code(404); exit('{"hata":"Bu ada/parsel bulunamadı"}'); }
+    $pr = $f['properties'] ?? [];
+    $cikti = ['geometri' => $f['geometry'] ?? null, 'alan' => (float)($pr['tapualan'] ?? 0),
+        'nitelik' => $pr['tapucinsaciklama'] ?? '', 'mevkii' => '',
+        'ozet' => trim(($pr['ilcead'] ?? '') . ' ' . ($pr['tapumahallead'] ?? '')) . " $a/$p"];
 } else {
-    $cikti = array_map(fn($f) => ['ad' => $f['properties']['text'], 'id' => $f['properties']['id']], $veri['features'] ?? []);
+    $al = $t === 'ilce' ? ['ad', 'tapukimlikno'] : ['tapumahallead', 'mahalle_tapukimlikno'];
+    $cikti = array_map(fn($f) => ['ad' => $f['attributes'][$al[0]], 'id' => (int)$f['attributes'][$al[1]]], $veri['features'] ?? []);
 }
 $json = json_encode($cikti, JSON_UNESCAPED_UNICODE);
 file_put_contents($dosya, $json);
