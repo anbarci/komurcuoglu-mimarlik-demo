@@ -5,6 +5,36 @@ header('Content-Type: application/json; charset=utf-8');
 
 $t = $_GET['t'] ?? '';
 $sayi = fn($k) => ctype_digit((string)($_GET[$k] ?? '')) ? (int)$_GET[$k] : null;
+// Yerel veri dosyası varsa (yalnız geliştirici makinesinde; .yerel git'e ve sunucuya gitmez) internetsiz çalış
+$YEREL = __DIR__ . '/.yerel/parsel.sqlite';
+if (is_file($YEREL)) {
+    $pdo = new PDO('sqlite:' . $YEREL);
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $don = fn($v) => exit(json_encode($v, JSON_UNESCAPED_UNICODE));
+    if ($t === 'il') $don([['ad' => 'Denizli', 'id' => 42]]);
+    if ($t === 'ilce') {
+        $r = $pdo->query('SELECT DISTINCT ilce_id, ilce FROM parsel ORDER BY ilce')->fetchAll(PDO::FETCH_NUM);
+        $don(array_map(fn($x) => ['ad' => $x[1], 'id' => (int)$x[0]], $r));
+    }
+    if ($t === 'mahalle') {
+        $id = $sayi('id'); if (!$id) { http_response_code(400); exit('{"hata":"Eksik ya da hatalı bilgi"}'); }
+        $st = $pdo->prepare('SELECT DISTINCT mahalle_id, mahalle FROM parsel WHERE ilce_id = ? ORDER BY mahalle');
+        $st->execute([$id]);
+        $don(array_map(fn($x) => ['ad' => $x[1], 'id' => (int)$x[0]], $st->fetchAll(PDO::FETCH_NUM)));
+    }
+    if ($t === 'parsel') {
+        [$m, $a, $p] = [$sayi('m'), $sayi('a'), $sayi('p')];
+        if (!($m && $a !== null && $p !== null)) { http_response_code(400); exit('{"hata":"Eksik ya da hatalı bilgi"}'); }
+        $st = $pdo->prepare('SELECT geom, tapualan, nitelik, ilce, mahalle FROM parsel WHERE mahalle_id = ? AND adano = ? AND parselno = ? LIMIT 1');
+        $st->execute([$m, (string)$a, (string)$p]);
+        $row = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$row) { http_response_code(404); exit('{"hata":"Bu ada/parsel bulunamadı"}'); }
+        $don(['geometri' => json_decode($row['geom']), 'alan' => (float)$row['tapualan'],
+            'nitelik' => $row['nitelik'], 'mevkii' => '', 'ozet' => trim($row['ilce'] . ' ' . $row['mahalle']) . " $a/$p"]);
+    }
+    http_response_code(400); exit('{"hata":"Eksik ya da hatalı bilgi"}');
+}
+
 $ARC = 'https://cbsportal.denizli.bel.tr/server/rest/services/megsis/tkgm_parsel/MapServer';
 
 // Denizli-only il listesi; servise gitmeye gerek yok
