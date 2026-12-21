@@ -842,3 +842,8 @@ html[data-tema="gece"] .ig-yapis .ev { filter: drop-shadow(0 0 .6px rgba(255, 25
   .banyo-onizleme { position: static; }
   .malzeme-op small { font-size: .58rem; }
 }
+.malzeme-ad { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .5rem; }
+.malzeme-sec { font-size: .74rem; font-weight: 600; letter-spacing: 0; color: var(--kopya-koyu); }
+.malzeme.etkin .malzeme-ad { color: var(--murekkep); }
+.malzeme-op small b { display: block; margin-top: .1rem; font-weight: 600; color: var(--murekkep); }
+.banyo-onizleme figcaption small { display: block; margin-top: .15rem; font-size: .85rem; font-weight: 400; color: var(--gri); }

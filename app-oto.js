@@ -300,38 +300,48 @@
   // Banyo malzeme seçici: her eleman için 4 gerçek görsel seçenek; seçilen büyük önizlemede görünür, toplam (örnek fiyat) güncellenir.
   const banyoSecici = $('#banyo-secici');
   if (banyoSecici) {
-    // shortcut: örnek fiyatlar; Mehmet Bey'in gerçek banyo fiyatları gelince değiştir
+    // Katalog R02 (21.12.2026) örnek fiyatları: 100 m² örnek ev, 1 banyo, malzeme ve montaj dâhil, KDV hariç
     const BANYO = [
-      { ad: 'Lavabo ve ayna', dosya: '01-lavabo', ops: [['Ayaklı lavabo', 6000], ['Alt dolaplı lavabo', 9000], ['Alt ve üst dolap', 13000], ['LED aynalı özel tasarım', 22000]] },
-      { ad: 'Banyo duvarı', dosya: '02-banyo-duvar', ops: [['Beyaz metro seramik', 8000], ['Beton dokulu karo', 12000], ['Traverten desenli porselen', 20000], ['Mermer desenli plaka', 32000]] },
-      { ad: 'Banyo zemini', dosya: '03-banyo-zemin', ops: [['Mat gri karo', 6000], ['Kum beji porselen', 9000], ['Terrazzo desenli karo', 14000], ['Altıgen mozaik', 18000]] },
-      { ad: 'Duşakabin', dosya: '04-dusakabin', ops: [['Buzlu cam', 10000], ['Krom çerçeve', 16000], ['Siyah çerçeve', 20000], ['Açık girişli duş', 24000]] },
-      { ad: 'Duş seti', dosya: '05-dus-seti', ops: [['Krom el duşu', 4000], ['Tepe ve el duşu', 7000], ['Siyah ankastre set', 11000], ['Pirinç tonlu set', 14000]] },
-      { ad: 'Klozet', dosya: '06-klozet', ops: [['Klasik ayaklı', 7000], ['Duvara dayalı', 10000], ['Beyaz asma', 14000], ['Mat siyah asma', 17000]] },
-      { ad: 'Havlupan', dosya: '07-havlupan', ops: [['Beyaz merdiven', 3500], ['Parlak krom', 5500], ['Antrasit panel', 8000], ['Dikey tasarım', 10000]] },
+      { ad: 'Lavabo ve ayna', miktar: '1 takım', dosya: '01-lavabo', ops: [['Ayaklı lavabo', 10625, 'Seramik ayak ve düz ayna'], ['Alt dolaplı lavabo', 24375, 'İki çekmece ve yuvarlak ayna'], ['Alt ve üst dolap', 39375, 'Meşe desenli dolap ve aynalı raf'], ['LED aynalı özel tasarım', 73625, 'Ceviz görünümlü dolap ve çanak lavabo']] },
+      { ad: 'Banyo duvarı', miktar: '21 m²', dosya: '02-banyo-duvar', ops: [['Beyaz metro seramik', 25725, 'Küçük ebatlı parlak yüzey'], ['Beton dokulu karo', 38063, 'Büyük ebatlı gri seramik'], ['Traverten desenli porselen', 50400, 'Yatay damarlı doğal taş görünümü'], ['Mermer desenli plaka', 103688, 'Geniş yüzeyde kesintisiz desen']] },
+      { ad: 'Banyo zemini', miktar: '4,5 m²', dosya: '03-banyo-zemin', ops: [['Mat gri karo', 5906, 'Küçük kare seramik'], ['Kum beji porselen', 8719, 'Geniş ebatlı taş deseni'], ['Terrazzo desenli karo', 12431, 'Renkli taş parçacıkları'], ['Altıgen mozaik', 20531, 'İki tonlu küçük parçalar']] },
+      { ad: 'Duşakabin', miktar: '1 adet', dosya: '04-dusakabin', ops: [['Buzlu cam', 14375, 'Beyaz çerçeveli sürgülü kabin'], ['Krom çerçeve', 23438, 'Şeffaf cam ve sürgülü kapı'], ['Siyah çerçeve', 33000, 'Menteşeli şeffaf panel'], ['Açık girişli duş', 51063, 'Tek parça sabit cam']] },
+      { ad: 'Duş takımı', miktar: '1 takım', dosya: '05-dus-seti', ops: [['Krom el duşu', 4875, 'Hortumlu tek başlık'], ['Tepe ve el duşu', 12250, 'Krom duş kolonu'], ['Siyah ankastre set', 23000, 'Kare tepe başlığı ve el duşu'], ['Pirinç tonlu set', 33625, 'Tavandan yağmur başlığı']] },
+      { ad: 'Klozet', miktar: '1 takım', dosya: '06-klozet', ops: [['Klasik ayaklı', 10938, 'Görünür seramik rezervuar'], ['Duvara dayalı', 18125, 'Zemine oturan gövde, gizli rezervuar'], ['Beyaz asma', 28000, 'Yerden yükseltilmiş oval form'], ['Mat siyah asma', 40375, 'Koyu renk gövde ve kumanda']] },
+      { ad: 'Havlupan', miktar: '1 adet', dosya: '07-havlupan', ops: [['Beyaz merdiven', 4750, 'Yuvarlak yatay borular'], ['Parlak krom', 8625, 'Kavisli metal borular'], ['Antrasit panel', 14750, 'Tek yandan bağlı yassı profiller'], ['Dikey tasarım', 24750, 'Pirinç tonlu ısıtıcı çubuklar']] },
     ];
     const yol = (d, i) => `img/banyo-malzeme/${d}-${i + 1}.webp`;
     const secim = BANYO.map(() => 1);
     const buyuk = $('#banyo-buyuk'), buyukAd = $('#banyo-buyuk-ad');
-    const onizle = e => { const o = BANYO[e].ops[secim[e]]; buyuk.src = yol(BANYO[e].dosya, secim[e]); buyuk.alt = `${BANYO[e].ad}: ${o[0]}`; buyukAd.textContent = `${BANYO[e].ad} — ${o[0]}`; };
+    const bloklar = [], secSpan = [];
+    const onizle = e => {
+      const o = BANYO[e].ops[secim[e]];
+      buyuk.src = yol(BANYO[e].dosya, secim[e]);
+      buyuk.alt = `${BANYO[e].ad}: ${o[0]}`;
+      buyukAd.innerHTML = `${BANYO[e].ad} — ${o[0]}<small>${o[2]} · ${tl(o[1])} TL · ${BANYO[e].miktar}</small>`;
+      bloklar.forEach((blk, i) => blk.classList.toggle('etkin', i === e));
+    };
     const toplam = () => BANYO.reduce((t, b, e) => t + b.ops[secim[e]][1], 0);
     const toplamYaz = () => { $('#banyo-tl').textContent = tl(toplam()); };
     BANYO.forEach((b, e) => {
-      const blok = document.createElement('div'); blok.className = 'malzeme';
-      const baslik = document.createElement('div'); baslik.className = 'malzeme-ad'; baslik.textContent = b.ad; blok.append(baslik);
+      const blok = document.createElement('div'); blok.className = 'malzeme'; bloklar.push(blok);
+      const baslik = document.createElement('div'); baslik.className = 'malzeme-ad';
+      const pick = document.createElement('span'); pick.className = 'malzeme-sec'; secSpan.push(pick);
+      baslik.append(b.ad + ' ', pick); blok.append(baslik);
       const satir = document.createElement('div'); satir.className = 'malzeme-ops';
       b.ops.forEach((o, i) => {
         const d = document.createElement('button'); d.type = 'button'; d.className = 'malzeme-op';
         d.setAttribute('aria-pressed', String(i === secim[e])); d.setAttribute('aria-label', `${b.ad}: ${o[0]}`);
-        d.innerHTML = `<img src="${yol(b.dosya, i)}" alt="" width="1000" height="1000" loading="lazy" decoding="async"><small>${o[0]}</small>`;
+        d.innerHTML = `<img src="${yol(b.dosya, i)}" alt="" width="1000" height="1000" loading="lazy" decoding="async"><small>${o[0]}<b>${tl(o[1])} TL</b></small>`;
         d.addEventListener('click', () => {
           secim[e] = i;
           satir.querySelectorAll('.malzeme-op').forEach((x, j) => x.setAttribute('aria-pressed', String(j === i)));
-          onizle(e); toplamYaz();
+          pick.textContent = o[0]; onizle(e); toplamYaz();
         });
         satir.append(d);
       });
       blok.append(satir); banyoSecici.append(blok);
+      pick.textContent = b.ops[secim[e]][0];
     });
     onizle(0); toplamYaz();
     const bGonder = $('#banyo-gonder');
