@@ -40,11 +40,13 @@
 
   // Bütçe cetveli
   const m2 = $('#m2');
+  // kalem kalem hesap kendi toplam formülünü buraya bağlar; iki bölüm aynı tutarı gösterir
+  const kalemBag = {};
   const hesapla = () => {
-    const birim = Number($('.birim').dataset.birim);
+    const tutar = kalemBag.toplam ? kalemBag.toplam(Number(m2.value)) : m2.value * Number($('.birim').dataset.birim);
     $('#m2-deger').textContent = m2.value;
-    $('#tl-deger').textContent = tl(m2.value * birim);
-    m2.setAttribute('aria-valuetext', `${m2.value} metrekare, yaklaşık ${tl(m2.value * birim)} lira`);
+    $('#tl-deger').textContent = tl(tutar);
+    m2.setAttribute('aria-valuetext', `${m2.value} metrekare, yaklaşık ${tl(tutar)} lira`);
     // ölçekli plan: 1 m = 14 birim, en-boy oranı 1,6
     const A = Number(m2.value), g = Math.sqrt(A * 1.6), d = A / g, P = 14;
     const w = g * P, h = d * P, x = (420 - w) / 2, y = (300 - h) / 2 - 6;
@@ -108,6 +110,7 @@
   const kartlar = $$('.secenek');
   // "Evinizi tasarlayın" bölümü buraya kendi toplamlarını bağlar
   const malzeme = { gruplar: () => [], detay: () => [], yenile: () => {} };
+  kalemBag.toplam = m => m * Number(evSatir.dataset.birim) + malzeme.gruplar().reduce((t, g) => t + g.tutar, 0);
   const kalemHesap = () => {
     const satirlar = [{ ad: 'Yapı bedeli', miktar: km2.value + ' m²', tutar: km2.value * evSatir.dataset.birim }];
     malzeme.yenile();
@@ -131,6 +134,7 @@
     if (!evTutar) { evTutar = Object.assign(document.createElement('small'), { className: 'ev-tutar' }); $('b', evSatir).append(evTutar); }
     evTutar.textContent = tl(satirlar[0].tutar) + ' TL';
     $('#k-dokum').innerHTML = satirlar.slice(1).map(s => `<li data-ad="${s.ad}"${once.has(s.ad) ? '' : ' class="yeni"'}><span>${s.ad}${s.miktar ? ` <small>${s.miktar}</small>` : ''}</span><b>${s.tutar === null ? 'görüşmede' : tl(s.tutar) + ' TL'}</b></li>`).join('');
+    hesapla();
     return satirlar;
   };
   // miktar cetveli: değer yazısı kaydırırken güncellenir, kalem seçili değilse seçilir
@@ -158,6 +162,7 @@
   });
   const anaM2 = $('#m2');
   if (anaM2) anaM2.addEventListener('input', () => { km2.value = anaM2.value; $('.miktar-deger b', km2.parentElement).textContent = km2.value; kalemHesap(); });
+  km2.addEventListener('input', () => { if (anaM2) anaM2.value = km2.value; });
   kalemHesap();
   $('#k-gonder').addEventListener('click', () => {
     const satirlar = kalemHesap();
