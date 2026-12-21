@@ -861,3 +861,17 @@ html[data-tema="gece"] .ig-yapis .ev { filter: drop-shadow(0 0 .6px rgba(255, 25
 .mz-toplama { margin-top: 1.4rem; }
 .ev-birim { display: block; font-size: .72rem; font-weight: 500; color: var(--gri); }
 .ek-baslik { margin: 1.4rem 0 .6rem; font-size: .8rem; font-weight: 640; letter-spacing: .02em; color: var(--gri); }
+
+/* Kalem içindeki malzeme grupları (katalog R02): açılır başlık + mevcut kart ve kaydırıcı */
+.kalem-grup { margin-top: .4rem; }
+.kalem-grup summary { display: flex; align-items: center; gap: .6rem; padding: .75rem .2rem; list-style: none; cursor: pointer; border-bottom: 1px solid var(--cizgi); font-size: 1.02rem; }
+.kalem-grup summary::-webkit-details-marker { display: none; }
+.kalem-grup summary small { margin-left: auto; color: var(--gri); font-weight: 650; font-size: .88rem; font-variant-numeric: tabular-nums; }
+.kalem-grup summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: 0 .3rem 4px .2rem; border-right: 2px solid var(--gri); border-bottom: 2px solid var(--gri); transform: rotate(45deg); transition: transform .2s; }
+.kalem-grup[open] summary::after { transform: rotate(-135deg); margin-bottom: -2px; }
+.kalem-grup > .kalem-secim { margin: .7rem 0 .4rem; }
+.kalem-secim .mz-kart { cursor: default; }
+.kalem-secim .mz-kart:hover { transform: none; }
+.kalem-secim .mz-kart .miktar { display: grid; }
+.kalem-secim .mz-kart .secenek-ad small { white-space: normal; }
+.kalem-secim .mz-kart { border-radius: 26px; }

@@ -138,8 +138,8 @@
     const r = e.target.closest('.miktar input');
     if (!r) return;
     $('.miktar-deger b', r.parentElement).textContent = tl(r.value);
-    const kartEl = r.closest('.secenek');
-    if (kartEl) $('input[type=checkbox]', kartEl).checked = true;
+    const kutu = $('input[type=checkbox]', r.closest('.secenek') || r);
+    if (kutu) kutu.checked = true;
   });
   $('.kalem-ic').addEventListener('input', kalemHesap);
   // sahne: seçilen ya da üzerine gelinen kalemin görseli büyük görünür; boşta en son seçilen ya da ev
@@ -302,10 +302,10 @@
     m2.addEventListener('input', () => { if (n) ciz(); });
   }
 
-  // Evinizi tasarlayın: katalog R02'deki 30 karar, her birinde 4 gerçek görsel seçenek; fiyatlar 100 m² örnek ev içindir.
-  // Zemin, süpürgelik, pencere, cephe ve çatı ev büyüklüğüne göre orantılanır; diğerleri sabittir (1 banyo, 5 iç kapı, 5 m mutfak).
-  const mzSecici = $('#mz-secici');
-  if (mzSecici) {
+  // Malzeme seçimleri (katalog R02: 30 karar × 4 seçenek) kalem kalem hesabın içinde: her karar bir kart, kaydırıcı seçeneği değiştirir.
+  // Fiyatlar 100 m² örnek eve göre; zemin, süpürgelik, pencere, cephe ve çatı ev büyüklüğüyle orantılanır, diğerleri sabit.
+  const mzKalem = $('#mz-kalem');
+  if (mzKalem) {
     const MALZEME = [
       { ad: 'Banyo', k: [
         { t: 'Lavabo ve ayna', d: '01-lavabo', m: '1 takım', o: 0, s: [['Ayaklı lavabo', 10625, 'Seramik ayak ve düz ayna'], ['Alt dolaplı lavabo', 24375, 'İki çekmece ve yuvarlak ayna'], ['Alt ve üst dolap', 39375, 'Meşe desenli dolap ve aynalı raf'], ['LED aynalı özel tasarım', 73625, 'Ceviz görünümlü dolap ve çanak lavabo']] },
@@ -354,65 +354,47 @@
     const tutar = (x, i) => Math.round(x.s[i][1] * kat(x));
     const miktar = x => { const [, v, b] = x.m.match(/([\d.,]+)\s*(.*)/); return `${(parseFloat(v.replace(',', '.')) * kat(x)).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} ${b}`; };
     const grupToplam = g => g.k.reduce((t, x) => t + tutar(x, secim[tum.indexOf(x)]), 0);
-    const buyuk = $('#mz-buyuk'), buyukAd = $('#mz-buyuk-ad');
-    const bloklar = [], sekmeler = [];
-    let sonX = tum[0];
-    const onizle = x => {
-      const j = tum.indexOf(x), o = x.s[secim[j]];
-      sonX = x;
-      buyuk.src = `img/malzeme/${x.d}-${secim[j] + 1}.webp`;
-      buyuk.alt = `${x.t}: ${o[0]}`;
-      buyukAd.innerHTML = `${x.t} — ${o[0]}<small>${o[2]} · ${tl(tutar(x, secim[j]))} TL · ${miktar(x)}</small>`;
-      bloklar.forEach((b, i) => b.classList.toggle('etkin', tum[i] === x));
+    const mzResim = Object.assign(document.createElement('img'), { alt: '', width: 900, height: 900, decoding: 'async' });
+    mzResim.dataset.k = 'mz';
+    $('.kalem-sahne').insertBefore(mzResim, $('#kalem-sahne-ad'));
+    const mzSahne = j => {
+      const x = tum[j], o = x.s[secim[j]];
+      mzResim.src = `img/malzeme/${x.d}-${secim[j] + 1}.webp`;
+      mzResim.alt = `${x.t}: ${o[0]}`;
+      $$('.kalem-sahne img').forEach(r => r.classList.toggle('gor', r === mzResim));
+      $('#kalem-sahne-ad').textContent = `${x.t} — ${o[0]}`;
     };
-    const yaz = () => {
-      bloklar.forEach((b, i) => {
-        const x = tum[i];
-        b.querySelectorAll('.malzeme-op b').forEach((el, k) => { el.textContent = tl(tutar(x, k)) + ' TL'; });
-        b.querySelector('.malzeme-mk').textContent = miktar(x);
+    const kartlarMz = [], ozetler = [];
+    MALZEME.forEach((g, gi) => {
+      const d = document.createElement('details'); d.className = 'kalem-grup'; d.open = gi === 0;
+      const sm = document.createElement('summary'); sm.innerHTML = `<b>${g.ad}</b><small></small>`; ozetler.push($('small', sm));
+      const ul = document.createElement('ul'); ul.className = 'secenekler kalem-secim';
+      g.k.forEach(x => {
+        const j = tum.indexOf(x);
+        const li = document.createElement('li'); li.className = 'secenek mz-kart';
+        li.innerHTML = `<label><img alt="" width="96" height="96" loading="lazy" decoding="async"><span class="secenek-ad"><b>${x.t}</b><small class="kalem-tutar"></small></span></label><span class="miktar"><output class="miktar-deger"><b></b> <small>/ 4 seçenek</small></output><input type="range" min="1" max="4" step="1" aria-label="${x.t}, seçenek"></span>`;
+        const r = $('input', li); r.value = secim[j] + 1;
+        r.addEventListener('input', () => { secim[j] = r.value - 1; mzSahne(j); });
+        li.addEventListener('mouseenter', () => mzSahne(j));
+        li.addEventListener('focusin', () => mzSahne(j));
+        li.addEventListener('mouseleave', () => sahneGoster(sonSecilen));
+        ul.append(li); kartlarMz.push(li);
       });
-      sekmeler.forEach((s, g) => { s.querySelector('small').textContent = tl(grupToplam(MALZEME[g])) + ' TL'; });
-      $('#mz-tl').textContent = tl(MALZEME.reduce((t, g) => t + grupToplam(g), 0));
-      onizle(sonX);
-    };
+      d.append(sm, ul); mzKalem.append(d);
+    });
     Object.assign(malzeme, {
       gruplar: () => MALZEME.map(g => ({ ad: g.ad, tutar: grupToplam(g) })),
       detay: () => tum.map((x, j) => `${x.t}: ${x.s[secim[j]][0]}`),
-      yenile: yaz,
-    });
-    const grupAc = gi => {
-      sekmeler.forEach((s, i) => s.setAttribute('aria-selected', String(i === gi)));
-      bloklar.forEach(b => { b.hidden = Number(b.dataset.g) !== gi; });
-      onizle(MALZEME[gi].k[0]);
-    };
-    MALZEME.forEach((g, gi) => {
-      const sk = document.createElement('button'); sk.type = 'button'; sk.className = 'mz-sekme'; sk.setAttribute('role', 'tab');
-      sk.innerHTML = `${g.ad}<small></small>`;
-      sk.addEventListener('click', () => grupAc(gi));
-      $('#mz-sekmeler').append(sk); sekmeler.push(sk);
-      g.k.forEach(x => {
-        const j = tum.indexOf(x);
-        const blok = document.createElement('div'); blok.className = 'malzeme'; blok.dataset.g = gi; bloklar.push(blok);
-        const baslik = document.createElement('div'); baslik.className = 'malzeme-ad';
-        const pick = Object.assign(document.createElement('span'), { className: 'malzeme-sec', textContent: x.s[secim[j]][0] });
-        baslik.append(x.t + ' ', pick, Object.assign(document.createElement('span'), { className: 'malzeme-mk' }));
-        const satir = document.createElement('div'); satir.className = 'malzeme-ops';
-        x.s.forEach((o, i) => {
-          const d = document.createElement('button'); d.type = 'button'; d.className = 'malzeme-op';
-          d.setAttribute('aria-pressed', String(i === secim[j])); d.setAttribute('aria-label', `${x.t}: ${o[0]}`);
-          d.innerHTML = `<img src="img/malzeme/k/${x.d}-${i + 1}.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><small>${o[0]}<b></b></small>`;
-          d.addEventListener('click', () => {
-            secim[j] = i;
-            satir.querySelectorAll('.malzeme-op').forEach((y, k) => y.setAttribute('aria-pressed', String(k === i)));
-            pick.textContent = o[0];
-            sonX = x; kalemHesap();
-          });
-          satir.append(d);
+      yenile: () => {
+        kartlarMz.forEach((li, j) => {
+          const x = tum[j], i = secim[j];
+          $('img', li).src = `img/malzeme/k/${x.d}-${i + 1}.webp`;
+          $('.kalem-tutar', li).textContent = `${x.s[i][0]} · ${tl(tutar(x, i))} TL · ${miktar(x)}`;
+          $('.miktar-deger b', li).textContent = i + 1;
         });
-        blok.append(baslik, satir); mzSecici.append(blok);
-      });
+        ozetler.forEach((o, gi) => { o.textContent = tl(grupToplam(MALZEME[gi])) + ' TL'; });
+      },
     });
-    grupAc(0);
     kalemHesap();
   }
 
