@@ -891,3 +891,17 @@ html[data-tema="gece"] .ig-yapis .ev { filter: drop-shadow(0 0 .6px rgba(255, 25
 .kalem-secim .mz-ust b { padding: 0; }
 .kalem-secim .mz-secenek img { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; flex: initial; }
 .kalem-not { margin: .8rem 0 0; font-size: .78rem; line-height: 1.45; color: var(--gri); }
+
+/* malzeme grupları: dokunması kolay kart başlık, içi düz satırlar (kart içinde kart yok) */
+.kalem-grup { margin-top: .6rem; background: var(--beyaz); border-radius: 20px; box-shadow: 0 0 0 1px var(--golge-ince), var(--derin-1); scroll-margin-top: calc(var(--ust) + .75rem); overflow: hidden; }
+.kalem-grup summary { min-height: 64px; gap: .75rem; padding: .6rem .9rem .6rem .6rem; border-bottom: 0; }
+.kalem-grup[open] summary { border-bottom: 1px solid var(--cizgi); }
+.kalem-grup summary img { flex: none; width: 48px; height: 48px; border-radius: 12px; object-fit: cover; background: var(--kagit-2); }
+.grup-ad { display: grid; min-width: 0; line-height: 1.2; }
+.grup-ad b { font-size: 1rem; font-weight: 700; }
+.kalem-grup summary .grup-ad small { margin-left: 0; font-size: .78rem; font-weight: 600; color: var(--gri); }
+.kalem-grup summary .grup-tl { margin-left: auto; font-size: .92rem; font-weight: 700; color: var(--murekkep); }
+.kalem-grup > .kalem-secim { gap: 0; margin: 0; padding: 0 .9rem .3rem; }
+.kalem-grup .kalem-secim .mz-kart { padding: .85rem 0; border-radius: 0; background: none; box-shadow: none; }
+.kalem-grup .kalem-secim .mz-kart + .mz-kart { border-top: 1px solid var(--cizgi); }
+html[data-tema] .kalem-grup .kalem-secim .mz-kart { background: none; box-shadow: none; }

@@ -366,7 +366,15 @@
     const kartlarMz = [], ozetler = [];
     MALZEME.forEach((g, gi) => {
       const d = document.createElement('details'); d.className = 'kalem-grup'; d.open = gi === 0;
-      const sm = document.createElement('summary'); sm.innerHTML = `<b>${g.ad}</b><small></small>`; ozetler.push($('small', sm));
+      const sm = document.createElement('summary');
+      sm.innerHTML = `<img alt="" width="96" height="96" decoding="async"><span class="grup-ad"><b>${g.ad}</b><small>${g.k.length} kalem</small></span><small class="grup-tl"></small>`;
+      ozetler.push({ tl: $('.grup-tl', sm), resim: $('img', sm), ilk: g.k[0] });
+      // tek grup açık kalsın; telefonda açılan grup başlığıyla ekrana gelsin
+      d.addEventListener('toggle', () => {
+        if (!d.open) return;
+        $$('.kalem-grup').forEach(o => { if (o !== d) o.open = false; });
+        if (matchMedia('(max-width: 760px)').matches) requestAnimationFrame(() => d.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+      });
       const ul = document.createElement('ul'); ul.className = 'secenekler kalem-secim';
       g.k.forEach(x => {
         const j = tum.indexOf(x);
@@ -392,7 +400,10 @@
           const x = tum[j], i = secim[j];
           $('.kalem-tutar', li).textContent = `${x.s[i][0]} · ${tl(tutar(x, i))} TL · ${miktar(x)}`;
         });
-        ozetler.forEach((o, gi) => { o.textContent = tl(grupToplam(MALZEME[gi])) + ' TL'; });
+        ozetler.forEach((o, gi) => {
+          o.tl.textContent = tl(grupToplam(MALZEME[gi])) + ' TL';
+          o.resim.src = `img/malzeme/k/${o.ilk.d}-${secim[tum.indexOf(o.ilk)] + 1}.webp`;
+        });
       },
     });
     kalemHesap();
