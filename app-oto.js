@@ -108,7 +108,7 @@
   const evSatir = $('.ev-satir');
   const km2 = $('#k-m2');
   const kartlar = $$('.secenek');
-  // "Evinizi tasarlayın" bölümü buraya kendi toplamlarını bağlar
+  // malzeme seçimleri (aşağıdaki blok) buraya kendi toplamlarını bağlar
   const malzeme = { gruplar: () => [], detay: () => [], yenile: () => {} };
   kalemBag.toplam = m => m * Number(evSatir.dataset.birim) + malzeme.gruplar().reduce((t, g) => t + g.tutar, 0);
   const kalemHesap = () => {
