@@ -890,3 +890,4 @@ html[data-tema="gece"] .ig-yapis .ev { filter: drop-shadow(0 0 .6px rgba(255, 25
 #kalem-sahne-ad { max-width: calc(100% - 1.5rem); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .kalem-secim .mz-ust b { padding: 0; }
 .kalem-secim .mz-secenek img { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; flex: initial; }
+.kalem-not { margin: .8rem 0 0; font-size: .78rem; line-height: 1.45; color: var(--gri); }
