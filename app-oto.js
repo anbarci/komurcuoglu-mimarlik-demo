@@ -390,7 +390,23 @@
         li.addEventListener('mouseleave', () => sahneGoster(sonSecilen));
         ul.append(li); kartlarMz.push(li);
       });
-      d.append(sm, ul); mzKalem.append(d);
+      // alt kategoriler yana kayan şerit; noktalar hangisinde olunduğunu gösterir, dokununca o karta gider
+      const noktalar = document.createElement('div'); noktalar.className = 'mz-noktalar';
+      const nk = g.k.map((x, i) => {
+        const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', x.t);
+        b.addEventListener('click', () => ul.children[i].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' }));
+        noktalar.append(b); return b;
+      });
+      const etkin = () => {
+        const w = ul.children[0].getBoundingClientRect().width + parseFloat(getComputedStyle(ul).columnGap || 0);
+        const son = ul.scrollLeft >= ul.scrollWidth - ul.clientWidth - 2;
+        const i = son ? nk.length - 1 : Math.round(ul.scrollLeft / w);
+        nk.forEach((b, j) => b.setAttribute('aria-current', String(j === i)));
+      };
+      ul.addEventListener('scroll', () => requestAnimationFrame(etkin), { passive: true });
+      d.addEventListener('toggle', () => { if (d.open) etkin(); });
+      d.append(sm, ul, noktalar); mzKalem.append(d);
+      if (d.open) requestAnimationFrame(etkin);
     });
     Object.assign(malzeme, {
       gruplar: () => MALZEME.map(g => ({ ad: g.ad, tutar: grupToplam(g) })),

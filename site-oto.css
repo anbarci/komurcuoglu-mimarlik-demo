@@ -905,3 +905,13 @@ html[data-tema="gece"] .ig-yapis .ev { filter: drop-shadow(0 0 .6px rgba(255, 25
 .kalem-grup .kalem-secim .mz-kart { padding: .85rem 0; border-radius: 0; background: none; box-shadow: none; }
 .kalem-grup .kalem-secim .mz-kart + .mz-kart { border-top: 1px solid var(--cizgi); }
 html[data-tema] .kalem-grup .kalem-secim .mz-kart { background: none; box-shadow: none; }
+
+/* alt kategoriler: yana kayan şerit (scroll-snap), bir sonraki kartın ucu görünür */
+.kalem-grup > .kalem-secim { display: flex; gap: .6rem; padding: .8rem .9rem .5rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: .9rem; scrollbar-width: none; }
+.kalem-grup > .kalem-secim::-webkit-scrollbar { display: none; }
+html[data-tema] .kalem-grup .kalem-secim .mz-kart { flex: 0 0 86%; scroll-snap-align: start; padding: .8rem; border-radius: 16px; background: var(--kagit-2); }
+.kalem-grup .kalem-secim .mz-kart + .mz-kart { border-top: 0; }
+.mz-noktalar { display: flex; justify-content: center; gap: .35rem; padding: .25rem 0 .85rem; }
+.mz-noktalar button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: var(--yuvarlak); background: var(--cizgi-koyu); cursor: pointer; transition: width .2s, background-color .2s; }
+.mz-noktalar button[aria-current="true"] { width: 20px; background: var(--kopya); }
+@media (min-width: 761px) { html[data-tema] .kalem-grup .kalem-secim .mz-kart { flex-basis: calc(50% - .3rem); } }
