@@ -30,7 +30,7 @@ $kod = curl_getinfo($c, CURLINFO_HTTP_CODE);
 
 $veri = $govde ? json_decode($govde, true) : null;
 if ($kod === 404) { http_response_code(404); exit('{"hata":"Bu ada/parsel bulunamadı"}'); }
-if ($kod !== 200 || !$veri || str_contains($govde, 'güncelleyiniz')) { http_response_code(502); exit('{"hata":"Tapu Kadastro servisine ulaşılamadı"}'); }
+if ($kod !== 200 || !$veri || strpos($govde, 'güncelleyiniz') !== false) { http_response_code(502); exit('{"hata":"Tapu Kadastro servisine ulaşılamadı"}'); }
 
 if ($t === 'parsel') {
     $p = $veri['properties'] ?? [];
