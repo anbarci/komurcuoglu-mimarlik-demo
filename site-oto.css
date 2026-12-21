@@ -847,3 +847,17 @@ html[data-tema="gece"] .ig-yapis .ev { filter: drop-shadow(0 0 .6px rgba(255, 25
 .malzeme.etkin .malzeme-ad { color: var(--murekkep); }
 .malzeme-op small b { display: block; margin-top: .1rem; font-weight: 600; color: var(--murekkep); }
 .banyo-onizleme figcaption small { display: block; margin-top: .15rem; font-size: .85rem; font-weight: 400; color: var(--gri); }
+
+/* Evinizi tasarlayın: 5 grup sekmesi + kalemdeki yeni satırlar */
+.mz-not { max-width: 62ch; margin: .5rem 0 0; font-size: .88rem; line-height: 1.45; color: var(--gri); }
+.mz-sekmeler { display: flex; gap: .45rem; margin-top: 1.1rem; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 4px; }
+.mz-sekmeler::-webkit-scrollbar { display: none; }
+.mz-sekme { flex: none; display: grid; gap: .1rem; padding: .55rem 1rem; border: 0; border-radius: var(--yuvarlak); background: var(--beyaz); color: var(--murekkep); font: inherit; font-size: .9rem; font-weight: 640; text-align: left; cursor: pointer; box-shadow: inset 0 0 0 1px var(--cizgi); }
+.mz-sekme small { font-size: .72rem; font-weight: 500; color: var(--gri); }
+.mz-sekme[aria-selected="true"] { background: var(--murekkep); color: var(--kagit); box-shadow: var(--derin-1); }
+.mz-sekme[aria-selected="true"] small { color: inherit; opacity: .75; }
+.mz-sekme:focus-visible { outline: 2px solid var(--kopya); outline-offset: 2px; }
+.malzeme-mk { font-size: .72rem; font-weight: 500; color: var(--gri); }
+.mz-toplama { margin-top: 1.4rem; }
+.ev-birim { display: block; font-size: .72rem; font-weight: 500; color: var(--gri); }
+.ek-baslik { margin: 1.4rem 0 .6rem; font-size: .8rem; font-weight: 640; letter-spacing: .02em; color: var(--gri); }
