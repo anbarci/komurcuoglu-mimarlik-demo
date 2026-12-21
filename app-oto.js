@@ -114,7 +114,7 @@
   const kalemHesap = () => {
     const satirlar = [{ ad: 'Yapı bedeli', miktar: km2.value + ' m²', tutar: km2.value * evSatir.dataset.birim }];
     malzeme.yenile();
-    malzeme.gruplar().forEach(g => satirlar.push({ ad: g.ad, miktar: '', tutar: g.tutar }));
+    malzeme.gruplar().forEach(g => { if (g.tutar) satirlar.push({ ad: g.ad, miktar: '', tutar: g.tutar }); });
     kartlar.forEach(k => {
       const sec = $('input[type=checkbox]', k).checked;
       k.classList.toggle('secili', sec);
@@ -356,14 +356,16 @@
       ] }
     ];
     const tum = MALZEME.flatMap(g => g.k);
-    const secim = tum.map(() => 1);
-    const tutar = (x, i) => x.s[i][1];
+    // başlangıçta hiçbir şey seçili değil; seçilmeyen kalem toplama girmez, seçili görsele tekrar dokununca seçim kalkar
+    const secim = tum.map(() => null);
+    const tutar = (x, i) => (i === null ? 0 : x.s[i][1]);
     const miktar = x => x.m;
     const grupToplam = g => g.k.reduce((t, x) => t + tutar(x, secim[tum.indexOf(x)]), 0);
     const mzResim = Object.assign(document.createElement('img'), { alt: '', width: 900, height: 900, decoding: 'async' });
     mzResim.dataset.k = 'mz';
     $('.kalem-sahne').insertBefore(mzResim, $('#kalem-sahne-ad'));
     const mzSahne = j => {
+      if (secim[j] === null) { $$('.kalem-sahne img').forEach(r => r.classList.toggle('gor', r.dataset.k === 'ev')); $('#kalem-sahne-ad').textContent = 'Dış cephe — İki renk boya'; return; }
       const x = tum[j], o = x.s[secim[j]];
       mzResim.src = `img/malzeme/${x.d}-${secim[j] + 1}.webp`;
       mzResim.alt = `${x.t}: ${o[0]}`;
@@ -374,8 +376,8 @@
     MALZEME.forEach((g, gi) => {
       const d = document.createElement('details'); d.className = 'kalem-grup'; d.open = gi === 0;
       const sm = document.createElement('summary');
-      sm.innerHTML = `<img alt="" width="96" height="96" decoding="async"><span class="grup-ad"><b>${g.ad}</b><small>${g.k.length} kalem · seçilenlerin tutarı</small></span><small class="grup-tl"></small>`;
-      ozetler.push({ tl: $('.grup-tl', sm), resim: $('img', sm), ilk: g.k[0] });
+      sm.innerHTML = `<img alt="" width="96" height="96" decoding="async"><span class="grup-ad"><b>${g.ad}</b><small class="grup-say"></small></span><small class="grup-tl"></small>`;
+      ozetler.push({ tl: $('.grup-tl', sm), say: $('.grup-say', sm), resim: $('img', sm), g });
       // tek grup açık kalsın; telefonda açılan grup başlığıyla ekrana gelsin
       d.addEventListener('toggle', () => {
         if (!d.open) return;
@@ -389,8 +391,8 @@
         li.innerHTML = `<div class="mz-ust"><b>${x.t}</b><small class="kalem-tutar"></small></div><div class="mz-secenek" role="group" aria-label="${x.t}">${x.s.map((o, i) => `<button type="button" aria-pressed="${i === secim[j]}" aria-label="${o[0]}" title="${o[0]}"><img src="img/malzeme/k/${x.d}-${i + 1}.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></button>`).join('')}</div>`;
         const dugmeler = [...li.querySelectorAll('.mz-secenek button')];
         dugmeler.forEach((d, i) => d.addEventListener('click', () => {
-          secim[j] = i;
-          dugmeler.forEach((y, k) => y.setAttribute('aria-pressed', String(k === i)));
+          secim[j] = secim[j] === i ? null : i;
+          dugmeler.forEach((y, k) => y.setAttribute('aria-pressed', String(k === secim[j])));
           mzSahne(j); kalemHesap();
         }));
         ul.append(li); kartlarMz.push(li);
@@ -415,15 +417,19 @@
     });
     Object.assign(malzeme, {
       gruplar: () => MALZEME.map(g => ({ ad: g.ad, tutar: grupToplam(g) })),
-      detay: () => tum.map((x, j) => `${x.t}: ${x.s[secim[j]][0]}`),
+      detay: () => tum.flatMap((x, j) => (secim[j] === null ? [] : [`${x.t}: ${x.s[secim[j]][0]}`])),
       yenile: () => {
         kartlarMz.forEach((li, j) => {
           const x = tum[j], i = secim[j];
-          $('.kalem-tutar', li).textContent = `${x.s[i][0]} · ${tl(tutar(x, i))} TL · ${miktar(x)}`;
+          li.classList.toggle('secili-mz', i !== null);
+          $('.kalem-tutar', li).textContent = i === null ? `Seçilmedi · ${miktar(x)}` : `${x.s[i][0]} · ${tl(tutar(x, i))} TL · ${miktar(x)}`;
         });
         ozetler.forEach((o, gi) => {
-          o.tl.textContent = tl(grupToplam(MALZEME[gi])) + ' TL';
-          o.resim.src = `img/malzeme/k/${o.ilk.d}-${secim[tum.indexOf(o.ilk)] + 1}.webp`;
+          const t = grupToplam(o.g), n = o.g.k.filter(x => secim[tum.indexOf(x)] !== null).length;
+          o.tl.textContent = t ? tl(t) + ' TL' : '';
+          o.say.textContent = n ? `${o.g.k.length} kalem · ${n} seçili` : `${o.g.k.length} kalem`;
+          const ilk = o.g.k.find(x => secim[tum.indexOf(x)] !== null) || o.g.k[0];
+          o.resim.src = `img/malzeme/k/${ilk.d}-${(secim[tum.indexOf(ilk)] ?? 0) + 1}.webp`;
         });
       },
     });
