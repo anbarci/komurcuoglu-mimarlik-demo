@@ -777,7 +777,11 @@ html[data-tema="gece"] .kalem-secim .isaret { box-shadow: inset 0 0 0 1.5px rgba
   .ig-yapis::before { left: calc(50% - .7px); width: 1.4px; }
 }
 @media (min-width: 761px) {
+  .vinc { top: calc((var(--ust) - 44px) / 2); }
   .vinc svg { width: 172px; height: 44px; }
+  .ig-yapis { --kanca: calc((var(--ust) - 44px) / 2 + 43px); --son: calc(var(--ust) + 30px); }
+  .ust-ara { margin-right: max(0px, 180px - max(var(--kenar), (100vw - 1280px) / 2)); }
+  .vinc-yok .ust-ara { margin-right: 0; }
 }
 @media print { .vinc, .ig-yapis { display: none; } }
 html[data-tema="gece"] .ig-yapis .ev { filter: drop-shadow(0 0 .6px rgba(255, 255, 255, .35)) drop-shadow(0 6px 10px rgba(0, 0, 0, .7)); }
