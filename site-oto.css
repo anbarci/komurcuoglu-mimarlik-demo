@@ -820,3 +820,25 @@ html[data-tema="gece"] .ig-yapis .ev { filter: drop-shadow(0 0 .6px rgba(255, 25
   .alt-cubuk .dugme { min-width: 0; padding-inline: .9rem; }
 }
 @media (max-width: 340px) { .alt-cubuk .dugme { padding-inline: .7rem; } .alt-cubuk .ikon-kutu { padding-right: .6rem; margin-right: .6rem; } }
+
+/* Banyo malzeme seçici: gerçek 4K render'lardan eleman eleman seçim */
+.banyo-duzen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 2rem); align-items: start; margin-top: 1.2rem; }
+.banyo-onizleme { margin: 0; position: sticky; top: calc(var(--ust) + 1rem); }
+.banyo-onizleme img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--kose); background: var(--kagit-2); box-shadow: 0 0 0 1px var(--golge-ince), var(--derin-2); }
+.banyo-onizleme figcaption { margin-top: .65rem; font-weight: 640; color: var(--murekkep); }
+.banyo-secici { display: grid; gap: 1.1rem; }
+.malzeme-ad { font-size: .78rem; font-weight: 640; letter-spacing: .02em; color: var(--gri); margin-bottom: .45rem; }
+.malzeme-ops { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+.malzeme-op { display: grid; gap: .32rem; padding: 0; border: 0; background: none; cursor: pointer; text-align: center; -webkit-tap-highlight-color: transparent; }
+.malzeme-op img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: var(--kose-ic); box-shadow: inset 0 0 0 1px var(--cizgi); transition: box-shadow .15s, transform .15s; }
+.malzeme-op small { font-size: .62rem; line-height: 1.15; color: var(--gri); }
+.malzeme-op[aria-pressed="true"] img { box-shadow: 0 0 0 2px var(--kopya), 0 4px 10px -4px rgba(28, 33, 36, .35); }
+.malzeme-op[aria-pressed="true"] small { color: var(--murekkep); font-weight: 640; }
+.malzeme-op:hover img { transform: translateY(-1px); }
+.malzeme-op:focus-visible { outline: 2px solid var(--kopya); outline-offset: 2px; }
+.banyo #banyo-gonder { margin-top: 1.4rem; }
+@media (max-width: 760px) {
+  .banyo-duzen { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+  .banyo-onizleme { position: static; }
+  .malzeme-op small { font-size: .58rem; }
+}
