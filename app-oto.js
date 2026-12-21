@@ -174,13 +174,15 @@
   });
 
   // Arsa ölçümü: ada/parsel ile Tapu Kadastro'dan geometri (parsel.php), çekme sonrası sığan en büyük ev
+  // belediye servisi adları karışık harfle veriyor (MERKEZEFENDİ, ALTINDERE): Türkçe baş harf büyük
+  const adDuzelt = t => String(t).toLocaleLowerCase('tr').replace(/(^|[\s(/-])(\S)/g, (m, a, b) => a + b.toLocaleUpperCase('tr'));
   const arsaForm = $('#arsa-form');
   if (arsaForm && typeof ArsaOlcum !== 'undefined') {
     const O = ArsaOlcum, svgNS = 'http://www.w3.org/2000/svg';
     const durum = (metin, hata) => { const d = $('#a-durum'); d.textContent = metin; d.toggleAttribute('data-hata', !!hata); };
     const getir = async q => { const r = await fetch('parsel.php?' + new URLSearchParams(q)); const j = await r.json().catch(() => ({ hata: 'Parsel sorgusu bu sunucuda çalışmıyor' })); if (!r.ok || j.hata) throw new Error(j.hata || 'Parsel sorgusu bu sunucuda çalışmıyor'); return j; };
     const doldur = (sec, liste, bos) => {
-      sec.replaceChildren(new Option(bos, ''), ...liste.sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map(x => new Option(x.ad, x.id)));
+      sec.replaceChildren(new Option(bos, ''), ...liste.sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map(x => new Option(adDuzelt(x.ad), x.id)));
       sec.disabled = false;
     };
     const il = $('#a-il'), ilce = $('#a-ilce'), mah = $('#a-mah');
@@ -266,8 +268,8 @@
       const ust = taks ? taks * tapu.alan : Infinity;
       tekKat = O.enBuyuk(z, ust);
       const iki = Math.min(tekKat * 2, emsal ? emsal * tapu.alan : Infinity);
-      $('#a-yer').textContent = [tapu.ozet, tapu.mevkii].filter(Boolean).join(' · ');
-      $('#a-tapu').textContent = m2tr(tapu.alan) + (tapu.nitelik ? ' · ' + tapu.nitelik : '');
+      $('#a-yer').textContent = [adDuzelt(tapu.ozet), tapu.mevkii].filter(Boolean).join(' · ');
+      $('#a-tapu').textContent = m2tr(tapu.alan) + (tapu.nitelik ? ' · ' + adDuzelt(tapu.nitelik) : '');
       $('#a-kalan').textContent = m2tr(z.kalan);
       $('#a-tek').textContent = m2tr(tekKat);
       $('#a-iki').textContent = m2tr(Math.floor(iki / 5) * 5);
@@ -372,7 +374,7 @@
     MALZEME.forEach((g, gi) => {
       const d = document.createElement('details'); d.className = 'kalem-grup'; d.open = gi === 0;
       const sm = document.createElement('summary');
-      sm.innerHTML = `<img alt="" width="96" height="96" decoding="async"><span class="grup-ad"><b>${g.ad}</b><small>${g.k.length} kalem</small></span><small class="grup-tl"></small>`;
+      sm.innerHTML = `<img alt="" width="96" height="96" decoding="async"><span class="grup-ad"><b>${g.ad}</b><small>${g.k.length} kalem · seçilenlerin tutarı</small></span><small class="grup-tl"></small>`;
       ozetler.push({ tl: $('.grup-tl', sm), resim: $('img', sm), ilk: g.k[0] });
       // tek grup açık kalsın; telefonda açılan grup başlığıyla ekrana gelsin
       d.addEventListener('toggle', () => {
