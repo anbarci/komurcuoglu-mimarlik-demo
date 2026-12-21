@@ -915,3 +915,11 @@ html[data-tema] .kalem-grup .kalem-secim .mz-kart { flex: 0 0 86%; scroll-snap-a
 .mz-noktalar button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: var(--yuvarlak); background: var(--cizgi-koyu); cursor: pointer; transition: width .2s, background-color .2s; }
 .mz-noktalar button[aria-current="true"] { width: 20px; background: var(--kopya); }
 @media (min-width: 761px) { html[data-tema] .kalem-grup .kalem-secim .mz-kart { flex-basis: calc(50% - .3rem); } }
+.kalem-sahne { aspect-ratio: 1 / 1; }
+
+/* sahne: arşiv görselleri kare; telefonda kare kutuda tam, masaüstünde 4:3 kutuda kırpılmadan ortalı */
+.kalem-sahne { aspect-ratio: 1 / 1; }
+@media (min-width: 761px) {
+  .kalem-sahne { aspect-ratio: 4 / 3; }
+  .kalem-sahne img { object-fit: contain; }
+}

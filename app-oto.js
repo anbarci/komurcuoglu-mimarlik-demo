@@ -391,8 +391,6 @@
           dugmeler.forEach((y, k) => y.setAttribute('aria-pressed', String(k === i)));
           mzSahne(j); kalemHesap();
         }));
-        li.addEventListener('mouseenter', () => mzSahne(j));
-        li.addEventListener('mouseleave', () => sahneGoster(sonSecilen));
         ul.append(li); kartlarMz.push(li);
       });
       // alt kategoriler yana kayan şerit; noktalar hangisinde olunduğunu gösterir, dokununca o karta gider
