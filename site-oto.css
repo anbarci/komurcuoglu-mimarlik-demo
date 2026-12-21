@@ -806,3 +806,13 @@ html[data-tema="gece"] .ig-yapis .ev { filter: drop-shadow(0 0 .6px rgba(255, 25
 .vinc, .ig-yapis { --kos: 20px; }
 @media (min-width: 761px) { .vinc, .ig-yapis { --kos: 26px; } }
 @media (max-width: 760px) { .vinc-yok .tema-dugme { margin-right: .5rem; } }
+
+/* simge | ayraç | yazı: iki yanda eşit 12 px, iki düğmede aynı ölçü */
+.dugme:has(.ikon-kutu) { gap: 0; }
+.dugme .ikon-kutu { padding-right: .75rem; margin-right: .75rem; border-right: 1px solid color-mix(in srgb, currentColor 38%, transparent); }
+.dugme .ikon-kutu .ik, .dugme-wa .ikon-kutu .ik { width: 22px; height: 22px; }
+@media (max-width: 760px) {
+  .alt-cubuk { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .alt-cubuk .dugme { min-width: 0; padding-inline: .9rem; }
+}
+@media (max-width: 340px) { .alt-cubuk .dugme { padding-inline: .7rem; } .alt-cubuk .ikon-kutu { padding-right: .6rem; margin-right: .6rem; } }
