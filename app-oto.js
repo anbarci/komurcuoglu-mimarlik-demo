@@ -415,6 +415,7 @@
     const izle = (el, sinif, pay) => new IntersectionObserver(e => document.documentElement.classList.toggle(sinif, e[0].isIntersecting), { rootMargin: pay }).observe(el);
     izle(mzKalem, 'kalem-ekranda', '-45% 0px -45% 0px');
     izle($('.kalem-ic'), 'kalem-fiyatta', '-35% 0px -35% 0px');
+    izle($('.parsel-sorgu'), 'form-ekranda', '-35% 0px -35% 0px');
   }
 
   // Duvar katmanları: tıklanan katmanın görseli gösterilir.
@@ -525,7 +526,10 @@
     // 100dvh bazı uygulama içi tarayıcılarda gerçek ekrandan uzun; kanca alt çubuğun arkasına girmesin diye ölçülür
     const cubuk = document.querySelector('.alt-cubuk');
     const zemin = cubuk && getComputedStyle(cubuk).display !== 'none' ? cubuk.getBoundingClientRect().top - 8 : innerHeight - 24;
-    ig.style.setProperty('--ilk', Math.round(zemin - ig.offsetHeight) + 'px');
+    // açılışta kanca şantiye görüntüsünün içinde kalır, alttaki forma inmez
+    const film = document.querySelector('.film');
+    const taban = film ? Math.min(zemin, film.offsetTop + film.offsetHeight - 14) : zemin;
+    ig.style.setProperty('--ilk', Math.round(taban - ig.offsetHeight) + 'px');
   };
   addEventListener('scroll', () => { if (!bekliyor) { bekliyor = true; requestAnimationFrame(guncelle); } }, { passive: true });
   addEventListener('resize', guncelle);
