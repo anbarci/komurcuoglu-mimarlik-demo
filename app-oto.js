@@ -78,9 +78,9 @@
 
   // Işık kutusu
   const isik = $('#isik');
-  let sira = 0;
+  let sira = 0, isikListe = kucukler;
   const goster = i => {
-    const l = kucukler();
+    const l = isikListe();
     sira = (i + l.length) % l.length;
     $('#isik-img').src = l[sira].dataset.src;
     $('#isik-img').alt = l[sira].dataset.alt;
@@ -88,6 +88,7 @@
   };
   if (typeof isik.showModal === 'function') {
     $('.proje-buyut').addEventListener('click', () => {
+      isikListe = kucukler;
       goster(kucukler().findIndex(x => x.hasAttribute('aria-current')));
       isik.showModal();
     });
@@ -104,10 +105,9 @@
     $('.proje-buyut').addEventListener('click', () => window.open(ana.src, '_blank', 'noopener'));
   }
 
-  // Kalem kalem hesap: kart seçilince sağdaki dökümde satır olur; birim fiyatı boş kalem toplama girmez
+  // Kalem kalem hesap: yapı bedeli + seçilen malzemeler
   const evSatir = $('.ev-satir');
   const km2 = $('#k-m2');
-  const kartlar = $$('.secenek');
   // malzeme seçimleri (aşağıdaki blok) buraya kendi toplamlarını bağlar
   const malzeme = { gruplar: () => [], detay: () => [], yenile: () => {} };
   kalemBag.toplam = m => m * Number(evSatir.dataset.birim) + malzeme.gruplar().reduce((t, g) => t + g.tutar, 0);
@@ -115,18 +115,6 @@
     const satirlar = [{ ad: 'Yapı bedeli', miktar: km2.value + ' m²', tutar: km2.value * evSatir.dataset.birim }];
     malzeme.yenile();
     malzeme.gruplar().forEach(g => { if (g.tutar) satirlar.push({ ad: g.ad, miktar: '', tutar: g.tutar }); });
-    kartlar.forEach(k => {
-      const sec = $('input[type=checkbox]', k).checked;
-      k.classList.toggle('secili', sec);
-      if (!sec) return;
-      const sayi = $('.miktar input', k);
-      const birim = k.dataset.birim ? Number(k.dataset.birim) : null;
-      satirlar.push({ ad: k.dataset.ad, miktar: sayi ? sayi.value + ' ' + k.dataset.olcu : '', tutar: birim === null ? null : (sayi ? sayi.value : 1) * birim });
-    });
-    kartlar.forEach(k => {
-      const sayi = $('.miktar input', k);
-      $('.kalem-tutar', k).textContent = k.dataset.birim ? `+ ${tl((sayi ? sayi.value : 1) * k.dataset.birim)} TL${sayi ? ` · ${sayi.value} ${k.dataset.olcu}` : ''}` : 'görüşmede';
-    });
     $('#k-toplam').textContent = tl(satirlar.reduce((t, s) => t + (s.tutar || 0), 0)) + ' TL';
     const once = new Set($$('#k-dokum li').map(li => li.dataset.ad));
     // ev satırı fişin başında m² ayarıyla duruyor; tutarı orada, dökümde tekrar yazılmaz
@@ -137,32 +125,13 @@
     hesapla();
     return satirlar;
   };
-  // miktar cetveli: değer yazısı kaydırırken güncellenir, kalem seçili değilse seçilir
-  $('.kalem-ic').addEventListener('input', e => {
-    const r = e.target.closest('.miktar input');
-    if (!r) return;
-    $('.miktar-deger b', r.parentElement).textContent = tl(r.value);
-    const kutu = $('input[type=checkbox]', r.closest('.secenek') || r);
-    if (kutu) kutu.checked = true;
-  });
-  $('.kalem-ic').addEventListener('input', kalemHesap);
-  // sahne: seçilen ya da üzerine gelinen kalemin görseli büyük görünür; boşta en son seçilen ya da ev
-  let sonSecilen = 'ev';
-  const sahneGoster = k => {
-    $$('.kalem-sahne img').forEach(r => r.classList.toggle('gor', r.dataset.k === k));
-    $('#kalem-sahne-ad').textContent = k === 'ev' ? 'Dış cephe — İki renk boya' : $(`.secenek[data-k="${k}"]`).dataset.ad;
-  };
-  kartlar.forEach(k => {
-    $('input[type=checkbox]', k).addEventListener('change', e => {
-      sonSecilen = e.target.checked ? k.dataset.k : ($$('.secenek.secili').at(-1)?.dataset.k || 'ev');
-      sahneGoster(e.target.checked ? k.dataset.k : sonSecilen);
-    });
-    k.addEventListener('mouseenter', () => sahneGoster(k.dataset.k));
-    k.addEventListener('mouseleave', () => sahneGoster(sonSecilen));
+  km2.addEventListener('input', () => {
+    $('.miktar-deger b', km2.parentElement).textContent = km2.value;
+    if (anaM2) anaM2.value = km2.value;
+    kalemHesap();
   });
   const anaM2 = $('#m2');
   if (anaM2) anaM2.addEventListener('input', () => { km2.value = anaM2.value; $('.miktar-deger b', km2.parentElement).textContent = km2.value; kalemHesap(); });
-  km2.addEventListener('input', () => { if (anaM2) anaM2.value = km2.value; });
   kalemHesap();
   $('#k-gonder').addEventListener('click', () => {
     const satirlar = kalemHesap();
@@ -309,131 +278,142 @@
     m2.addEventListener('input', () => { if (n) ciz(); });
   }
 
-  // Malzeme seçimleri (katalog R02: 30 karar × 4 seçenek) kalem kalem hesabın içinde: her karar bir kart, kaydırıcı seçeneği değiştirir.
+  // Malzeme seçimleri (katalog R02: 30 karar × 4 seçenek) kalem kalem hesabın içinde: adım adım; bir seçenek seçilince sıradaki soru gelir.
   // Tutar ve miktarlar katalogdaki 100 m² örnek konuta göredir (orantılama yok).
   const mzKalem = $('#mz-kalem');
   if (mzKalem) {
     const MALZEME = [
       { ad: 'Banyo', k: [
-        { t: 'Lavabo ve ayna', d: '01-lavabo', m: '1 takım', s: [['Ayaklı lavabo', 10625, 'Seramik ayak ve düz ayna'], ['Alt dolaplı lavabo', 24375, 'İki çekmece ve yuvarlak ayna'], ['Alt ve üst dolap', 39375, 'Meşe desenli dolap ve aynalı raf'], ['LED aynalı özel tasarım', 73625, 'Ceviz görünümlü dolap ve çanak lavabo']] },
-        { t: 'Banyo duvarı', d: '02-banyo-duvar', m: '21 m²', s: [['Beyaz metro seramik', 25725, 'Küçük ebatlı parlak yüzey'], ['Beton dokulu karo', 38063, 'Büyük ebatlı gri seramik'], ['Traverten desenli porselen', 50400, 'Yatay damarlı doğal taş görünümü'], ['Mermer desenli plaka', 103688, 'Geniş yüzeyde kesintisiz desen']] },
-        { t: 'Banyo zemini', d: '03-banyo-zemin', m: '4,5 m²', s: [['Mat gri karo', 5906, 'Küçük kare seramik'], ['Kum beji porselen', 8719, 'Geniş ebatlı taş deseni'], ['Terrazzo desenli karo', 12431, 'Renkli taş parçacıkları'], ['Altıgen mozaik', 20531, 'İki tonlu küçük parçalar']] },
-        { t: 'Duşakabin', d: '04-dusakabin', m: '1 adet', s: [['Buzlu cam', 14375, 'Beyaz çerçeveli sürgülü kabin'], ['Krom çerçeve', 23438, 'Şeffaf cam ve sürgülü kapı'], ['Siyah çerçeve', 33000, 'Menteşeli şeffaf panel'], ['Açık girişli duş', 51063, 'Tek parça sabit cam']] },
-        { t: 'Duş takımı', d: '05-dus-seti', m: '1 takım', s: [['Krom el duşu', 4875, 'Hortumlu tek başlık'], ['Tepe ve el duşu', 12250, 'Krom duş kolonu'], ['Siyah ankastre set', 23000, 'Kare tepe başlığı ve el duşu'], ['Pirinç tonlu set', 33625, 'Tavandan yağmur başlığı']] },
-        { t: 'Klozet ve rezervuar', d: '06-klozet', m: '1 takım', s: [['Klasik ayaklı', 10938, 'Görünür seramik rezervuar'], ['Duvara dayalı', 18125, 'Zemine oturan gövde ve gizli rezervuar'], ['Beyaz asma', 28000, 'Yerden yükseltilmiş oval form'], ['Mat siyah asma', 40375, 'Koyu renk gövde ve kumanda']] },
-        { t: 'Havlupan', d: '07-havlupan', m: '1 adet', s: [['Beyaz merdiven', 4750, 'Yuvarlak yatay borular'], ['Parlak krom', 8625, 'Kavisli metal borular'], ['Antrasit panel', 14750, 'Tek yandan bağlı yassı profiller'], ['Dikey tasarım', 24750, 'Pirinç tonlu ısıtıcı çubuklar']] }
+        { t: 'Lavabo ve ayna', q: 'Banyo lavabonuz nasıl olsun?', n: 'Lavabo, ayna, uyumlu batarya ve montaj dâhil. Tüm banyolara aynı takım uygulanır.', d: '01-lavabo', m: '1 takım', s: [['Ayaklı lavabo', 10625, 'Seramik ayak ve düz ayna'], ['Alt dolaplı lavabo', 24375, 'İki çekmece ve yuvarlak ayna'], ['Alt ve üst dolap', 39375, 'Meşe desenli dolap ve aynalı raf'], ['LED aynalı özel tasarım', 73625, 'Ceviz görünümlü dolap ve çanak lavabo']] },
+        { t: 'Banyo duvarı', q: 'Banyo duvarında hangi dokuyu seversiniz?', n: 'Kapı boşluğu düşülmüş yaklaşık duvar alanı. Duşun iç duvarları bu hesaba dâhil.', d: '02-banyo-duvar', m: '21 m²', s: [['Beyaz metro seramik', 25725, 'Küçük ebatlı parlak yüzey'], ['Beton dokulu karo', 38063, 'Büyük ebatlı gri seramik'], ['Traverten desenli porselen', 50400, 'Yatay damarlı doğal taş görünümü'], ['Mermer desenli plaka', 103688, 'Geniş yüzeyde kesintisiz desen']] },
+        { t: 'Banyo zemini', q: 'Banyo zemininizde hangi deseni istersiniz?', n: 'Duş zemini dâhil. Islak zemine uygun ürün sınıfı uygulama projesinde belirlenir.', d: '03-banyo-zemin', m: '4,5 m²', s: [['Mat gri karo', 5906, 'Küçük kare seramik'], ['Kum beji porselen', 8719, 'Geniş ebatlı taş deseni'], ['Terrazzo desenli karo', 12431, 'Renkli taş parçacıkları'], ['Altıgen mozaik', 20531, 'İki tonlu küçük parçalar']] },
+        { t: 'Duşakabin', q: 'Duş alanını nasıl ayırmak istersiniz?', n: 'Her banyo için bir kabin veya sabit cam, profil ve montaj. Duş takımı ayrı seçilir.', d: '04-dusakabin', m: '1 adet', s: [['Buzlu cam', 14375, 'Beyaz çerçeveli sürgülü kabin'], ['Krom çerçeve', 23438, 'Şeffaf cam ve sürgülü kapı'], ['Siyah çerçeve', 33000, 'Menteşeli şeffaf panel'], ['Açık girişli duş', 51063, 'Tek parça sabit cam']] },
+        { t: 'Duş takımı', q: 'Hangi duş takımını tercih edersiniz?', n: 'Batarya, duş başlıkları, bağlantı takımı ve montaj birlikte hesaplanır.', d: '05-dus-seti', m: '1 takım', s: [['Krom el duşu', 4875, 'Hortumlu tek başlık'], ['Tepe ve el duşu', 12250, 'Krom duş kolonu'], ['Siyah ankastre set', 23000, 'Kare tepe başlığı ve el duşu'], ['Pirinç tonlu set', 33625, 'Tavandan yağmur başlığı']] },
+        { t: 'Klozet ve rezervuar', q: 'Hangi klozet modelini istersiniz?', n: 'Klozet, kapak, rezervuar ve modele uygun kumanda birlikte fiyatlandırılır.', d: '06-klozet', m: '1 takım', s: [['Klasik ayaklı', 10938, 'Görünür seramik rezervuar'], ['Duvara dayalı', 18125, 'Zemine oturan gövde ve gizli rezervuar'], ['Beyaz asma', 28000, 'Yerden yükseltilmiş oval form'], ['Mat siyah asma', 40375, 'Koyu renk gövde ve kumanda']] },
+        { t: 'Havlupan', q: 'Banyonuzda hangi havlupanı istersiniz?', n: 'Banyo başına bir havlupan ve montajı. Isıtma sistemine uygunluk proje aşamasında kontrol edilir.', d: '07-havlupan', m: '1 adet', s: [['Beyaz merdiven', 4750, 'Yuvarlak yatay borular'], ['Parlak krom', 8625, 'Kavisli metal borular'], ['Antrasit panel', 14750, 'Tek yandan bağlı yassı profiller'], ['Dikey tasarım', 24750, 'Pirinç tonlu ısıtıcı çubuklar']] }
       ] },
       { ad: 'Mutfak', k: [
-        { t: 'Mutfak dolabı', d: '08-mutfak-dolap', m: '5 m', s: [['Beyaz melamin', 73125, 'Düz kapak ve ince kulp'], ['Meşe desenli MDF', 101563, 'Ahşap dokulu düz kapak'], ['Çerçeveli lake', 136250, 'Adaçayı yeşili ve metal kulplar'], ['Ceviz ve füme cam', 201250, 'Çıtalı kapak ve ışıklı vitrin']] },
-        { t: 'Mutfak tezgâhı', d: '09-tezgah', m: '5 m', s: [['Ahşap desenli laminat', 17188, 'Sıcak meşe görünümü'], ['Koyu granit', 39375, 'Doğal taş ve benekli doku'], ['Beyaz kuvars', 71875, 'Sade kompozit yüzey'], ['Damarlı porselen', 118125, 'Geniş desen ve kalın kenar']] },
-        { t: 'Tezgâh arası', d: '10-tezgah-arasi', m: '3 m²', s: [['Beyaz metro', 3938, 'Şaşırtmalı seramik dizilimi'], ['Taş desenli seramik', 6188, '60 × 120 cm büyük karo'], ['Yeşil sırlı karo', 9938, 'Dikey dizilim ve parlak doku'], ['Tek parça porselen', 24375, 'Mermer damarlı plaka']] },
-        { t: 'Mutfak evyesi', d: '11-evye', m: '1 adet', s: [['Damlalıklı çelik', 5875, 'Tek hazne ve yan süzme alanı'], ['Antrasit kompozit', 14000, 'Tek geniş hazne'], ['Çift hazneli kompozit', 22375, 'İki ayrı yıkama alanı'], ['Aksesuarlı çelik', 45625, 'Kesme tahtası ve süzgeç seti']] },
-        { t: 'Mutfak bataryası', d: '12-mutfak-batarya', m: '1 adet', s: [['Klasik krom', 3500, 'Alçak çıkışlı gövde'], ['Kuğu boynu', 5875, 'Yüksek ve kavisli krom çıkış'], ['Çekilebilir başlık', 10500, 'Mat siyah gövde ve uzayan uç'], ['Yaylı batarya', 18625, 'Pirinç tonlu profesyonel tip']] }
+        { t: 'Mutfak dolabı', q: 'Mutfak dolaplarınız nasıl görünsün?', n: 'Alt ve üst dolaplar aynı hat boyunca tek takım sayılır. Gövde, kapak, kulp ve menteşe dâhil.', d: '08-mutfak-dolap', m: '5 m', s: [['Beyaz melamin', 73125, 'Düz kapak ve ince kulp'], ['Meşe desenli MDF', 101563, 'Ahşap dokulu düz kapak'], ['Çerçeveli lake', 136250, 'Adaçayı yeşili ve metal kulplar'], ['Ceviz ve füme cam', 201250, 'Çıtalı kapak ve ışıklı vitrin']] },
+        { t: 'Mutfak tezgâhı', q: 'Mutfak tezgâhınız hangi malzemeden olsun?', n: 'Yaklaşık 60 cm derinliğinde tezgâh, kesim ve montaj. Tezgâh arası kaplama ayrıca seçilir.', d: '09-tezgah', m: '5 m', s: [['Ahşap desenli laminat', 17188, 'Sıcak meşe görünümü'], ['Koyu granit', 39375, 'Doğal taş ve benekli doku'], ['Beyaz kuvars', 71875, 'Sade kompozit yüzey'], ['Damarlı porselen', 118125, 'Geniş desen ve kalın kenar']] },
+        { t: 'Tezgâh arası', q: 'Tezgâh arası duvarda ne görmek istersiniz?', n: 'Dolap hattı boyunca 60 cm yüksekliğinde kaplama öngörülür. Kesim ve uygulama dâhil.', d: '10-tezgah-arasi', m: '3 m²', s: [['Beyaz metro', 3938, 'Şaşırtmalı seramik dizilimi'], ['Taş desenli seramik', 6188, '60 × 120 cm büyük karo'], ['Yeşil sırlı karo', 9938, 'Dikey dizilim ve parlak doku'], ['Tek parça porselen', 24375, 'Mermer damarlı plaka']] },
+        { t: 'Mutfak evyesi', q: 'Hangi evye mutfağınıza uygun?', n: 'Bir mutfak için evye, süzgeç, sifon ve montaj. Batarya ayrı seçilir.', d: '11-evye', m: '1 adet', s: [['Damlalıklı çelik', 5875, 'Tek hazne ve yan süzme alanı'], ['Antrasit kompozit', 14000, 'Tek geniş hazne'], ['Çift hazneli kompozit', 22375, 'İki ayrı yıkama alanı'], ['Aksesuarlı çelik', 45625, 'Kesme tahtası ve süzgeç seti']] },
+        { t: 'Mutfak bataryası', q: 'Nasıl bir mutfak bataryası istersiniz?', n: 'Bir evye için batarya, bağlantı parçaları ve montaj dâhil.', d: '12-mutfak-batarya', m: '1 adet', s: [['Klasik krom', 3500, 'Alçak çıkışlı gövde'], ['Kuğu boynu', 5875, 'Yüksek ve kavisli krom çıkış'], ['Çekilebilir başlık', 10500, 'Mat siyah gövde ve uzayan uç'], ['Yaylı batarya', 18625, 'Pirinç tonlu profesyonel tip']] }
       ] },
       { ad: 'İç mekân', k: [
-        { t: 'Salon ve oda parkesi', d: '13-parke', m: '61,5 m²', s: [['Açık meşe laminat', 53044, 'Düz döşeme ve ince desen'], ['Bal meşe laminat', 76106, 'Geniş ve derzli plakalar'], ['Ceviz lamine', 133763, 'Koyu renk ahşap yüzey'], ['Balıksırtı meşe', 219094, 'Açılı döşenen lamine parke']] },
-        { t: 'Antre ve mutfak zemini', d: '14-ortak-zemin', m: '18 m²', s: [['Kare seramik', 20700, 'Kırık beyaz ve küçük ebat'], ['Beton görünümlü karo', 30375, 'Mat gri yüzey'], ['Taş dokulu porselen', 43875, 'Bej traverten deseni'], ['Mermer desenli porselen', 66150, 'İri ebat ve altın renkli damar']] },
-        { t: 'Süpürgelik', d: '15-supurgelik', m: '70,7 m', s: [['Meşe desenli', 13698, 'Parkeyle uyumlu alçak profil'], ['Düz beyaz', 23419, 'Sade, orta yükseklikte profil'], ['Kademeli lake', 34466, 'Klasik yüksek profil'], ['Işıklı gölge derzi', 83956, 'Gömme profil ve LED şerit']] },
-        { t: 'Salon duvarı', d: '16-salon-duvar', m: '12 m²', s: [['Düz mat boya', 3300, 'Sıcak kırık beyaz'], ['Dekoratif sıva', 13800, 'Toprak tonlarında mineral doku'], ['Meşe çıtalı panel', 31500, 'Dikey ahşap görünümlü kaplama'], ['Aydınlatmalı taş', 69750, 'Traverten plaka ve ışık detayı']] },
-        { t: 'Salon tavanı', d: '17-tavan', m: '25 m²', s: [['Düz tavan', 7344, 'Pürüzsüz beyaz boya'], ['Kademeli tavan', 24688, 'Alçıpan çevre bandı'], ['Gizli ışıklı tavan', 44375, 'Havuz tavan ve LED şerit'], ['Ahşap çıtalı tavan', 80625, 'Meşe görünümlü çıtalar ve ışık hattı']] },
-        { t: 'Dekoratif aydınlatma', d: '18-aydinlatma', m: '1 takım', s: [['Yuvarlak plafonyer', 2313, 'Tavana yakın opal difüzör'], ['Ray spot', 6063, 'Yönlendirilebilir başlıklar'], ['Halka sarkıt', 11563, 'İnce kablolu LED halka'], ['Küre avize', 24875, 'Pirinç gövde ve opal camlar']] }
+        { t: 'Salon ve oda parkesi', q: 'Salon ve odalarda hangi parkeyi istersiniz?', n: 'Kapalı brüt alanın yaklaşık %84’ünden banyo ve seramik zeminler düşülür. Süpürgelik ayrı seçilir.', d: '13-parke', m: '61,5 m²', s: [['Açık meşe laminat', 53044, 'Düz döşeme ve ince desen'], ['Bal meşe laminat', 76106, 'Geniş ve derzli plakalar'], ['Ceviz lamine', 133763, 'Koyu renk ahşap yüzey'], ['Balıksırtı meşe', 219094, 'Açılı döşenen lamine parke']] },
+        { t: 'Antre ve mutfak zemini', q: 'Antre ve mutfak zemini nasıl olsun?', n: 'Kapalı brüt alanın %18’i antre, koridor ve mutfak zemini olarak ayrılır. Banyo bu alana girmez.', d: '14-ortak-zemin', m: '18 m²', s: [['Kare seramik', 20700, 'Kırık beyaz ve küçük ebat'], ['Beton görünümlü karo', 30375, 'Mat gri yüzey'], ['Taş dokulu porselen', 43875, 'Bej traverten deseni'], ['Mermer desenli porselen', 66150, 'İri ebat ve altın renkli damar']] },
+        { t: 'Süpürgelik', q: 'Duvarla zemin nasıl birleşsin?', n: 'Parkeli odalar için yaklaşık toplam uzunluk. Köşe dönüşleri ve montaj dâhil.', d: '15-supurgelik', m: '70,7 m', s: [['Meşe desenli', 13698, 'Parkeyle uyumlu alçak profil'], ['Düz beyaz', 23419, 'Sade, orta yükseklikte profil'], ['Kademeli lake', 34466, 'Klasik yüksek profil'], ['Işıklı gölge derzi', 83956, 'Gömme profil ve LED şerit']] },
+        { t: 'Salon duvarı', q: 'Salonunuzun ana duvarında hangi dokuyu istersiniz?', n: 'Tek bir dekoratif duvar hesaplanır. Diğer odaların standart boyası sabit yapı bedelindedir.', d: '16-salon-duvar', m: '12 m²', s: [['Düz mat boya', 3300, 'Sıcak kırık beyaz'], ['Dekoratif sıva', 13800, 'Toprak tonlarında mineral doku'], ['Meşe çıtalı panel', 31500, 'Dikey ahşap görünümlü kaplama'], ['Aydınlatmalı taş', 69750, 'Traverten plaka ve ışık detayı']] },
+        { t: 'Salon tavanı', q: 'Salon tavanınız nasıl olsun?', n: 'Salon tavanının son kat uygulaması ve modele ait ışık şeridi dâhil. Dekoratif armatür ayrıca seçilir.', d: '17-tavan', m: '25 m²', s: [['Düz tavan', 7344, 'Pürüzsüz beyaz boya'], ['Kademeli tavan', 24688, 'Alçıpan çevre bandı'], ['Gizli ışıklı tavan', 44375, 'Havuz tavan ve LED şerit'], ['Ahşap çıtalı tavan', 80625, 'Meşe görünümlü çıtalar ve ışık hattı']] },
+        { t: 'Dekoratif aydınlatma', q: 'Yemek alanında nasıl bir ışık istersiniz?', n: 'Yemek bölümü için tek armatür takımı ve montaj. Tavanın ışık şeritleri ayrıca hesaplanmaz.', d: '18-aydinlatma', m: '1 takım', s: [['Yuvarlak plafonyer', 2313, 'Tavana yakın opal difüzör'], ['Ray spot', 6063, 'Yönlendirilebilir başlıklar'], ['Halka sarkıt', 11563, 'İnce kablolu LED halka'], ['Küre avize', 24875, 'Pirinç gövde ve opal camlar']] }
       ] },
       { ad: 'Kapı ve mobilya', k: [
-        { t: 'İç kapılar', d: '19-ic-kapi', m: '5 adet', s: [['Beyaz panel', 42500, 'Klasik göbekli kapı'], ['Meşe desenli', 61250, 'Ahşap dokulu laminat'], ['Çizgili lake', 94375, 'Vizon tonunda mat yüzey'], ['Gizli kasalı ceviz', 153750, 'Duvarla aynı düzlemde kanat']] },
-        { t: 'İç kapı kolları', d: '20-kapi-kolu', m: '5 takım', s: [['Krom aynalı', 4875, 'Uzun plakalı kavisli kol'], ['Saten nikel', 8000, 'Düz kol ve yuvarlak rozet'], ['Mat siyah', 12188, 'Köşeli kol ve kare rozet'], ['Fırçalı pirinç', 20000, 'Tırtıklı metal tutamak']] },
-        { t: 'Antre vestiyeri', d: '21-vestiyer', m: '1 takım', s: [['Askılık ve ayakkabılık', 15625, 'Açık askı ve kısa dolap'], ['Aynalı vestiyer', 33438, 'Tam boy kapaklar ve ayna'], ['Oturma nişli dolap', 53250, 'Bank, askılık ve boy dolapları'], ['Işıklı özel üretim', 81875, 'Ceviz çıtalar ve aydınlatmalı ayna']] },
-        { t: 'Yatak odası dolabı', d: '22-gardirop', m: '3 m', s: [['Beyaz melamin', 40125, 'Menteşeli düz kapaklar'], ['Aynalı sürgü', 57188, 'Meşe desenli geniş paneller'], ['Çerçeveli lake', 76875, 'Vizon kapak ve uzun kulp'], ['Işıklı füme cam', 120750, 'İnce profil ve aydınlatılmış raflar']] },
-        { t: 'Çamaşır dolabı', d: '23-camasir', m: '1 takım', s: [['Açık raflar', 4563, 'Ahşap desenli duvar rafları'], ['Üst dolap ve tabla', 13750, 'Beyaz kapaklar ve ahşap tabla'], ['Boy dolaplı modül', 26500, 'Makine nişi ve kapalı depolama'], ['Kapaklı çamaşır ünitesi', 49750, 'Ceviz yüzey ve aydınlatmalı raflar']] },
-        { t: 'Ana giriş kapısı', d: '24-giris', m: '1 takım', s: [['Antrasit çelik', 28125, 'Yatay çizgili panel'], ['Ahşap desenli çelik', 41125, 'Meşe görünümü ve uzun tutamak'], ['Yan camlı kapı', 60938, 'Koyu panel ve sabit cam'], ['Pivot giriş', 103125, 'Ceviz çıtalı geniş kanat']] }
+        { t: 'İç kapılar', q: 'Oda kapılarınız nasıl görünsün?', n: 'Kasa, pervaz ve kanat fiyata dâhildir. Kapı kolu ve kilit ayrı seçilir.', d: '19-ic-kapi', m: '5 adet', s: [['Beyaz panel', 42500, 'Klasik göbekli kapı'], ['Meşe desenli', 61250, 'Ahşap dokulu laminat'], ['Çizgili lake', 94375, 'Vizon tonunda mat yüzey'], ['Gizli kasalı ceviz', 153750, 'Duvarla aynı düzlemde kanat']] },
+        { t: 'İç kapı kolları', q: 'İç kapılarınız için hangi kolu istersiniz?', n: 'Her iç kapı için iki yüzlü kol takımı, rozet veya ayna, uyumlu kilit ve montaj.', d: '20-kapi-kolu', m: '5 takım', s: [['Krom aynalı', 4875, 'Uzun plakalı kavisli kol'], ['Saten nikel', 8000, 'Düz kol ve yuvarlak rozet'], ['Mat siyah', 12188, 'Köşeli kol ve kare rozet'], ['Fırçalı pirinç', 20000, 'Tırtıklı metal tutamak']] },
+        { t: 'Antre vestiyeri', q: 'Evinizin girişinde nasıl bir vestiyer olsun?', n: 'Antre için bir adet yaklaşık 1,80 m genişliğinde vestiyer. Oturma nişi ve ayna modele bağlıdır.', d: '21-vestiyer', m: '1 takım', s: [['Askılık ve ayakkabılık', 15625, 'Açık askı ve kısa dolap'], ['Aynalı vestiyer', 33438, 'Tam boy kapaklar ve ayna'], ['Oturma nişli dolap', 53250, 'Bank, askılık ve boy dolapları'], ['Işıklı özel üretim', 81875, 'Ceviz çıtalar ve aydınlatmalı ayna']] },
+        { t: 'Yatak odası dolabı', q: 'Yatak odası dolabınız nasıl olsun?', n: 'Bir yatak odasında yaklaşık 240 cm yüksekliğinde sabit dolap. Metre hesabı dolap cephesi boyuncadır.', d: '22-gardirop', m: '3 m', s: [['Beyaz melamin', 40125, 'Menteşeli düz kapaklar'], ['Aynalı sürgü', 57188, 'Meşe desenli geniş paneller'], ['Çerçeveli lake', 76875, 'Vizon kapak ve uzun kulp'], ['Işıklı füme cam', 120750, 'İnce profil ve aydınlatılmış raflar']] },
+        { t: 'Çamaşır dolabı', q: 'Çamaşır alanını nasıl düzenleyelim?', n: 'Tek makine yeri için sabit mobilya. Görseldeki makine ve taşınabilir sepetler fiyata dâhil değildir.', d: '23-camasir', m: '1 takım', s: [['Açık raflar', 4563, 'Ahşap desenli duvar rafları'], ['Üst dolap ve tabla', 13750, 'Beyaz kapaklar ve ahşap tabla'], ['Boy dolaplı modül', 26500, 'Makine nişi ve kapalı depolama'], ['Kapaklı çamaşır ünitesi', 49750, 'Ceviz yüzey ve aydınlatmalı raflar']] },
+        { t: 'Ana giriş kapısı', q: 'Evinizin giriş kapısı nasıl olsun?', n: 'Bir ana giriş için kapı, kasa, kol, kilit ve varsa sabit yan cam dâhil. Cam alanı pencere hesabına girmez.', d: '24-giris', m: '1 takım', s: [['Antrasit çelik', 28125, 'Yatay çizgili panel'], ['Ahşap desenli çelik', 41125, 'Meşe görünümü ve uzun tutamak'], ['Yan camlı kapı', 60938, 'Koyu panel ve sabit cam'], ['Pivot giriş', 103125, 'Ceviz çıtalı geniş kanat']] }
       ] },
       { ad: 'Dış cephe', k: [
-        { t: 'Pencere doğramaları', d: '25-pencere', m: '17 m²', s: [['Beyaz PVC', 145563, 'Klasik beyaz çerçeve'], ['Antrasit PVC', 182750, 'Koyu gri profil'], ['Meşe desenli PVC', 219938, 'Ahşap desenli profil'], ['İnce alüminyum', 337875, 'Dar kesit ve geniş cam yüzeyi']] },
-        { t: 'Dış cephe', d: '26-cephe', m: '103,8 m²', s: [['Tek renk boya', 57090, 'Kırık beyaz mineral yüzey'], ['İki renk boya', 86933, 'Kum beji ve antrasit çerçeve'], ['Ahşap vurgulu cephe', 166080, 'Dikey ahşap görünümlü paneller'], ['Traverten cephe', 275070, 'Girişte doğal taş vurgusu']] },
-        { t: 'Çatı kaplaması', d: '27-cati', m: '118 m²', s: [['Bitümlü şıngıl', 104725, 'Koyu renkli granüllü yüzey'], ['Kiremit kırmızısı', 146025, 'Geleneksel kil kiremit'], ['Antrasit kiremit', 203550, 'Düz profilli beton kiremit'], ['Kenet metal', 317125, 'Dik hatlı koyu metal yüzey']] },
-        { t: 'Veranda zemini', d: '28-veranda', m: '12 m²', s: [['Gri dış mekân karosu', 13800, 'Mat ve dokulu seramik'], ['Kum beji porselen', 22650, 'Geniş dikdörtgen plakalar'], ['Kompozit deck', 38250, 'Ahşap görünümlü döşeme'], ['Doğal traverten', 48750, 'Farklı boyutlarda taş döşeme']] },
-        { t: 'Dış cephe aydınlatması', d: '29-aplik', m: '6 adet', s: [['Yuvarlak aplik', 6450, 'Opal yüzey ve koyu çerçeve'], ['Çift yönlü aplik', 11625, 'Yukarı ve aşağı ışık veren gövde'], ['Çizgisel LED', 22350, 'İnce ve uzun dikey ışık'], ['Taş dokulu aplik', 46875, 'Oniks görünümü ve metal çerçeve']] },
-        { t: 'Giriş saçağı', d: '30-markiz', m: '1 takım', s: [['Polikarbon markiz', 10250, 'Kavisli şeffaf örtü'], ['Düz metal saçak', 20750, 'Antrasit konsol ve üst kaplama'], ['Askılı cam markiz', 34125, 'Metal gergiler ve şeffaf cam'], ['Işıklı ahşap tavan', 55625, 'Metal çerçeve ve sıcak LED']] }
+        { t: 'Pencere doğramaları', q: 'Pencere çerçeveleriniz nasıl olsun?', n: 'Pencere boşluğu üzerinden doğrama, çift cam ve montaj. Giriş kapısı ve panjurlar hariç.', d: '25-pencere', m: '17 m²', s: [['Beyaz PVC', 145563, 'Klasik beyaz çerçeve'], ['Antrasit PVC', 182750, 'Koyu gri profil'], ['Meşe desenli PVC', 219938, 'Ahşap desenli profil'], ['İnce alüminyum', 337875, 'Dar kesit ve geniş cam yüzeyi']] },
+        { t: 'Dış cephe', q: 'Evinizin dış cephesi nasıl görünsün?', n: 'Tüm net cepheye uygulanmış ortalama bitiş bedeli. Vurgulu seçeneklerde yaklaşık %30 kaplama ve %70 boyalı', d: '26-cephe', m: '103,8 m²', s: [['Tek renk boya', 57090, 'Kırık beyaz mineral yüzey'], ['İki renk boya', 86933, 'Kum beji ve antrasit çerçeve'], ['Ahşap vurgulu cephe', 166080, 'Dikey ahşap görünümlü paneller'], ['Traverten cephe', 275070, 'Girişte doğal taş vurgusu']] },
+        { t: 'Çatı kaplaması', q: 'Çatıda hangi kaplamayı istersiniz?', n: 'Eğim ve saçak payı dâhil yaklaşık çatı yüzeyi. Taşıyıcı ve ana yalıtım sabit yapı bedelindedir.', d: '27-cati', m: '118 m²', s: [['Bitümlü şıngıl', 104725, 'Koyu renkli granüllü yüzey'], ['Kiremit kırmızısı', 146025, 'Geleneksel kil kiremit'], ['Antrasit kiremit', 203550, 'Düz profilli beton kiremit'], ['Kenet metal', 317125, 'Dik hatlı koyu metal yüzey']] },
+        { t: 'Veranda zemini', q: 'Veranda zemininde hangi dokuyu istersiniz?', n: 'Yalnızca hazır altlık üstüne kaplama ve montaj. Verandanız yoksa ev bilgilerinde alanı sıfır yapabilirsiniz.', d: '28-veranda', m: '12 m²', s: [['Gri dış mekân karosu', 13800, 'Mat ve dokulu seramik'], ['Kum beji porselen', 22650, 'Geniş dikdörtgen plakalar'], ['Kompozit deck', 38250, 'Ahşap görünümlü döşeme'], ['Doğal traverten', 48750, 'Farklı boyutlarda taş döşeme']] },
+        { t: 'Dış cephe aydınlatması', q: 'Bahçe cephesinde hangi apliği istersiniz?', n: 'Dış duvar armatürleri ve montajı. Bahçe yolları ve peyzaj aydınlatması hariç.', d: '29-aplik', m: '6 adet', s: [['Yuvarlak aplik', 6450, 'Opal yüzey ve koyu çerçeve'], ['Çift yönlü aplik', 11625, 'Yukarı ve aşağı ışık veren gövde'], ['Çizgisel LED', 22350, 'İnce ve uzun dikey ışık'], ['Taş dokulu aplik', 46875, 'Oniks görünümü ve metal çerçeve']] },
+        { t: 'Giriş saçağı', q: 'Giriş kapısının üzerinde nasıl bir saçak olsun?', n: 'Yaklaşık 1,80 × 1,00 m giriş saçağı ve montajı. Taşıyıcı bağlantı ve ölçüler projeyle netleşir.', d: '30-markiz', m: '1 takım', s: [['Polikarbon markiz', 10250, 'Kavisli şeffaf örtü'], ['Düz metal saçak', 20750, 'Antrasit konsol ve üst kaplama'], ['Askılı cam markiz', 34125, 'Metal gergiler ve şeffaf cam'], ['Işıklı ahşap tavan', 55625, 'Metal çerçeve ve sıcak LED']] }
       ] }
     ];
-    const tum = MALZEME.flatMap(g => g.k);
-    // başlangıçta hiçbir şey seçili değil; seçilmeyen kalem toplama girmez, seçili görsele tekrar dokununca seçim kalkar
-    const secim = tum.map(() => null);
-    const tutar = (x, i) => (i === null ? 0 : x.s[i][1]);
-    const miktar = x => x.m;
-    const grupToplam = g => g.k.reduce((t, x) => t + tutar(x, secim[tum.indexOf(x)]), 0);
-    const mzResim = Object.assign(document.createElement('img'), { alt: '', width: 900, height: 900, decoding: 'async' });
-    mzResim.dataset.k = 'mz';
-    $('.kalem-sahne').insertBefore(mzResim, $('#kalem-sahne-ad'));
-    const mzSahne = j => {
-      if (secim[j] === null) { $$('.kalem-sahne img').forEach(r => r.classList.toggle('gor', r.dataset.k === 'ev')); $('#kalem-sahne-ad').textContent = 'Dış cephe — İki renk boya'; return; }
-      const x = tum[j], o = x.s[secim[j]];
-      mzResim.src = `img/malzeme/${x.d}-${secim[j] + 1}.webp`;
-      mzResim.alt = `${x.t}: ${o[0]}`;
-      $$('.kalem-sahne img').forEach(r => r.classList.toggle('gor', r === mzResim));
-      $('#kalem-sahne-ad').textContent = `${x.t} — ${o[0]}`;
+    const tum = MALZEME.flatMap(g => g.k), N = tum.length;
+    // başlangıçta seçim yok; seçilmeyen kalem toplama girmez. Seçimler bu tarayıcıda saklanır, yenileyince kaybolmaz.
+    const DEPO = 'kalem-secim';
+    let secim = tum.map(() => null), adim = 0, bekle;
+    try {
+      const k = JSON.parse(localStorage.getItem(DEPO));
+      if (k?.secim.length === N) { secim = k.secim.map(i => ([0, 1, 2, 3].includes(i) ? i : null)); adim = tum[k.adim] ? k.adim : 0; }
+    } catch {}
+    const sakla = () => { try { localStorage.setItem(DEPO, JSON.stringify({ secim, adim })); } catch {} };
+    const secili = x => secim[tum.indexOf(x)] !== null;
+    const grupToplam = g => g.k.reduce((t, x) => t + (secili(x) ? x.s[secim[tum.indexOf(x)]][1] : 0), 0);
+    const resim = (x, i) => `img/malzeme/${x.d}-${i + 1}.webp`;
+
+    mzKalem.innerHTML = `<div class="mz-gruplar" role="group" aria-label="Seçim bölümleri">${MALZEME.map(g => `<button type="button">${g.ad} <small></small></button>`).join('')}</div>
+      <div class="mz-bas"><p class="mz-adim"><span></span><button type="button" class="mz-temizle">Seçimleri temizle</button></p><div class="mz-cizgi"></div><h3 tabindex="-1"></h3></div>
+      <div class="mz-kartlar"></div><p class="mz-kapsam"></p>
+      <div class="mz-gezin"><p><small>Toplam</small><b></b></p><button type="button" class="dugme dugme-cizgi">Geri</button><button type="button" class="dugme dugme-ana"></button></div>`;
+    const sekmeler = $$('.mz-gruplar button', mzKalem), cizgi = $('.mz-cizgi', mzKalem), soru = $('h3', mzKalem), kartlar = $('.mz-kartlar', mzKalem);
+    const [geri, ileri] = $$('.mz-gezin button', mzKalem);
+
+    // adım değişmeden güncellenenler: işaretler, sayaçlar, tutarlar
+    const yenile = () => {
+      const x = tum[adim], g = MALZEME.find(y => y.k.includes(x)), dolu = secim.filter(i => i !== null).length;
+      $$('.mz-sec', kartlar).forEach((b, i) => b.setAttribute('aria-pressed', String(i === secim[adim])));
+      sekmeler.forEach((b, i) => {
+        $('small', b).textContent = `${MALZEME[i].k.filter(secili).length}/${MALZEME[i].k.length}`;
+        MALZEME[i] === g ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current');
+      });
+      [...cizgi.children].forEach((b, i) => b.classList.toggle('dolu', secili(g.k[i])));
+      $('.mz-temizle', mzKalem).hidden = !dolu;
+      ileri.textContent = adim === N - 1 ? 'Sonucu gör' : secim[adim] === null ? 'Atla' : 'Devam et';
+      $('.mz-gezin b', mzKalem).textContent = tl(kalemBag.toplam(Number(km2.value))) + ' TL';
     };
-    const kartlarMz = [], ozetler = [];
-    MALZEME.forEach((g, gi) => {
-      const d = document.createElement('details'); d.className = 'kalem-grup'; d.open = gi === 0;
-      const sm = document.createElement('summary');
-      sm.innerHTML = `<img alt="" width="96" height="96" decoding="async"><span class="grup-ad"><b>${g.ad}</b><small class="grup-say"></small></span><small class="grup-tl"></small>`;
-      ozetler.push({ tl: $('.grup-tl', sm), say: $('.grup-say', sm), resim: $('img', sm), g });
-      // tek grup açık kalsın; telefonda açılan grup başlığıyla ekrana gelsin
-      d.addEventListener('toggle', () => {
-        if (!d.open) return;
-        $$('.kalem-grup').forEach(o => { if (o !== d) o.open = false; });
-        if (matchMedia('(max-width: 760px)').matches) requestAnimationFrame(() => d.scrollIntoView({ block: 'start', behavior: 'smooth' }));
-      });
-      const ul = document.createElement('ul'); ul.className = 'secenekler kalem-secim';
-      g.k.forEach(x => {
-        const j = tum.indexOf(x);
-        const li = document.createElement('li'); li.className = 'secenek mz-kart';
-        li.innerHTML = `<div class="mz-ust"><b>${x.t}</b><small class="kalem-tutar"></small></div><div class="mz-secenek" role="group" aria-label="${x.t}">${x.s.map((o, i) => `<button type="button" aria-pressed="${i === secim[j]}" aria-label="${o[0]}" title="${o[0]}"><img src="img/malzeme/k/${x.d}-${i + 1}.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></button>`).join('')}</div>`;
-        const dugmeler = [...li.querySelectorAll('.mz-secenek button')];
-        dugmeler.forEach((d, i) => d.addEventListener('click', () => {
-          secim[j] = secim[j] === i ? null : i;
-          dugmeler.forEach((y, k) => y.setAttribute('aria-pressed', String(k === secim[j])));
-          mzSahne(j); kalemHesap();
-        }));
-        ul.append(li); kartlarMz.push(li);
-      });
-      // alt kategoriler yana kayan şerit; noktalar hangisinde olunduğunu gösterir, dokununca o karta gider
-      const noktalar = document.createElement('div'); noktalar.className = 'mz-noktalar';
-      const nk = g.k.map((x, i) => {
-        const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', x.t);
-        b.addEventListener('click', () => ul.children[i].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' }));
-        noktalar.append(b); return b;
-      });
-      const etkin = () => {
-        const w = ul.children[0].getBoundingClientRect().width + parseFloat(getComputedStyle(ul).columnGap || 0);
-        const son = ul.scrollLeft >= ul.scrollWidth - ul.clientWidth - 2;
-        const i = son ? nk.length - 1 : Math.round(ul.scrollLeft / w);
-        nk.forEach((b, j) => b.setAttribute('aria-current', String(j === i)));
-      };
-      ul.addEventListener('scroll', () => requestAnimationFrame(etkin), { passive: true });
-      d.addEventListener('toggle', () => { if (d.open) etkin(); });
-      d.append(sm, ul, noktalar); mzKalem.append(d);
-      if (d.open) requestAnimationFrame(etkin);
+    const ciz = () => {
+      const x = tum[adim], g = MALZEME.find(y => y.k.includes(x));
+      $('.mz-adim span', mzKalem).textContent = `Adım ${adim + 1} / ${N} · ${x.m}`;
+      soru.textContent = x.q;
+      $('.mz-kapsam', mzKalem).textContent = x.n;
+      cizgi.innerHTML = g.k.map(y => `<button type="button" aria-label="${y.t}"${y === x ? ' aria-current="step"' : ''}></button>`).join('');
+      kartlar.innerHTML = x.s.map((o, i) => `<div class="mz-kart"><button type="button" class="mz-sec"><img src="${resim(x, i)}" alt="" width="900" height="900" decoding="async"><span><b>${o[0]}</b><small>${o[2]}</small><strong>${tl(o[1])} TL</strong></span></button><button type="button" class="mz-buyut" aria-label="${o[0]} görselini büyüt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0m-2 4.5 5 5M7.5 10.5h6M10.5 7.5v6"/></svg></button></div>`).join('');
+      geri.disabled = adim === 0;
+      const sk = sekmeler[MALZEME.indexOf(g)], kap = sk.parentElement;
+      kap.scrollLeft = sk.offsetLeft - kap.offsetLeft - (kap.clientWidth - sk.offsetWidth) / 2;
+      if (tum[adim + 1]) tum[adim + 1].s.forEach((o, i) => { new Image().src = resim(tum[adim + 1], i); });
+      yenile();
+    };
+    const git = i => {
+      clearTimeout(bekle);
+      if (i >= N) { $('.kalem-sonuc').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+      adim = Math.max(0, i); sakla(); ciz();
+      soru.focus({ preventScroll: true });
+      if (mzKalem.getBoundingClientRect().top < 0) mzKalem.scrollIntoView({ block: 'start' });
+    };
+    kartlar.addEventListener('click', e => {
+      const kart = e.target.closest('.mz-kart');
+      if (!kart) return;
+      const i = [...kartlar.children].indexOf(kart), x = tum[adim];
+      if (e.target.closest('.mz-buyut')) {
+        isikListe = () => x.s.map((o, k) => ({ dataset: { src: resim(x, k), alt: o[0], ad: `${o[0]} · ${tl(o[1])} TL` } }));
+        goster(i); isik.showModal(); return;
+      }
+      if (e.detail > 1) return; // çift tıklama seçimi geri almasın
+      clearTimeout(bekle);
+      secim[adim] = secim[adim] === i ? null : i;
+      sakla(); kalemHesap();
+      // işaret görünsün diye kısa bekleme, sonra sıradaki adım
+      if (secim[adim] !== null) bekle = setTimeout(() => git(adim + 1), 550);
+    });
+    sekmeler.forEach((b, i) => b.addEventListener('click', () => git(tum.indexOf(MALZEME[i].k.find(x => !secili(x)) || MALZEME[i].k[0]))));
+    cizgi.addEventListener('click', e => {
+      const i = [...cizgi.children].indexOf(e.target);
+      if (i >= 0) git(tum.indexOf(MALZEME.find(g => g.k.includes(tum[adim])).k[i]));
+    });
+    geri.addEventListener('click', () => git(adim - 1));
+    ileri.addEventListener('click', () => git(adim + 1));
+    $('.mz-temizle', mzKalem).addEventListener('click', () => {
+      if (!confirm('Tüm seçimler silinsin mi?')) return;
+      secim = tum.map(() => null); git(0); kalemHesap();
     });
     Object.assign(malzeme, {
       gruplar: () => MALZEME.map(g => ({ ad: g.ad, tutar: grupToplam(g) })),
       detay: () => tum.flatMap((x, j) => (secim[j] === null ? [] : [`${x.t}: ${x.s[secim[j]][0]}`])),
-      yenile: () => {
-        kartlarMz.forEach((li, j) => {
-          const x = tum[j], i = secim[j];
-          li.classList.toggle('secili-mz', i !== null);
-          $('.kalem-tutar', li).textContent = i === null ? `Seçilmedi · ${miktar(x)}` : `${x.s[i][0]} · ${tl(tutar(x, i))} TL · ${miktar(x)}`;
-        });
-        ozetler.forEach((o, gi) => {
-          const t = grupToplam(o.g), n = o.g.k.filter(x => secim[tum.indexOf(x)] !== null).length;
-          o.tl.textContent = t ? tl(t) + ' TL' : '';
-          o.say.textContent = n ? `${o.g.k.length} kalem · ${n} seçili` : `${o.g.k.length} kalem`;
-          const ilk = o.g.k.find(x => secim[tum.indexOf(x)] !== null) || o.g.k[0];
-          o.resim.src = `img/malzeme/k/${ilk.d}-${(secim[tum.indexOf(ilk)] ?? 0) + 1}.webp`;
-        });
-      },
+      yenile,
     });
+    ciz();
     kalemHesap();
+    // telefonda seçim yaparken Instagram karesi ve arama çubuğu çekilir, görsellere yer açılır
+    const izle = (el, sinif, pay) => new IntersectionObserver(e => document.documentElement.classList.toggle(sinif, e[0].isIntersecting), { rootMargin: pay }).observe(el);
+    izle(mzKalem, 'kalem-ekranda', '-45% 0px -45% 0px');
+    izle($('.kalem-ic'), 'kalem-fiyatta', '-35% 0px -35% 0px');
   }
 
   // Duvar katmanları: tıklanan katmanın görseli gösterilir.
