@@ -850,11 +850,12 @@ html[data-tema="gece"] .ig-yapis .ev { filter: drop-shadow(0 0 .6px rgba(255, 25
 .mz-sec[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--kopya), var(--derin-1); }
 .mz-sec[aria-pressed="true"]::after { content: ""; position: absolute; top: 8px; left: 8px; width: 30px; height: 30px; border-radius: 50%; background: var(--kopya) no-repeat center / 17px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E"); box-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
 html[data-tema="gece"] .mz-sec[aria-pressed="true"]::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2315130F' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E"); }
-.mz-buyut { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 0; background: none; cursor: zoom-in; }
-.mz-buyut svg { width: 24px; height: 24px; overflow: visible; fill: none; stroke: #fff; stroke-width: 2; filter: drop-shadow(0 0 1px rgba(0, 0, 0, .75)) drop-shadow(0 1px 3px rgba(0, 0, 0, .55)); }
+.mz-buyut { position: absolute; top: 10px; right: 10px; display: flex; align-items: center; gap: .5rem; min-height: 38px; padding: 0 .8rem 0 .7rem; border: 0; border-radius: 10px; background: rgba(18, 18, 20, .72); color: #fff; font: inherit; font-size: .88rem; font-weight: 640; cursor: zoom-in; transition: background .2s; }
+.mz-buyut:hover { background: rgba(18, 18, 20, .92); }
+.mz-buyut svg { width: 16px; height: 16px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.6; }
 .mz-buyut path { transition: translate .2s ease-out; }
-.mz-buyut:hover path:first-child, .mz-buyut:focus-visible path:first-child { translate: 3px -3px; }
-.mz-buyut:hover path:last-child, .mz-buyut:focus-visible path:last-child { translate: -3px 3px; }
+.mz-buyut:hover path:first-child, .mz-buyut:focus-visible path:first-child { translate: 2px -2px; }
+.mz-buyut:hover path:last-child, .mz-buyut:focus-visible path:last-child { translate: -2px 2px; }
 .mz-kapsam { margin: .8rem 0 0; font-size: .82rem; line-height: 1.45; color: var(--gri); }
 .mz-gezin { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: .5rem; margin: .6rem -6px 0; padding: .6rem 6px; background: var(--kagit); }
 .mz-gezin p { display: grid; margin: 0 auto 0 0; line-height: 1.2; }

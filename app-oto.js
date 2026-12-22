@@ -367,7 +367,7 @@
       soru.textContent = x.q;
       $('.mz-kapsam', mzKalem).textContent = x.n;
       cizgi.innerHTML = g.k.map(y => `<button type="button" aria-label="${y.t}"${y === x ? ' aria-current="step"' : ''}></button>`).join('');
-      kartlar.innerHTML = x.s.map((o, i) => `<div class="mz-kart"><button type="button" class="mz-sec"><img src="${resim(x, i)}" alt="" width="1200" height="1200" decoding="async"><span><b>${o[0]}</b><strong>${tl(o[1])} TL</strong><small>${o[2]}</small></span></button><button type="button" class="mz-buyut" aria-label="${o[0]} görselini büyüt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7"/><path d="M10 21H3v-7"/></svg></button></div>`).join('');
+      kartlar.innerHTML = x.s.map((o, i) => `<div class="mz-kart"><button type="button" class="mz-sec"><img src="${resim(x, i)}" alt="" width="1200" height="1200" decoding="async"><span><b>${o[0]}</b><strong>${tl(o[1])} TL</strong><small>${o[2]}</small></span></button><button type="button" class="mz-buyut" aria-label="Büyüt: ${o[0]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7"/><path d="M10 21H3v-7"/></svg><span>Büyüt</span></button></div>`).join('');
       geri.disabled = adim === 0;
       if (tum[adim + 1]) tum[adim + 1].s.forEach((o, i) => { new Image().src = resim(tum[adim + 1], i); });
       yenile();
