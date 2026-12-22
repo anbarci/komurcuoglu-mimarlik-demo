@@ -831,12 +831,16 @@ html[data-tema="gece"] .ig-yapis .ev { filter: drop-shadow(0 0 .6px rgba(255, 25
 .mz-gruplar small { margin-left: .2rem; font-size: .78rem; font-weight: 600; opacity: .65; font-variant-numeric: tabular-nums; }
 .mz-gruplar [aria-current] { background: var(--murekkep); color: var(--kagit); box-shadow: none; }
 .mz-bas { margin-top: 1rem; }
-.mz-adim { display: flex; justify-content: space-between; align-items: center; min-height: 32px; margin: 0; font-size: .85rem; font-weight: 600; color: var(--gri); font-variant-numeric: tabular-nums; }
-.mz-temizle { padding: .4rem 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.mz-cizgi { display: flex; gap: 4px; }
-.mz-cizgi button { flex: 1; height: 28px; padding: 0; border: 0; cursor: pointer; background: linear-gradient(var(--cizgi-koyu), var(--cizgi-koyu)) center / 100% 4px no-repeat; opacity: .55; }
-.mz-cizgi .dolu { background-image: linear-gradient(var(--kopya), var(--kopya)); opacity: 1; }
-.mz-cizgi [aria-current] { background-size: 100% 8px; opacity: 1; }
+.mz-adim { display: flex; justify-content: space-between; align-items: center; min-height: 36px; margin: 0; font-size: .92rem; font-weight: 560; color: var(--gri); font-variant-numeric: tabular-nums; }
+.mz-adim b { font-weight: 720; color: var(--murekkep); }
+.mz-temizle { padding: .5rem 0; border: 0; background: none; color: inherit; font: inherit; font-size: .85rem; cursor: pointer; }
+.mz-temizle:hover { color: var(--murekkep); }
+.mz-cizgi { display: flex; gap: 5px; }
+.mz-cizgi button { flex: 1; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; }
+.mz-cizgi button::before { content: ""; display: block; height: 5px; border-radius: 3px; background: var(--murekkep); opacity: .18; transition: opacity .2s; }
+.mz-cizgi button:hover::before { opacity: .4; }
+.mz-cizgi .dolu::before, .mz-cizgi .dolu:hover::before { background: var(--kopya); opacity: 1; }
+.mz-cizgi [aria-current]::before, .mz-cizgi [aria-current]:hover::before { background: var(--murekkep); opacity: 1; }
 .mz-bas h3 { margin: .5rem 0 .9rem; font-size: clamp(1.3rem, 2.4vw, 1.7rem); line-height: 1.2; text-wrap: balance; outline: none; }
 .mz-kartlar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
 .mz-kart { position: relative; }
