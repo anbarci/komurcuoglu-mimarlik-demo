@@ -340,7 +340,7 @@
     mzKalem.innerHTML = `<div class="mz-gruplar" role="group" aria-label="Seçim bölümleri">${MALZEME.map(g => `<button type="button">${g.ad} <small></small></button>`).join('')}</div>
       <div class="mz-bas"><p class="mz-adim"><span></span><button type="button" class="mz-temizle">Seçimleri temizle</button></p><div class="mz-cizgi"></div><h3 tabindex="-1"></h3></div>
       <div class="mz-kartlar"></div><p class="mz-kapsam"></p>
-      <div class="mz-gezin"><p><small>Toplam</small><b></b></p><button type="button" class="dugme dugme-cizgi">Geri</button><button type="button" class="dugme dugme-ana"><span></span><svg class="ik" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div>`;
+      <div class="mz-gezin"><p><small>Toplam</small><b></b></p><button type="button" class="mz-geri"><svg class="ik" aria-hidden="true"><use href="#i-chevron-left"/></svg>Geri</button><button type="button" class="mz-ileri"><span></span><svg class="ik" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div>`;
     const sekmeler = $$('.mz-gruplar button', mzKalem), cizgi = $('.mz-cizgi', mzKalem), soru = $('h3', mzKalem), kartlar = $('.mz-kartlar', mzKalem);
     const [geri, ileri] = $$('.mz-gezin button', mzKalem);
 
