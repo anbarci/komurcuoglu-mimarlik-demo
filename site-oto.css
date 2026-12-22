@@ -758,8 +758,8 @@ html[data-tema="gece"] .kalem-secim .isaret { box-shadow: inset 0 0 0 1.5px rgba
 .sure .uzun { background: var(--kopya); box-shadow: none; }
 
 .vinc { position: fixed; right: 0; top: var(--ust); z-index: 24; color: var(--murekkep); pointer-events: none; line-height: 0; filter: drop-shadow(0 0 .6px var(--kagit)) drop-shadow(0 0 1.4px var(--kagit)); }
-.ig-yapis { --alt: 1.5rem; --gen: 80px; --boy: 72px; --kanca: calc(var(--ust) + 43px); --son: calc(var(--kanca) + 30px); --ilk: calc(100dvh - var(--alt) - var(--boy)); --yol: calc((1 - var(--ig-ilerleme, 0)) * max(0px, var(--ilk) - var(--son)));
-  display: block; position: fixed; right: 12px; top: calc(var(--son) + var(--yol)); z-index: 24; width: var(--gen); height: var(--boy); color: var(--murekkep); transition: top .25s ease-out; }
+.ig-yapis { --alt: 1.5rem; --gen: 54px; --boy: 91px; --kanca: calc(var(--ust) + 43px); --son: calc(var(--kanca) + 30px); --ilk: calc(100dvh - var(--alt) - var(--boy)); --yol: calc((1 - var(--ig-ilerleme, 0)) * max(0px, var(--ilk) - var(--son)));
+  display: block; position: fixed; right: 58.5px; top: calc(var(--son) + var(--yol)); z-index: 24; width: var(--gen); height: var(--boy); color: var(--murekkep); transition: top .25s ease-out; }
 .ig-yapis::before { content: ""; position: absolute; left: calc(50% - .9px); bottom: 100%; width: 1.8px; height: calc(var(--son) - var(--kanca) + var(--yol)); background: var(--murekkep); box-shadow: 0 0 0 .6px var(--kagit), 0 0 2px var(--kagit); transition: height .25s ease-out; }
 .ig-yapis .ev { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 0; animation: ev-salla 4s ease-in-out infinite; filter: drop-shadow(0 0 .6px var(--kagit)) drop-shadow(0 6px 8px rgba(20, 24, 26, .28)); }
 .ig-yapis:hover .ev, .ig-yapis:active .ev { animation-play-state: paused; }
@@ -767,20 +767,20 @@ html[data-tema="gece"] .kalem-secim .isaret { box-shadow: inset 0 0 0 1.5px rgba
 .ig-bag { display: block; width: 100%; height: 100%; }
 .ig-bag:focus-visible { outline: 2px solid var(--murekkep); outline-offset: 3px; }
 @media (max-width: 760px) {
-  :root { --vinc: clamp(56px, 100vw - 242px, 132px); }
+  :root { --vinc: clamp(56px, 100vw - 242px, 78px); }
   .vinc { top: calc((var(--ust) - 34px) / 2); width: var(--vinc); display: flex; justify-content: flex-end; overflow: hidden; }
   .vinc svg { flex: none; }
   .tema-dugme { margin-right: calc(var(--vinc) + 6px - var(--kenar)); }
   .ust-ic { gap: .5rem; }
   .marka { flex-shrink: 0; }
-  .ig-yapis { --alt: calc(4.75rem + env(safe-area-inset-bottom)); --gen: 64px; --boy: 58px; --kanca: calc((var(--ust) - 34px) / 2 + 33px); --son: calc(var(--ust) + 30px); right: 8px; }
+  .ig-yapis { --alt: calc(4.75rem + env(safe-area-inset-bottom)); --gen: 44px; --boy: 74px; --kanca: calc((var(--ust) - 34px) / 2 + 33px); --son: calc(var(--ust) + 30px); right: 44px; }
   .ig-yapis::before { left: calc(50% - .7px); width: 1.4px; }
 }
 @media (min-width: 761px) {
   .vinc { top: calc((var(--ust) - 44px) / 2); }
-  .vinc svg { width: 172px; height: 44px; }
+  .vinc svg { width: 101px; height: 44px; }
   .ig-yapis { --kanca: calc((var(--ust) - 44px) / 2 + 43px); --son: calc(var(--ust) + 30px); }
-  .ust-ara { margin-right: max(0px, 180px - max(var(--kenar), (100vw - 1280px) / 2)); }
+  .ust-ara { margin-right: max(0px, 109px - max(var(--kenar), (100vw - 1280px) / 2)); }
   .vinc-yok .ust-ara { margin-right: 0; }
 }
 @media print { .vinc, .ig-yapis { display: none; } }
@@ -793,8 +793,8 @@ html[data-tema="gece"] .ig-yapis .ev { filter: drop-shadow(0 0 .6px rgba(255, 25
 .film-sahne.yazi .film-kapanis span { opacity: 1; translate: 0 0; }
 @media (prefers-reduced-motion: reduce) { .film-kapanis span { transition: none; translate: none; } }
 
-.ig-kapat { position: absolute; top: 4px; right: -5px; z-index: 1; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: var(--beyaz); color: var(--murekkep); cursor: pointer; box-shadow: 0 0 0 1px var(--cizgi), 0 2px 6px rgba(20, 24, 26, .3); }
-.ig-kapat::after { content: ""; position: absolute; inset: -11px; }
+.ig-kapat { position: absolute; top: 36%; right: -14px; z-index: 1; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: var(--beyaz); color: var(--murekkep); cursor: pointer; box-shadow: 0 0 0 1px var(--cizgi), 0 2px 6px rgba(20, 24, 26, .3); }
+.ig-kapat::after { content: ""; position: absolute; inset: -16px -16px -4px -4px; }
 .ig-kapat svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 .ig-kapat:focus-visible { outline: 2px solid var(--murekkep); outline-offset: 2px; }
 .vinc .araba { transition: translate .8s cubic-bezier(.45, 0, .25, 1); }

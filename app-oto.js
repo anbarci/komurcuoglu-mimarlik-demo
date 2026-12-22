@@ -522,7 +522,7 @@
     bekliyor = false;
     const max = document.documentElement.scrollHeight - innerHeight;
     ig.style.setProperty('--ig-ilerleme', max > 0 ? Math.min(1, scrollY / max).toFixed(4) : 0);
-    // 100dvh bazı uygulama içi tarayıcılarda gerçek ekrandan uzun; ev alt çubuğun arkasına girmesin diye ölçülür
+    // 100dvh bazı uygulama içi tarayıcılarda gerçek ekrandan uzun; kanca alt çubuğun arkasına girmesin diye ölçülür
     const cubuk = document.querySelector('.alt-cubuk');
     const zemin = cubuk && getComputedStyle(cubuk).display !== 'none' ? cubuk.getBoundingClientRect().top - 8 : innerHeight - 24;
     ig.style.setProperty('--ilk', Math.round(zemin - ig.offsetHeight) + 'px');
@@ -532,7 +532,7 @@
   visualViewport?.addEventListener('resize', guncelle);
   guncelle();
 
-  // kapatınca: vinç evi yukarı çeker, araba sağa, kuleye koşar, vinç sağdan çekilir; oturum boyunca kapalı kalır
+  // kapatınca: vinç kancayı yukarı çeker, araba sağa, kuleye koşar, vinç sağdan çekilir; oturum boyunca kapalı kalır
   const vinc = document.querySelector('.vinc');
   const gizle = () => document.documentElement.classList.add('vinc-yok');
   ig.querySelector('.ig-kapat').addEventListener('click', () => {
