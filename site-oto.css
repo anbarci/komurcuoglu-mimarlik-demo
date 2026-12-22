@@ -864,11 +864,15 @@ html[data-tema="gece"] .mz-sec[aria-pressed="true"]::after { background-image: u
 .mz-gezin { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: .5rem; margin: .6rem -6px 0; padding: .6rem 6px; background: var(--kagit); }
 .mz-gezin p { display: grid; margin: 0 auto 0 0; line-height: 1.2; }
 .mz-gezin small { font-size: .75rem; color: var(--gri); }
-.mz-gezin b { font-size: 1.15rem; font-weight: 760; font-variant-numeric: tabular-nums; }
+.mz-gezin b { white-space: nowrap; font-size: 1.15rem; font-weight: 760; font-variant-numeric: tabular-nums; }
+.mz-gezin .dugme { justify-content: center; min-height: 50px; }
+.mz-gezin .dugme-ana { gap: .35rem; min-width: 8rem; padding-right: 1rem; }
+.mz-gezin .dugme-ana .ik { width: 20px; height: 20px; }
 .mz-gezin .dugme:disabled { opacity: .4; cursor: default; }
 @media (max-width: 760px) {
   .mz-gezin { bottom: calc(4.25rem + env(safe-area-inset-bottom)); }
   .mz-gezin .dugme { padding-inline: 1.1rem; }
+  .mz-gezin .dugme-ana { min-width: 7.4rem; }
   .alt-cubuk { transition: translate .25s ease-out, visibility .25s; }
   .kalem-ekranda .alt-cubuk { translate: 0 100%; visibility: hidden; }
   .kalem-ekranda .mz-gezin { bottom: 0; padding-bottom: calc(.6rem + env(safe-area-inset-bottom)); }

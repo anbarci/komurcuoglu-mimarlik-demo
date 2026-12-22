@@ -278,7 +278,7 @@
     m2.addEventListener('input', () => { if (n) ciz(); });
   }
 
-  // Malzeme seçimleri (katalog R02: 30 karar × 4 seçenek) kalem kalem hesabın içinde: adım adım; bir seçenek seçilince sıradaki soru gelir.
+  // Malzeme seçimleri (katalog R02: 30 karar × 4 seçenek) kalem kalem hesabın içinde: adım adım; İleri ile sıradaki soruya geçilir.
   // Tutar ve miktarlar katalogdaki 100 m² örnek konuta göredir (orantılama yok).
   const mzKalem = $('#mz-kalem');
   if (mzKalem) {
@@ -327,7 +327,7 @@
     const tum = MALZEME.flatMap(g => g.k), N = tum.length;
     // başlangıçta seçim yok; seçilmeyen kalem toplama girmez. Seçimler bu tarayıcıda saklanır, yenileyince kaybolmaz.
     const DEPO = 'kalem-secim';
-    let secim = tum.map(() => null), adim = 0, bekle;
+    let secim = tum.map(() => null), adim = 0;
     try {
       const k = JSON.parse(localStorage.getItem(DEPO));
       if (k?.secim.length === N) { secim = k.secim.map(i => ([0, 1, 2, 3].includes(i) ? i : null)); adim = tum[k.adim] ? k.adim : 0; }
@@ -340,7 +340,7 @@
     mzKalem.innerHTML = `<div class="mz-gruplar" role="group" aria-label="Seçim bölümleri">${MALZEME.map(g => `<button type="button">${g.ad} <small></small></button>`).join('')}</div>
       <div class="mz-bas"><p class="mz-adim"><span></span><button type="button" class="mz-temizle">Seçimleri temizle</button></p><div class="mz-cizgi"></div><h3 tabindex="-1"></h3></div>
       <div class="mz-kartlar"></div><p class="mz-kapsam"></p>
-      <div class="mz-gezin"><p><small>Toplam</small><b></b></p><button type="button" class="dugme dugme-cizgi">Geri</button><button type="button" class="dugme dugme-ana"></button></div>`;
+      <div class="mz-gezin"><p><small>Toplam</small><b></b></p><button type="button" class="dugme dugme-cizgi">Geri</button><button type="button" class="dugme dugme-ana"><span></span><svg class="ik" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div>`;
     const sekmeler = $$('.mz-gruplar button', mzKalem), cizgi = $('.mz-cizgi', mzKalem), soru = $('h3', mzKalem), kartlar = $('.mz-kartlar', mzKalem);
     const [geri, ileri] = $$('.mz-gezin button', mzKalem);
 
@@ -354,7 +354,7 @@
       });
       [...cizgi.children].forEach((b, i) => b.classList.toggle('dolu', secili(g.k[i])));
       $('.mz-temizle', mzKalem).hidden = !dolu;
-      ileri.textContent = adim === N - 1 ? 'Sonucu gör' : secim[adim] === null ? 'Atla' : 'Devam et';
+      $('span', ileri).textContent = adim === N - 1 ? 'Sonuç' : 'İleri';
       $('.mz-gezin b', mzKalem).textContent = tl(kalemBag.toplam(Number(km2.value))) + ' TL';
     };
     const ortala = () => {
@@ -374,7 +374,6 @@
       ortala();
     };
     const git = i => {
-      clearTimeout(bekle);
       if (i >= N) { $('.kalem-sonuc').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
       adim = Math.max(0, i); sakla(); ciz();
       soru.focus({ preventScroll: true });
@@ -389,11 +388,8 @@
         goster(i); isik.showModal(); return;
       }
       if (e.detail > 1) return; // çift tıklama seçimi geri almasın
-      clearTimeout(bekle);
       secim[adim] = secim[adim] === i ? null : i;
       sakla(); kalemHesap();
-      // işaret görünsün diye kısa bekleme, sonra sıradaki adım
-      if (secim[adim] !== null) bekle = setTimeout(() => git(adim + 1), 550);
     });
     sekmeler.forEach((b, i) => b.addEventListener('click', () => git(tum.indexOf(MALZEME[i].k.find(x => !secili(x)) || MALZEME[i].k[0]))));
     cizgi.addEventListener('click', e => {
