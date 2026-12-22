@@ -357,18 +357,21 @@
       ileri.textContent = adim === N - 1 ? 'Sonucu gör' : secim[adim] === null ? 'Atla' : 'Devam et';
       $('.mz-gezin b', mzKalem).textContent = tl(kalemBag.toplam(Number(km2.value))) + ' TL';
     };
+    const ortala = () => {
+      const sk = $('[aria-current]', sekmeler[0].parentElement), kap = sk.parentElement;
+      kap.scrollLeft = sk.offsetLeft - kap.offsetLeft - (kap.clientWidth - sk.offsetWidth) / 2;
+    };
     const ciz = () => {
       const x = tum[adim], g = MALZEME.find(y => y.k.includes(x));
       $('.mz-adim span', mzKalem).textContent = `Adım ${adim + 1} / ${N} · ${x.m}`;
       soru.textContent = x.q;
       $('.mz-kapsam', mzKalem).textContent = x.n;
       cizgi.innerHTML = g.k.map(y => `<button type="button" aria-label="${y.t}"${y === x ? ' aria-current="step"' : ''}></button>`).join('');
-      kartlar.innerHTML = x.s.map((o, i) => `<div class="mz-kart"><button type="button" class="mz-sec"><img src="${resim(x, i)}" alt="" width="900" height="900" decoding="async"><span><b>${o[0]}</b><small>${o[2]}</small><strong>${tl(o[1])} TL</strong></span></button><button type="button" class="mz-buyut" aria-label="${o[0]} görselini büyüt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0m-2 4.5 5 5M7.5 10.5h6M10.5 7.5v6"/></svg></button></div>`).join('');
+      kartlar.innerHTML = x.s.map((o, i) => `<div class="mz-kart"><button type="button" class="mz-sec"><img src="${resim(x, i)}" alt="" width="1200" height="1200" decoding="async"><span><b>${o[0]}</b><strong>${tl(o[1])} TL</strong><small>${o[2]}</small></span></button><button type="button" class="mz-buyut" aria-label="${o[0]} görselini büyüt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0m-2 4.5 5 5M7.5 10.5h6M10.5 7.5v6"/></svg></button></div>`).join('');
       geri.disabled = adim === 0;
-      const sk = sekmeler[MALZEME.indexOf(g)], kap = sk.parentElement;
-      kap.scrollLeft = sk.offsetLeft - kap.offsetLeft - (kap.clientWidth - sk.offsetWidth) / 2;
       if (tum[adim + 1]) tum[adim + 1].s.forEach((o, i) => { new Image().src = resim(tum[adim + 1], i); });
       yenile();
+      ortala();
     };
     const git = i => {
       clearTimeout(bekle);
@@ -410,6 +413,8 @@
     });
     ciz();
     kalemHesap();
+    // kayıtlı adımla açılışta genişlikler yazı tipi yüklenince kesinleşir
+    document.fonts.ready.then(() => setTimeout(ortala));
     // telefonda seçim yaparken Instagram karesi ve arama çubuğu çekilir, görsellere yer açılır
     const izle = (el, sinif, pay) => new IntersectionObserver(e => document.documentElement.classList.toggle(sinif, e[0].isIntersecting), { rootMargin: pay }).observe(el);
     izle(mzKalem, 'kalem-ekranda', '-45% 0px -45% 0px');
