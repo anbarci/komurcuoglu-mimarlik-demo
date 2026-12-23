@@ -781,7 +781,7 @@ html[data-tema="gece"] .kalem-secim .isaret { box-shadow: inset 0 0 0 1.5px rgba
   .vinc svg { width: 101px; height: 44px; }
   .ig-yapis { --kanca: calc((var(--ust) - 44px) / 2 + 41.5px); }
   .ust-ara { margin-right: max(0px, 109px - max(var(--kenar), (100vw - 1280px) / 2)); }
-  .vinc-yok .ust-ara { margin-right: 0; }
+  :is(.vinc-yok, .vinc-gidiyor) .ust-ara { margin-right: 0; }
 }
 @media print { .vinc, .ig-yapis { display: none; } }
 html[data-tema="gece"] .ig-yapis .ev { filter: drop-shadow(0 0 .6px rgba(255, 255, 255, .35)) drop-shadow(0 6px 10px rgba(0, 0, 0, .7)); }
@@ -797,19 +797,23 @@ html[data-tema="gece"] .ig-yapis .ev { filter: drop-shadow(0 0 .6px rgba(255, 25
 .ig-kapat::after { content: ""; position: absolute; inset: -14px -16px -6px -4px; }
 .ig-kapat svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 .ig-kapat:focus-visible { outline: 2px solid var(--murekkep); outline-offset: 2px; }
-.vinc .araba { transition: translate .8s cubic-bezier(.45, 0, .25, 1); }
-.ig-yapis.ig-yapis.kalk { --son: var(--kanca); --yol: 0px; transition: top .7s cubic-bezier(.4, 0, .2, 1), translate .8s cubic-bezier(.45, 0, .25, 1), opacity .6s; }
-.ig-yapis.ig-yapis.kalk::before { transition: height .7s cubic-bezier(.4, 0, .2, 1); }
-.ig-yapis.kalk .ev { animation: none; }
-.ig-yapis.kalk .ig-kapat { opacity: 0; pointer-events: none; transition: opacity .2s; }
+/* kapanış: kanca toplanır (kalk), araba kuleye yürür (kos), hepsi tek parça sağdan çıkar (git). çıkışta grup kayar, vinç ile kanca ayrılmaz */
+.vinc, .ig-yapis { --yuru: .5s cubic-bezier(.45, 0, .3, 1); }
+.vinc .araba { transition: translate var(--yuru); }
+.ig-yapis.ig-yapis.kalk { --son: var(--kanca); --yol: 0px; transition: top .6s cubic-bezier(.45, 0, .3, 1), translate var(--yuru); }
+.ig-yapis.ig-yapis.kalk::before { transition: height .6s cubic-bezier(.45, 0, .3, 1); }
+.ig-yapis.kalk .ev { animation: none; transition: rotate .45s ease-out; }
+.ig-yapis.kalk .ig-kapat { opacity: 0; pointer-events: none; transition: opacity .15s; }
 .vinc.kos .araba { translate: 20px 0; }
 .ig-yapis.kos { translate: var(--kos) 0; }
-.vinc.git { translate: 200px 0; opacity: 0; transition: translate .7s cubic-bezier(.5, 0, .75, 0), opacity .7s; }
-.ig-yapis.git { translate: calc(200px + var(--kos)) 0; opacity: 0; transition: translate .7s cubic-bezier(.5, 0, .75, 0), opacity .7s; }
+.vinc-grup { position: fixed; inset: 0; z-index: 24; pointer-events: none; }
+.vinc-grup .ig-yapis { pointer-events: auto; }
+.vinc-grup.git { translate: 130px 0; transition: translate .55s cubic-bezier(.5, 0, .85, .4); }
+.tema-dugme, .ust-ara { transition: margin-right .55s cubic-bezier(.45, 0, .3, 1); }
 .vinc-yok .vinc, .vinc-yok .ig-yapis { display: none; }
 .vinc, .ig-yapis { --kos: 20px; }
 @media (min-width: 761px) { .vinc, .ig-yapis { --kos: 26px; } }
-@media (max-width: 760px) { .vinc-yok .tema-dugme { margin-right: .5rem; } }
+@media (max-width: 760px) { :is(.vinc-yok, .vinc-gidiyor) .tema-dugme { margin-right: .5rem; } }
 
 /* simge | ayraç | yazı: iki yanda eşit 12 px, iki düğmede aynı ölçü */
 .dugme:has(.ikon-kutu) { gap: 0; }

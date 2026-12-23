@@ -520,6 +520,7 @@
   let bekliyor = false;
   const guncelle = () => {
     bekliyor = false;
+    if (ig.classList.contains('kalk')) return;
     // 100dvh bazı uygulama içi tarayıcılarda gerçek ekrandan uzun; kanca alt çubuğun arkasına girmesin diye ölçülür
     const cubuk = document.querySelector('.alt-cubuk');
     const zemin = cubuk && getComputedStyle(cubuk).display !== 'none' ? cubuk.getBoundingClientRect().top - 8 : innerHeight - 24;
@@ -538,11 +539,25 @@
   // kapatınca: vinç kancayı yukarı çeker, araba sağa, kuleye koşar, vinç sağdan çekilir; oturum boyunca kapalı kalır
   const vinc = document.querySelector('.vinc');
   const gizle = () => document.documentElement.classList.add('vinc-yok');
-  ig.querySelector('.ig-kapat').addEventListener('click', () => {
+  const grup = ig.parentElement;
+  const kare = () => new Promise(requestAnimationFrame);
+  // süre saymak yerine hareketin bitmesi beklenir: yavaş telefonda adımlar üst üste binmesin
+  const bitsin = async () => { await kare(); await kare(); await Promise.allSettled(grup.getAnimations({ subtree: true }).map(a => a.finished)); };
+  ig.querySelector('.ig-kapat').addEventListener('click', async () => {
     sessionStorage.setItem('vinc', 'kapali');
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return gizle();
-    const sira = (ms, sinif) => setTimeout(() => { ig.classList.add(sinif); vinc.classList.add(sinif); }, ms);
-    sira(0, 'kalk'); sira(750, 'kos'); sira(1600, 'git');
-    setTimeout(gizle, 2350);
+    try {
+      // sallanma o anki açıdan yavaşça durur
+      const ev = ig.querySelector('.ev');
+      ev.style.rotate = getComputedStyle(ev).rotate;
+      ig.classList.add('kalk');
+      await kare(); await kare();
+      ev.style.rotate = '0deg';
+      await bitsin();
+      ig.classList.add('kos'); vinc.classList.add('kos');
+      await bitsin();
+      grup.classList.add('git'); document.documentElement.classList.add('vinc-gidiyor');
+      await bitsin();
+    } finally { gizle(); }
   });
 })();
