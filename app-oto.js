@@ -536,7 +536,7 @@
   new ResizeObserver(iste).observe(sahne);
   guncelle();
 
-  // kapatınca: vinç kancayı yukarı çeker, araba sağa, kuleye koşar, vinç sağdan çekilir; oturum boyunca kapalı kalır
+  // kapatınca: vinç kancayı yukarı çeker, araba sağa, kuleye koşar, vinç sağdan çekilir; aynı sekmede 24 saat kapalı kalır
   const vinc = document.querySelector('.vinc');
   const gizle = () => document.documentElement.classList.add('vinc-yok');
   const grup = ig.parentElement;
@@ -544,7 +544,7 @@
   // süre saymak yerine hareketin bitmesi beklenir: yavaş telefonda adımlar üst üste binmesin
   const bitsin = async () => { await kare(); await kare(); await Promise.allSettled(grup.getAnimations({ subtree: true }).map(a => a.finished)); };
   ig.querySelector('.ig-kapat').addEventListener('click', async () => {
-    sessionStorage.setItem('vinc', 'kapali');
+    sessionStorage.setItem('vinc', Date.now());
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return gizle();
     try {
       // sallanma o anki açıdan yavaşça durur
@@ -559,5 +559,14 @@
       grup.classList.add('git'); document.documentElement.classList.add('vinc-gidiyor');
       await bitsin();
     } finally { gizle(); }
+  });
+  // açık unutulan sekmeye 24 saat sonra dönülünce sayfa yenilenmeden geri gelir
+  document.addEventListener('visibilitychange', () => {
+    const kok = document.documentElement;
+    if (document.hidden || !kok.classList.contains('vinc-yok') || Date.now() - sessionStorage.getItem('vinc') < 864e5) return;
+    kok.classList.remove('vinc-yok', 'vinc-gidiyor');
+    ig.classList.remove('kalk', 'kos'); vinc.classList.remove('kos'); grup.classList.remove('git');
+    ig.querySelector('.ev').style.rotate = '';
+    guncelle();
   });
 })();
