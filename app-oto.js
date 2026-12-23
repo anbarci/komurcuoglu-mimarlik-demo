@@ -242,7 +242,7 @@
     };
     const hesapla2 = () => {
       if (!n) return;
-      const cekme = sayi('#a-cekme') ?? 0, taks = sayi('#a-taks'), emsal = sayi('#a-emsal');
+      const cekme = sayi('#a-cekme') ?? 0, t = sayi('#a-taks'), taks = t > 1 ? t / 100 : t, emsal = sayi('#a-emsal'); // TAKS 0,30 da 30 da yazılabilir
       const emsalUst = emsal ? emsal * tapu.alan : Infinity;
       tavan = Math.min(taks ? taks * tapu.alan : Infinity, emsalUst);
       const tur = O.tur(tapu.nitelik), [halka, ...delikler] = tapu.geometri.coordinates;
@@ -255,7 +255,7 @@
       $('#a-kalan').textContent = z ? m2tr(z.kalan) : '';
       $('#a-tek').textContent = m2tr(tekKat);
       $('#a-iki').textContent = m2tr(ikiKat);
-      $('#a-cekme-ad').textContent = `${tl(cekme)} m çekmeyle kalan`;
+      $('#a-cekme-ad').textContent = `${String(cekme).replace('.', ',')} m çekmeyle kalan`;
       const ad = String(tapu.nitelik).toLocaleLowerCase('tr').replace(/^[\s-]+|[\s-]+$/g, '');
       $('#a-not').textContent = tur === 'tarim' ? `Tarım arazisinde (${ad}) ev izni ve büyüklüğü belediyeye bağlıdır.` : tur ? `Kayıtta “${ad}” olarak geçiyor, ev hesabı yapılmadı.` : '';
       $('#a-not').hidden = !tur;

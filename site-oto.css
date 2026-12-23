@@ -465,6 +465,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .arsa-fis .fis-yer dd { font-weight: 600; font-size: .92rem; }
 .cetvel.sinirli::after { content: ""; position: absolute; top: 0; height: 44px; left: calc((var(--sinir) - 60) / 280 * 100%); right: 0; pointer-events: none;
   background: repeating-linear-gradient(135deg, rgba(196, 50, 40, .28) 0 2px, transparent 2px 7px); border-left: 2px solid var(--hata); }
+.tek-satir { white-space: nowrap; }
+/* yan tutulan telefonda harita ekrana sığsın */
+.fiyat-ic > .plan svg { max-height: max(220px, calc(100svh - var(--ust, 72px) - 60px)); }
+@media (max-width: 599px) { .parsel-sorgu > :not(.alan-no) { grid-column: 1 / -1; } }
+.imar summary::after { content: ""; width: .5rem; height: .5rem; margin: -.25rem 0 0 .6rem; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; }
+.imar[open] summary::after { margin-top: .25rem; rotate: 225deg; }
 .imar summary { cursor: pointer; color: var(--kopya); font-weight: 650; min-height: 44px; display: flex; align-items: center; }
 .imar-alanlar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
 .arsa-not { margin: 0; font-weight: 600; }
@@ -472,7 +478,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .fiyat-ic { grid-template-areas: "ust" "plan" "hesap"; }
   .fiyat-ic > .plan { position: static; }
   .parsel-sorgu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .parsel-sorgu > :not(.alan-no) { grid-column: 1 / -1; }
+  .parsel-sorgu > .dugme { grid-column: 1 / -1; }
 }
 #arsa-svg { background: var(--murekkep); }
 #arsa-svg .parsel-golge { fill: none; stroke: rgba(0,0,0,.55); stroke-width: 5; stroke-linejoin: round; }
