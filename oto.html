@@ -40,7 +40,7 @@
       <ul>
         <li><a href="#surec">Süreç</a></li>
         <li><a href="#fiyat">Parsel sorgu</a></li>
-        <li><a href="#kesit">Duvarın içi</a></li>
+        <li><a href="#kesit">Katmanlar</a></li>
         <li><a href="#projeler">Projeler</a></li>
         <li><a href="#sss">Sorular</a></li>
       </ul>
@@ -103,7 +103,7 @@
     </figure>
     <div class="hesap">
       <p class="arsa-not" id="a-not" hidden></p>
-      <p class="birim" data-birim="23000"><b>23.000 TL/m²</b> <span id="birim-ek">yapı bedeli</span></p>
+      <p class="birim" data-birim="23000"><b>23.000 TL/m²</b> <span>yapı bedeli</span></p>
       <div class="cetvel" id="cetvel">
         <input type="range" id="m2" min="60" max="340" step="5" value="120" aria-label="Kullanım alanı, metrekare">
         <div class="cetvel-olcek" aria-hidden="true"><span style="--v:100">100</span><span style="--v:150">150</span><span style="--v:200">200</span><span style="--v:250">250</span><span style="--v:300">300</span></div>
@@ -119,11 +119,11 @@
 
 <section id="kesit" class="kesit" aria-labelledby="kesit-baslik">
   <div class="kap">
-    <h2 id="kesit-baslik" class="gizli">Duvarın içinde ne var?</h2>
+    <h2 id="kesit-baslik">Katmanlar</h2>
   </div>
   <figure class="duvar-film kap">
-    <img class="duvar-video" src="img/duvar-poster.jpg" data-src="img/duvar.webp" width="960" height="630" loading="lazy" alt="Hafif çelik duvarın katman katman oluşumu: çelik iskelet, taş yünü, OSB levha, nem bariyeri, doğal taş kaplama">
-    <div class="katman-kadran"><ol class="katman-anahtar katman-yan" aria-label="İçten dışa katmanlar"><li data-ms="0" data-img="img/katman-1.webp"><button type="button" aria-pressed="false"><i style="--r:var(--m-ic)"></i>İç yüzey</button></li><li data-ms="150" data-img="img/katman-1.webp"><button type="button" aria-pressed="false"><i style="--r:var(--m-celik)"></i>Hafif çelik profil</button></li><li data-ms="650" data-img="img/katman-2.webp"><button type="button" aria-pressed="false"><i style="--r:var(--m-yun)"></i>Taş yünü</button></li><li data-ms="1400" data-img="img/katman-3.webp"><button type="button" aria-pressed="false"><i style="--r:var(--m-osb)"></i>OSB levha</button></li><li data-ms="2150" data-img="img/katman-4.webp"><button type="button" aria-pressed="false"><i style="--r:#E9EAE6"></i>Nem bariyeri</button></li><li data-ms="2900" data-img="img/katman-5.webp"><button type="button" aria-pressed="false"><i style="--r:var(--m-tas)"></i>Doğal taş panel</button></li></ol></div>
+    <img class="duvar-video" src="img/katman-1.webp" width="960" height="630" loading="lazy" alt="Hafif çelik duvarın katman katman oluşumu: hafif çelik konstrüksiyon, mineral yün, OSB, nem bariyeri, alçıpan, Boardex, Kalekim-file, mineral sıva, kaplama">
+    <div class="katman-kadran"><ol class="katman-anahtar katman-yan" aria-label="İçten dışa katmanlar"><li data-img="img/katman-1.webp"><button type="button" aria-pressed="false"><i style="--r:var(--m-celik)"></i>Hafif çelik konstrüksiyon</button></li><li data-img="img/katman-2.webp"><button type="button" aria-pressed="false"><i style="--r:var(--m-yun)"></i>Mineral yün</button></li><li data-img="img/katman-3.webp"><button type="button" aria-pressed="false"><i style="--r:var(--m-osb)"></i>OSB</button></li><li data-img="img/katman-4.webp"><button type="button" aria-pressed="false"><i style="--r:#E9EAE6"></i>Nem bariyeri</button></li><li data-img="img/katman-alcipan.webp"><button type="button" aria-pressed="false"><i style="--r:#CFCBC4"></i>Alçıpan</button></li><li data-img="img/katman-boardex.webp"><button type="button" aria-pressed="false"><i style="--r:#D98A4E"></i>Boardex</button></li><li data-img="img/katman-kalekim.webp"><button type="button" aria-pressed="false"><i style="--r:#A9A9A6"></i>Kalekim-file</button></li><li data-img="img/katman-siva.webp"><button type="button" aria-pressed="false"><i style="--r:#E4DFD3"></i>Mineral sıva</button></li><li data-img="img/katman-5.webp"><button type="button" aria-pressed="false"><i style="--r:var(--m-tas)"></i>Ahşap, taş, panel kaplama</button></li></ol></div>
   </figure>
 </section>
 
@@ -135,12 +135,9 @@
         <div id="mz-kalem" class="mz-kalem"></div>
       </div>
       <aside class="kalem-sonuc" aria-live="polite">
-        <p class="sonuc-ust">Toplam <small>KDV hariç</small></p>
-        <output id="k-toplam" class="sonuc-sayi"></output>
-        <div class="ev-satir" data-birim="23000"><b>Yapı bedeli <small class="ev-birim">23.000 TL/m²</small></b><span class="miktar"><output class="miktar-deger"><b>120</b> <small>m²</small></output><input type="range" id="k-m2" value="120" min="60" max="340" step="5" aria-label="Ev, metrekare"></span></div>
+        <div class="ev-satir"><b>Evin alanı</b><span class="miktar"><output class="miktar-deger"><b>120</b> <small>m²</small></output><input type="range" id="k-m2" value="120" min="60" max="340" step="5" aria-label="Ev, metrekare"></span></div>
         <ul id="k-dokum" class="dokum-liste"></ul>
-        <button type="button" class="dugme dugme-wa" id="k-gonder"><span class="ikon-kutu" aria-hidden="true"><svg class="ik"><use href="#i-brand-whatsapp"/></svg></span><span class="yazi">Bu hesabı gönder</span></button>
-        <p class="kalem-not">Fiyatlar 100 m² örnek konuta göre örnektir; malzeme ve montaj dâhil, KDV hariç, fiyat taahhüdü içermez. Kesin fiyat resmî proje ve onaylı metrajlara göre belirlenir.</p>
+        <button type="button" class="dugme dugme-wa" id="k-gonder"><span class="ikon-kutu" aria-hidden="true"><svg class="ik"><use href="#i-brand-whatsapp"/></svg></span><span class="yazi">Teklifi al</span></button>
       </aside>
     </div>
   </div>
@@ -167,7 +164,7 @@
   <div class="kap ses-ic">
     <h2 id="ses-baslik" class="gizli">Mehmet Kömürcüoğlu’ndan</h2>
     <blockquote>
-      <p>Bu seride amacım size bir şey satmak değil. Amacım, ev yaptırmadan önce bilmeniz gereken konuları, yıllardır sahada edindiğim tecrübelerle sade ve anlaşılır şekilde paylaşmak.</p>
+      <p>Her aşamada şeffaflık, her detayda kalite.</p>
     </blockquote>
     <p class="ses-kim"><b>Mehmet Kömürcüoğlu</b>Mimari tasarımcı</p>
     <a class="dugme dugme-cizgi" href="https://www.instagram.com/komurcuoglu_mimarlik/" rel="noopener" target="_blank"><svg class="ik" aria-hidden="true"><use href="#i-brand-instagram"/></svg>Instagram’da izle</a>
@@ -180,7 +177,7 @@
     <div class="sorular">
       <details open>
         <summary>Hafif çelik ev prefabrik mi?</summary>
-        <div class="yanit"><p>Hayır. Arsanıza özel çizilir, çelik iskelet şantiyede kurulur ve katman katman kapatılır.</p><a class="yanit-bag" href="#kesit"><svg class="ik" aria-hidden="true"><use href="#i-ruler-2"/></svg>Duvarın içi</a></div>
+        <div class="yanit"><p>Hayır. Arsanıza özel çizilir, çelik iskelet şantiyede kurulur ve katman katman kapatılır.</p><a class="yanit-bag" href="#kesit"><svg class="ik" aria-hidden="true"><use href="#i-ruler-2"/></svg>Katmanlar</a></div>
       </details>
       <details>
         <summary>Çelik ev kaç günde biter?</summary>
@@ -202,7 +199,6 @@
 <footer class="alt">
   <div class="kap alt-ic">
     <p><img src="img/km-logo.png" alt="" width="28" height="28"> Kömürcüoğlu Mimarlık</p>
-    <p>Her aşamada şeffaflık, her detayda kalite.</p>
     <p>© 2026 Kömürcüoğlu Mimarlık</p>
   </div>
 </footer>

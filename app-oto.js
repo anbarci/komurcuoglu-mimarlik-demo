@@ -4,19 +4,7 @@
   const TEL = '905455585588';
   const tl = n => Math.round(n).toLocaleString('tr-TR');
 
-  // Duvar filmi: ekrana girince bir kez oynayan animasyonlu resim yüklenir, son karede (taş kaplı duvar) kalır
   const duvar = $('.duvar-video');
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { duvar.src = 'img/duvar-son.jpg'; $$('.katman-yan li').forEach(li => li.classList.add('geldi')); }
-  else new IntersectionObserver((e, o) => {
-    if (!e.at(-1).isIntersecting) return;
-    o.disconnect();
-    const r = new Image();
-    r.onload = () => {
-      if (!duvar.dataset.elle) duvar.src = r.src;
-      $$('.katman-yan li').forEach(li => setTimeout(() => li.classList.add('geldi'), Number(li.dataset.ms)));
-    };
-    r.src = duvar.dataset.src;
-  }, { threshold: .4 }).observe(duvar);
 
   // Giriş filmi: sayfa açılınca çizim görünür; ardından bir kez oynayan animasyonlu resim yüklenir, bitmiş evde kalır
   const sahne = $('.film-sahne');
@@ -40,14 +28,10 @@
 
   // Bütçe cetveli
   const m2 = $('#m2');
-  // kalem kalem hesap kendi toplam formülünü buraya bağlar; iki bölüm aynı tutarı gösterir
-  const kalemBag = {};
   const hesapla = () => {
-    const tutar = kalemBag.toplam ? kalemBag.toplam(Number(m2.value)) : m2.value * Number($('.birim').dataset.birim);
+    const tutar = m2.value * Number($('.birim').dataset.birim);
     $('#m2-deger').textContent = m2.value;
     $('#tl-deger').textContent = tl(tutar);
-    const ek = tutar - m2.value * $('.birim').dataset.birim;
-    $('#birim-ek').textContent = 'yapı bedeli' + (ek > 0 ? ` + ${tl(ek)} TL seçimler` : '');
     m2.setAttribute('aria-valuetext', `${m2.value} metrekare, yaklaşık ${tl(tutar)} lira`);
     // ölçekli plan: 1 m = 14 birim, en-boy oranı 1,6
     const A = Number(m2.value), g = Math.sqrt(A * 1.6), d = A / g, P = 14;
@@ -107,40 +91,20 @@
     $('.proje-buyut').addEventListener('click', () => window.open(ana.src, '_blank', 'noopener'));
   }
 
-  // Kalem kalem hesap: yapı bedeli + seçilen malzemeler
-  const evSatir = $('.ev-satir');
+  // Kalem kalem hesap: evin alanı + seçilen malzemeler; fiyat gösterilmez, teklif WhatsApp'tan istenir
   const km2 = $('#k-m2');
-  // malzeme seçimleri (aşağıdaki blok) buraya kendi toplamlarını bağlar
-  const malzeme = { gruplar: () => [], detay: () => [], yenile: () => {} };
-  kalemBag.toplam = m => m * Number(evSatir.dataset.birim) + malzeme.gruplar().reduce((t, g) => t + g.tutar, 0);
-  const kalemHesap = () => {
-    const satirlar = [{ ad: 'Yapı bedeli', miktar: km2.value + ' m²', tutar: km2.value * evSatir.dataset.birim }];
-    malzeme.yenile();
-    malzeme.gruplar().forEach(g => { if (g.tutar) satirlar.push({ ad: g.ad, miktar: '', tutar: g.tutar }); });
-    $('#k-toplam').textContent = tl(satirlar.reduce((t, s) => t + (s.tutar || 0), 0)) + ' TL';
+  // malzeme bloğu (aşağıda) kendi listesini buraya bağlar: [{ ad, secilen: ['Lavabo ve ayna: Alt dolap'] }]
+  let secimler = () => [];
+  const dokumYaz = () => {
     const once = new Set($$('#k-dokum li').map(li => li.dataset.ad));
-    // ev satırı fişin başında m² ayarıyla duruyor; tutarı orada, dökümde tekrar yazılmaz
-    let evTutar = $('.ev-tutar', evSatir);
-    if (!evTutar) { evTutar = Object.assign(document.createElement('small'), { className: 'ev-tutar' }); $('b', evSatir).append(evTutar); }
-    evTutar.textContent = tl(satirlar[0].tutar) + ' TL';
-    $('#k-dokum').innerHTML = satirlar.slice(1).map(s => `<li data-ad="${s.ad}"${once.has(s.ad) ? '' : ' class="yeni"'}><span>${s.ad}${s.miktar ? ` <small>${s.miktar}</small>` : ''}</span><b>${s.tutar === null ? 'görüşmede' : tl(s.tutar) + ' TL'}</b></li>`).join('');
-    hesapla();
-    return satirlar;
+    $('#k-dokum').innerHTML = secimler().map(g => `<li data-ad="${g.ad}"${once.has(g.ad) ? '' : ' class="yeni"'}><b>${g.ad}</b><small>${g.secilen.join('<br>')}</small></li>`).join('');
   };
-  km2.addEventListener('input', () => {
-    $('.miktar-deger b', km2.parentElement).textContent = km2.value;
-    if (anaM2) anaM2.value = km2.value;
-    kalemHesap();
-  });
-  const anaM2 = $('#m2');
-  if (anaM2) anaM2.addEventListener('input', () => { km2.value = anaM2.value; $('.miktar-deger b', km2.parentElement).textContent = km2.value; kalemHesap(); });
-  kalemHesap();
+  const alanYaz = v => { km2.value = m2.value = v; $('.miktar-deger b', km2.parentElement).textContent = v; hesapla(); };
+  km2.addEventListener('input', () => alanYaz(km2.value));
+  m2.addEventListener('input', () => alanYaz(m2.value));
   $('#k-gonder').addEventListener('click', () => {
-    const satirlar = kalemHesap();
-    const metin = 'Merhaba Mehmet Bey, sitedeki kalem kalem hesaptan yazıyorum.\n'
-      + satirlar.map(s => `- ${s.ad}${s.miktar ? ' ' + s.miktar : ''}: ${s.tutar === null ? 'fiyatı görüşmede' : tl(s.tutar) + ' TL'}`).join('\n')
-      + '\nToplam (KDV hariç): ' + $('#k-toplam').textContent
-      + (malzeme.detay().length ? '\n\nMalzeme seçimlerim:\n' + malzeme.detay().map(x => '- ' + x).join('\n') : '');
+    const metin = `Merhaba Mehmet Bey, ${km2.value} m² ev için teklif almak istiyorum.`
+      + secimler().map(g => `\n\n${g.ad}\n` + g.secilen.map(x => '- ' + x).join('\n')).join('');
     window.open('https://wa.me/' + TEL + '?text=' + encodeURIComponent(metin), '_blank', 'noopener');
   });
 
@@ -439,13 +403,12 @@
     } catch {}
     const sakla = () => { try { localStorage.setItem(DEPO, JSON.stringify({ secim, adim })); } catch {} };
     const secili = x => secim[tum.indexOf(x)] !== null;
-    const grupToplam = g => g.k.reduce((t, x) => t + (secili(x) ? x.s[secim[tum.indexOf(x)]][1] : 0), 0);
     const resim = (x, i) => `img/malzeme/${x.d}-${i + 1}.webp`;
 
     mzKalem.innerHTML = `<div class="mz-gruplar" role="group" aria-label="Seçim bölümleri">${MALZEME.map(g => `<button type="button">${g.ad} <small></small></button>`).join('')}</div>
       <div class="mz-bas"><p class="mz-adim"><span></span><button type="button" class="mz-temizle">Seçimleri temizle</button></p><div class="mz-cizgi"></div><h3 tabindex="-1"></h3></div>
-      <div class="mz-kartlar"></div><p class="mz-kapsam"></p>
-      <div class="mz-gezin"><p><small>Toplam</small><b></b></p><button type="button" class="mz-geri"><svg class="ik" aria-hidden="true"><use href="#i-chevron-left"/></svg>Geri</button><button type="button" class="mz-ileri"><span></span><svg class="ik" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div>`;
+      <div class="mz-kartlar"></div>
+      <div class="mz-gezin"><button type="button" class="mz-geri"><svg class="ik" aria-hidden="true"><use href="#i-chevron-left"/></svg>Geri</button><button type="button" class="mz-ileri"><span></span><svg class="ik" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div>`;
     const sekmeler = $$('.mz-gruplar button', mzKalem), cizgi = $('.mz-cizgi', mzKalem), soru = $('h3', mzKalem), kartlar = $('.mz-kartlar', mzKalem);
     const [geri, ileri] = $$('.mz-gezin button', mzKalem);
 
@@ -459,8 +422,7 @@
       });
       [...cizgi.children].forEach((b, i) => b.classList.toggle('dolu', secili(g.k[i])));
       $('.mz-temizle', mzKalem).hidden = !dolu;
-      $('span', ileri).textContent = adim === N - 1 ? 'Sonuç' : 'İleri';
-      $('.mz-gezin b', mzKalem).textContent = tl(kalemBag.toplam(Number(km2.value))) + ' TL';
+      $('span', ileri).textContent = adim === N - 1 ? 'Özet' : 'İleri';
     };
     const ortala = () => {
       const sk = $('[aria-current]', sekmeler[0].parentElement), kap = sk.parentElement;
@@ -470,15 +432,16 @@
       const x = tum[adim], g = MALZEME.find(y => y.k.includes(x));
       $('.mz-adim span', mzKalem).innerHTML = `<b>Adım ${adim + 1}</b> / ${N}`;
       soru.textContent = x.q;
-      $('.mz-kapsam', mzKalem).textContent = `Fiyatlar ${x.m} için. ${x.n}`;
       cizgi.innerHTML = g.k.map(y => `<button type="button" aria-label="${y.t}"${y === x ? ' aria-current="step"' : ''}></button>`).join('');
-      kartlar.innerHTML = x.s.map((o, i) => `<div class="mz-kart"><button type="button" class="mz-sec"><img src="${resim(x, i)}" alt="" width="1200" height="1200" decoding="async"><span><b>${o[0]}</b><strong>${tl(o[1])} TL</strong><small>${o[2]}</small></span></button><button type="button" class="mz-buyut" aria-label="Büyüt: ${o[0]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7"/><path d="M10 21H3v-7"/></svg><span>Büyüt</span></button></div>`).join('');
+      kartlar.innerHTML = x.s.map((o, i) => `<div class="mz-kart"><button type="button" class="mz-sec"><img src="${resim(x, i)}" alt="" width="1200" height="1200" decoding="async"><span><b>${o[0]}</b><small>${o[2]}</small></span></button><button type="button" class="mz-buyut" aria-label="Büyüt: ${o[0]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7"/><path d="M10 21H3v-7"/></svg><span>Büyüt</span></button></div>`).join('');
       geri.disabled = adim === 0;
       if (tum[adim + 1]) tum[adim + 1].s.forEach((o, i) => { new Image().src = resim(tum[adim + 1], i); });
       yenile();
       ortala();
     };
+    let gecis;
     const git = i => {
+      clearTimeout(gecis);
       if (i >= N) { $('.kalem-sonuc').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
       adim = Math.max(0, i); sakla(); ciz();
       soru.focus({ preventScroll: true });
@@ -489,12 +452,15 @@
       if (!kart) return;
       const i = [...kartlar.children].indexOf(kart), x = tum[adim];
       if (e.target.closest('.mz-buyut')) {
-        isikListe = () => x.s.map((o, k) => ({ dataset: { src: resim(x, k), alt: o[0], ad: `${o[0]} · ${tl(o[1])} TL` } }));
+        isikListe = () => x.s.map((o, k) => ({ dataset: { src: resim(x, k), alt: o[0], ad: o[0] } }));
         goster(i); isik.showModal(); return;
       }
       if (e.detail > 1) return; // çift tıklama seçimi geri almasın
+      clearTimeout(gecis);
       secim[adim] = secim[adim] === i ? null : i;
-      sakla(); kalemHesap();
+      sakla(); yenile(); dokumYaz();
+      // seçim işareti görülsün, sonra sıradaki soru kendiliğinden gelir; seçim geri alınınca adımda kalınır
+      if (secim[adim] !== null) gecis = setTimeout(() => git(adim + 1), 550);
     });
     sekmeler.forEach((b, i) => b.addEventListener('click', () => git(tum.indexOf(MALZEME[i].k.find(x => !secili(x)) || MALZEME[i].k[0]))));
     cizgi.addEventListener('click', e => {
@@ -505,15 +471,11 @@
     ileri.addEventListener('click', () => git(adim + 1));
     $('.mz-temizle', mzKalem).addEventListener('click', () => {
       if (!confirm('Tüm seçimler silinsin mi?')) return;
-      secim = tum.map(() => null); git(0); kalemHesap();
+      secim = tum.map(() => null); git(0); dokumYaz();
     });
-    Object.assign(malzeme, {
-      gruplar: () => MALZEME.map(g => ({ ad: g.ad, tutar: grupToplam(g) })),
-      detay: () => tum.flatMap((x, j) => (secim[j] === null ? [] : [`${x.t}: ${x.s[secim[j]][0]}`])),
-      yenile,
-    });
+    secimler = () => MALZEME.filter(g => g.k.some(secili)).map(g => ({ ad: g.ad, secilen: g.k.filter(secili).map(x => `${x.t}: ${x.s[secim[tum.indexOf(x)]][0]}`) }));
     ciz();
-    kalemHesap();
+    dokumYaz();
     // kayıtlı adımla açılışta genişlikler yazı tipi yüklenince kesinleşir
     document.fonts.ready.then(() => setTimeout(ortala));
     // telefonda seçim yaparken arama çubuğu çekilir, görsellere yer açılır
@@ -537,7 +499,6 @@
     const sec = i => {
       if (i === secili) return;
       onceki = secili; secili = i;
-      duvar.dataset.elle = '1';
       tumu.forEach(li => { const s = Number(li.dataset.i) === i; li.classList.toggle('secili', s); dugme(li).setAttribute('aria-pressed', String(s)); });
       const yeni = katmanlar[i].dataset.img;
       if (duvar.getAttribute('src') === yeni && !kutu.querySelector('.duvar-ust')) return;
@@ -602,10 +563,22 @@
     };
     liste.addEventListener('scroll', () => { if (!kare) kare = requestAnimationFrame(egil); }, { passive: true });
     addEventListener('resize', () => { if (!kare) kare = requestAnimationFrame(egil); });
-    // açılışta ve katmanlar gelip bitince kadran son katmanda (taş) durur
-    requestAnimationFrame(() => { if (kadran()) ortala(katmanlar.at(-1), 'instant'); egil(); });
-    new MutationObserver((_, g) => { if (katmanlar.every(li => li.classList.contains('geldi'))) { g.disconnect(); if (kadran() && !kullanici) { ortala(katmanlar.at(-1), 'instant'); egil(); } } })
-      .observe(katmanlar.at(-1), { attributes: true, attributeFilter: ['class'] });
+    // bölüm ekrana girince duvar kat kat kendiliğinden kapanır; listeye dokununca durur
+    const geldi = () => katmanlar.forEach(li => li.classList.add('geldi'));
+    const goster = i => { if (kadran()) ortala(katmanlar[i]); sec(i); };
+    const oyna = i => {
+      if (kullanici) { geldi(); return; }
+      katmanlar[i].classList.add('geldi');
+      goster(i);
+      if (i < katmanlar.length - 1) setTimeout(() => oyna(i + 1), 850);
+    };
+    requestAnimationFrame(() => { if (kadran()) { geldi(); ortala(katmanlar[0], 'instant'); } egil(); });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) geldi();
+    else new IntersectionObserver((e, g) => {
+      if (!e.at(-1).isIntersecting) return;
+      g.disconnect();
+      Promise.allSettled(katmanlar.map(li => Object.assign(new Image(), { src: li.dataset.img }).decode())).then(() => oyna(0));
+    }, { threshold: .4 }).observe(duvar);
   }
 
   // gece modu düğmesi: seçim saklanır; elle seçilmediyse gece modu açılır
