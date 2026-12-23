@@ -839,6 +839,7 @@ html[data-tema="gece"] .ig-yapis .ev { filter: drop-shadow(0 0 .6px rgba(255, 25
   .alt-cubuk .dugme { min-width: 0; padding-inline: .9rem; }
 }
 @media (max-width: 340px) { .alt-cubuk .dugme { padding-inline: .7rem; } .alt-cubuk .ikon-kutu { padding-right: .6rem; margin-right: .6rem; } }
+@media (max-width: 19em) { .alt-cubuk .ikon-kutu { display: none; } } /* tarayıcıda yazı büyütülünce simge yazıya binmesin */
 
 /* Kalem kalem hesap: adım adım malzeme seçimi */
 .ev-birim { display: block; font-size: .72rem; font-weight: 500; color: var(--gri); }

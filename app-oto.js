@@ -378,7 +378,7 @@
     m2.addEventListener('input', () => { if (n) evCiz(); });
     $('#a-gonder').addEventListener('click', e => {
       const satir = ['Merhaba Mehmet Bey, sitedeki parsel sorgusundan yazıyorum.', `- Arsa: ${$('#a-yer').textContent}, ${$('#a-tapu').textContent}`,
-        `- Ev: ${m2.value} m²${yer && yer.g * yer.d < m2.value * .75 ? ', 2 kat' : ''}`, `- Hesap: ≈ ${$('#tl-deger').textContent} TL (KDV hariç)`];
+        `- Ev: ${m2.value} m²${!yer ? ` (${$('#a-cekme').value || 0} m çekmeyle arsaya sığmıyor)` : yer.g * yer.d < m2.value * .75 ? ', 2 kat' : ''}`, `- Hesap: ≈ ${$('#tl-deger').textContent} TL (KDV hariç)`];
       e.currentTarget.href = 'https://wa.me/' + TEL + '?text=' + encodeURIComponent(satir.join('\n'));
     });
   }

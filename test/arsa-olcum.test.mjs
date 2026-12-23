@@ -35,5 +35,7 @@ assert(O.enIyi(egik, [], 5, 1e9).tekKat > 1.2 * O.enBuyuk(O.izgara(O.duzle(egik)
 assert.equal(O.enIyi(halka, [], 5, 120).tekKat, 120);
 for (const [n, b] of [['TARLA', 'tarim'], ['KARGİR EV VE TARLA', 'tarim'], ['ZEYTİNLİK', 'tarim'], ['Bağ', 'tarim'], ['Sebze Bahçesi', 'tarim'],
   ['YALNIZMEZAR DEVLET ORMANI', 'evsiz'], ['-KANAL---', 'evsiz'], ['Kanal Ve Yol', 'evsiz'], ['MERA', 'evsiz'], ['Göl Sahası', 'evsiz'], ['Tarla (Kanal)', 'tarim'],
+  ['DİREK YERİ', 'evsiz'], ['Kargir Cami Ve Avlusu', 'evsiz'], ['İlkokul Ve Bahçesi', 'evsiz'], ['Çeşme', 'evsiz'], ['Su Deposu', 'evsiz'], ['NAR BAHÇESİ', 'tarim'], ['Elmalık', 'tarim'],
+  ['Kuyu Ve Arsası', ''], ['Kargir Ev Ve Çeşme', ''], ['Okul Lojmanı Ve Arsası', ''], ['4 KATLI BETONARME APARTMAN VE ARSASI', ''],
   ['ARSA', ''], ['Yol Fazlası Arsa', ''], ['Bahçeli Kargir Ev', ''], ['Avlulu Kerpiç Ev', ''], ['', ''], [null, '']]) assert.equal(O.tur(n), b, n);
 console.log('tamam', { kalan: Math.round(z.kalan), eb, ebL });
