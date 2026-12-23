@@ -281,8 +281,8 @@
       $('#a-iki').textContent = m2tr(ikiKat);
       $('#a-cekme-ad').textContent = `${String(cekme).replace('.', ',')} m çekmeyle kalan`;
       const ad = String(tapu.nitelik).toLocaleLowerCase('tr').replace(/^[\s-]+|[\s-]+$/g, '').replace(/(\p{L}),(?=\S)/gu, '$1, ');
-      $('#a-not').textContent = tur === 'tarim' ? `Tarım arazisinde (${ad}) ev izni ve büyüklüğü belediyeye bağlıdır.` : tur ? `Kayıtta “${ad}” olarak geçiyor, ev hesabı yapılmadı.` : '';
-      $('#a-not').hidden = !tur;
+      $('#a-not').textContent = tur === 'evsiz' ? `Kayıtta “${ad}” olarak geçiyor, ev hesabı yapılmadı.` : '';
+      $('#a-not').hidden = tur !== 'evsiz';
       $('#a-nitelik').textContent = adDuzelt(ad);
       $('#a-nitelik').parentElement.hidden = !ad;
       $('.hesap').classList.toggle('evsiz', !z);

@@ -36,30 +36,7 @@ if (is_file($YEREL)) {
 
 $ARC = 'https://cbsportal.denizli.bel.tr/server/rest/services/megsis/tkgm_parsel/MapServer';
 
-// geojson istenmez: servis o biçimde isteklerin üçte birini 500 ile çeviriyor, json'da hiç (23 Aralık 2026: 28/40'a karşı 40/40)
-$q = fn($katman, $par) => "$ARC/$katman/query?" . http_build_query($par) . '&f=json';
-
-// ArcGIS halkaları → GeoJSON: saat yönündeki halka yeni parça açar, ters yöndeki delik kendisini içeren parçaya girer
-function geojson(array $halkalar): ?array {
-    $alan = function ($h) { $a = 0; for ($i = 1; $i < count($h); $i++) $a += ($h[$i][0] - $h[$i - 1][0]) * ($h[$i][1] + $h[$i - 1][1] - 2 * $h[0][1]); return $a; };
-    $icinde = function ($n, $h) {
-        $ic = false;
-        for ($i = 1; $i < count($h); $i++) {
-            [$x1, $y1] = $h[$i - 1]; [$x2, $y2] = $h[$i];
-            if (($y1 > $n[1]) !== ($y2 > $n[1]) && $n[0] < ($x2 - $x1) * ($n[1] - $y1) / ($y2 - $y1) + $x1) $ic = !$ic;
-        }
-        return $ic;
-    };
-    $parca = []; $delik = [];
-    foreach ($halkalar as $h) if ($alan($h) > 0) $parca[] = [$h]; else $delik[] = $h;
-    if (!$parca) return null;
-    foreach ($delik as $h) {
-        $k = 0;
-        foreach ($parca as $i => $p) if ($icinde($h[0], $p[0])) { $k = $i; break; }
-        $parca[$k][] = $h;
-    }
-    return count($parca) === 1 ? ['type' => 'Polygon', 'coordinates' => $parca[0]] : ['type' => 'MultiPolygon', 'coordinates' => $parca];
-}
+$q = fn($katman, $par, $bicim = 'json') => "$ARC/$katman/query?" . http_build_query($par) . '&f=' . $bicim;
 switch ($t) {
     case 'ilce':
         $url = $q(0, ['where' => '1=1', 'outFields' => 'ilce_objectid_tapu,ilcead', 'returnDistinctValues' => 'true',
@@ -75,7 +52,7 @@ switch ($t) {
         // m, a, p ctype_digit ile tam sayıya çevrildi; tırnak içine yalnız bu sayılar girer (enjeksiyon yok)
         $url = ($m && $a !== null && $p !== null)
             ? $q(0, ['where' => "mahalle_tapukimlikno=$m AND adano='$a' AND parselno='$p'",
-                'outFields' => 'tapualan,tapucinsaciklama,tapumahallead,ilcead', 'outSR' => '4326', 'returnGeometry' => 'true'])
+                'outFields' => 'tapualan,tapucinsaciklama,tapumahallead,ilcead', 'outSR' => '4326', 'returnGeometry' => 'true'], 'geojson')
             : null;
         $sure = 7 * 86400; break;
     default: $url = null;
@@ -87,16 +64,32 @@ if (!is_dir($dizin)) mkdir($dizin, 0700);
 $dosya = $dizin . '/' . sha1($url) . '.json';
 if (is_file($dosya) && time() - filemtime($dosya) < $sure) { readfile($dosya); exit; }
 
-// Belediye servisi ara sıra yanıt vermeyebilir, yinelenince geçer. ArcGIS 200 içinde {"error":...} de dönebilir
+// Belediye servisinin işçilerinden biri bozuk (23 Aralık 2026 ölçümü: aynı anda giden 4 istekten biri düşüyor). Tek tek
+// sorulunca hep aynı bozuk işçiye denk gelebiliyor; bu yüzden aynı anda 3 istek gider, ilk sağlam yanıt alınır.
+function ilkSaglam(string $url, float $sure): ?array {
+    $cm = curl_multi_init(); $acik = []; $veri = null; $bitis = microtime(true) + $sure;
+    for ($i = 0; $i < 3; $i++) {
+        $c = curl_init($url);
+        curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_TIMEOUT_MS => (int)($sure * 1000), CURLOPT_USERAGENT => 'Mozilla/5.0']);
+        curl_multi_add_handle($cm, $c); $acik[] = $c;
+    }
+    do {
+        curl_multi_exec($cm, $calisan);
+        while (!$veri && $b = curl_multi_info_read($cm)) {
+            $v = curl_getinfo($b['handle'], CURLINFO_HTTP_CODE) === 200 ? json_decode((string)curl_multi_getcontent($b['handle']), true) : null;
+            if (is_array($v) && !isset($v['error'])) $veri = $v; // ArcGIS 200 içinde {"error":...} de dönebilir
+        }
+        if (!$veri && $calisan) curl_multi_select($cm, 0.2);
+    } while (!$veri && $calisan && microtime(true) < $bitis);
+    foreach ($acik as $c) curl_multi_remove_handle($cm, $c);
+    curl_multi_close($cm);
+    return $veri;
+}
 $bitis = microtime(true) + 12; // servis çökükse sunucunun az sayıdaki PHP işçisi uzun süre dolu kalmasın
-for ($n = 0; $n < 7 && ($kalan = $bitis - microtime(true)) > 1; $n++) {
+$veri = null;
+for ($n = 0; !$veri && $n < 5 && ($kalan = $bitis - microtime(true)) > 1; $n++) {
     if ($n) usleep(250000);
-    $c = curl_init($url);
-    curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_TIMEOUT_MS => (int)(min(7, $kalan) * 1000), CURLOPT_USERAGENT => 'Mozilla/5.0']);
-    $govde = curl_exec($c);
-    $veri = curl_getinfo($c, CURLINFO_HTTP_CODE) === 200 ? json_decode((string)$govde, true) : null;
-    if (is_array($veri) && !isset($veri['error'])) break;
-    $veri = null;
+    $veri = ilkSaglam($url, min(7, $kalan));
 }
 if (!$veri) {
     if (is_file($dosya)) { readfile($dosya); exit; } // süresi geçmiş yanıt, hiç yanıttan iyidir
@@ -106,8 +99,8 @@ if (!$veri) {
 if ($t === 'parsel') {
     $f = $veri['features'][0] ?? null;
     if (!$f) { http_response_code(404); exit('{"hata":"Bu ada/parsel bulunamadı"}'); }
-    $pr = $f['attributes'] ?? [];
-    $cikti = ['geometri' => geojson($f['geometry']['rings'] ?? []), 'alan' => (float)($pr['tapualan'] ?? 0),
+    $pr = $f['properties'] ?? [];
+    $cikti = ['geometri' => $f['geometry'] ?? null, 'alan' => (float)($pr['tapualan'] ?? 0),
         'nitelik' => $pr['tapucinsaciklama'] ?? '',
         'ozet' => trim(($pr['ilcead'] ?? '') . ' ' . ($pr['tapumahallead'] ?? '')) . " $a/$p"];
 } else {
