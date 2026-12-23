@@ -160,7 +160,7 @@
     const bosSec = (sec, metin) => { sec.replaceChildren(new Option(metin, '')); sec.disabled = true; };
     // plan, cetvel ve fiyat arsa gösterilince açılır
     const ac = () => $('.fiyat-ic').classList.remove('bekliyor');
-    let n = null, z = null, tapu = null;
+    let n = null, z = null, tapu = null, kisik = null;
     const ilceYukle = async () => {
       bosSec(ilce, 'Yükleniyor…');
       try { doldur(ilce, await getir({ t: 'ilce' }), 'İlçe seçin'); durum(''); }
@@ -297,9 +297,12 @@
         $$('.imar input').forEach(i => { i.value = i.defaultValue; }); // önceki arsanın imar değerleri buna taşınmasın
         hesapla2();
         // seçili alan arsaya sığmıyorsa cetvel sığan en büyük eve çekilir
-        const sigan = ikiKat;
+        // önceki küçük arsa yüzünden çekilmişse önce müşterinin seçtiği m²'ye dönülür
+        const istenen = kisik && m2.value === kisik.yeni ? kisik.eski : m2.value;
+        const hedef = ikiKat >= Number(m2.min) && Number(istenen) > ikiKat ? String(ikiKat) : istenen;
+        kisik = hedef === istenen ? null : { eski: istenen, yeni: hedef };
+        if (hedef !== m2.value) { m2.value = hedef; m2.dispatchEvent(new Event('input')); }
         $('.imar').open = !!dar; // çekme payı hemen değiştirilebilsin
-        if (sigan >= Number(m2.min) && Number(m2.value) > sigan) { m2.value = Math.min(sigan, Number(m2.max)); m2.dispatchEvent(new Event('input')); }
         // sonuç uydu görüntüsü gelince açılır; boş koyu harita görünmesin (en çok 5 sn beklenir)
         durum('Uydu görüntüsü alınıyor…');
         const href = $('#arsa-svg image')?.getAttribute('href');
