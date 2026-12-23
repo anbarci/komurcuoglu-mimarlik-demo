@@ -93,18 +93,18 @@
 
   // Kalem kalem hesap: evin alanı + seçilen malzemeler; fiyat gösterilmez, teklif WhatsApp'tan istenir
   const km2 = $('#k-m2');
-  // malzeme bloğu (aşağıda) kendi listesini buraya bağlar: [{ ad, secilen: ['Lavabo ve ayna: Alt dolap'] }]
+  // malzeme bloğu (aşağıda) kendi listesini buraya bağlar: [{ ad, secilen: [{ metin: 'Lavabo ve ayna: Alt dolap', ad: 'Alt dolap', resim, adim }] }]
   let secimler = () => [];
   const dokumYaz = () => {
     const once = new Set($$('#k-dokum li').map(li => li.dataset.ad));
-    $('#k-dokum').innerHTML = secimler().map(g => `<li data-ad="${g.ad}"${once.has(g.ad) ? '' : ' class="yeni"'}><b>${g.ad}</b><small>${g.secilen.join('<br>')}</small></li>`).join('');
+    $('#k-dokum').innerHTML = secimler().map(g => `<li data-ad="${g.ad}"${once.has(g.ad) ? '' : ' class="yeni"'}><b>${g.ad}</b><div class="dokum-kareler">${g.secilen.map(x => `<button type="button" data-adim="${x.adim}" aria-label="${x.metin}, değiştir"><img src="${x.resim}" alt="" width="240" height="240" decoding="async"><span>${x.ad}</span></button>`).join('')}</div></li>`).join('');
   };
   const alanYaz = v => { km2.value = m2.value = v; $('.miktar-deger b', km2.parentElement).textContent = v; hesapla(); };
   km2.addEventListener('input', () => alanYaz(km2.value));
   m2.addEventListener('input', () => alanYaz(m2.value));
   $('#k-gonder').addEventListener('click', () => {
     const metin = `Merhaba Mehmet Bey, ${km2.value} m² ev için teklif almak istiyorum.`
-      + secimler().map(g => `\n\n${g.ad}\n` + g.secilen.map(x => '- ' + x).join('\n')).join('');
+      + secimler().map(g => `\n\n${g.ad}\n` + g.secilen.map(x => '- ' + x.metin).join('\n')).join('');
     window.open('https://wa.me/' + TEL + '?text=' + encodeURIComponent(metin), '_blank', 'noopener');
   });
 
@@ -474,7 +474,11 @@
       if (!confirm('Tüm seçimler silinsin mi?')) return;
       secim = tum.map(() => null); git(0); dokumYaz();
     });
-    secimler = () => MALZEME.filter(g => g.k.some(secili)).map(g => ({ ad: g.ad, secilen: g.k.filter(secili).map(x => `${x.t}: ${x.s[secim[tum.indexOf(x)]][0]}`) }));
+    secimler = () => MALZEME.filter(g => g.k.some(secili)).map(g => ({ ad: g.ad, secilen: g.k.filter(secili).map(x => {
+      const n = tum.indexOf(x), i = secim[n], ad = x.s[i][0];
+      return { metin: `${x.t}: ${ad}`, ad, resim: resim(x, i).replace('malzeme/', 'malzeme/k/'), adim: n };
+    }) }));
+    $('#k-dokum').addEventListener('click', e => { const b = e.target.closest('[data-adim]'); if (b) git(Number(b.dataset.adim)); });
     ciz();
     dokumYaz();
     // kayıtlı adımla açılışta genişlikler yazı tipi yüklenince kesinleşir

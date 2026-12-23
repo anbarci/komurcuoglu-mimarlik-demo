@@ -266,13 +266,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .secenek.secili label::after { background: var(--kopya) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center / 16px no-repeat; box-shadow: none; }
 .secenek.secili .adet { display: inline-grid; }
 .secenek:has(input:focus-visible) { outline: 2px solid var(--kopya); outline-offset: 3px; }
-.kalem-sonuc { width: min(100%, 40rem); background: var(--beyaz); border-radius: 14px; padding: clamp(1.1rem, 2.4vw, 1.6rem); box-shadow: 0 1px 0 var(--golge-ince), 0 24px 44px -28px var(--golge-derin); display: grid; gap: .9rem; }
+.kalem-sonuc { background: var(--beyaz); border-radius: 14px; padding: clamp(1.1rem, 2.4vw, 1.6rem); box-shadow: 0 1px 0 var(--golge-ince), 0 24px 44px -28px var(--golge-derin); display: grid; gap: .9rem; }
 .dokum-liste { list-style: none; margin: 0; padding: 0; display: grid; }
-.dokum-liste li { display: grid; gap: .2rem; padding: .7rem 0; border-bottom: 1px dashed var(--cizgi-koyu); }
-.dokum-liste small { color: var(--gri); font-size: .9rem; line-height: 1.5; }
+.dokum-liste li { display: grid; gap: .55rem; min-width: 0; }
 .dokum-liste li.yeni { animation: dokum-gel .3s cubic-bezier(.3, 1.3, .5, 1) both; }
 @keyframes dokum-gel { from { opacity: 0; transform: translateX(14px); } }
-.kalem-sonuc .dugme-wa { width: 100%; justify-content: flex-start; border-radius: 10px; padding-block: .55rem; box-shadow: 0 1px 2px rgba(20, 24, 26, .18), 0 4px 10px -4px rgba(20, 24, 26, .22); }
+.kalem-sonuc .dugme-wa { width: 100%; justify-content: center; border-radius: 10px; padding-block: .55rem; box-shadow: 0 1px 2px rgba(20, 24, 26, .18), 0 4px 10px -4px rgba(20, 24, 26, .22); }
 @media (max-width: 760px) {
   .secenekler { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
   .ev-satir { flex-wrap: wrap; }
@@ -582,7 +581,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .kalem-secim .secenek.secili .isaret { box-shadow: none; background-color: var(--kopya); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
 .kalem-secim .secenek.secili .adet { display: inline-grid; }
 .kalem-secim .secenek.secili:has(.adet) { border-radius: 26px; }
-.kalem-sonuc .ev-satir { padding: .6rem 0; margin: 0; background: none; box-shadow: none; border-radius: 0; border-bottom: 1px dashed var(--cizgi-koyu); }
 @media (max-width: 760px) {
   .kalem-secim { grid-template-columns: minmax(0, 1fr); }
 }
@@ -606,7 +604,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .kalem-secim .secenek .miktar { display: none; flex: 1 1 100%; margin: .2rem .4rem .3rem calc(48px + .75rem); }
 .kalem-secim .secenek.secili .miktar { display: grid; }
 .kalem-secim .secenek.secili:has(.miktar) { border-radius: 26px; }
-.kalem-sonuc .ev-satir .miktar { width: min(200px, 50%); }
 .miktar-deger { display: flex; align-items: baseline; gap: .25rem; }
 .secenek .miktar-deger b, .ev-satir .miktar-deger b { padding: 0; }
 
@@ -933,3 +930,28 @@ html[data-tema="gece"] .mz-sec[aria-pressed="true"]::after { background-image: u
   .mz-bas h3 { margin: .1rem 0 .5rem; }
 }
 @media (max-width: 560px) and (max-height: 700px) { .mz-bas h3 { font-size: 1.08rem; line-height: 1.15; margin-bottom: .4rem; } }
+/* seçim özeti: seçilen ürünler fotoğrafıyla; dokununca o soruya dönülür */
+.kalem-sonuc, html[data-tema="gece"] .kalem-sonuc { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.dokum-liste { gap: 1.5rem; }
+.dokum-liste li > b { font-size: 1.15rem; }
+.dokum-kareler { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: .9rem .6rem; }
+.dokum-kareler button { display: grid; gap: .4rem; align-content: start; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: .88rem; font-weight: 600; line-height: 1.25; text-align: left; cursor: pointer; }
+.dokum-kareler img { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 10px; }
+.dokum-kareler button:focus-visible { outline: 2px solid var(--kopya); outline-offset: 3px; border-radius: 10px; }
+.alan-satir { grid-template-columns: 1fr auto; align-items: baseline; gap: .5rem; }
+.alan-satir > b { font-size: 1.15rem; }
+.alan-satir .miktar-deger b { font-size: 1.7rem; }
+.alan-satir .miktar-deger small { font-size: 1rem; }
+.alan-satir input { grid-column: 1 / -1; height: 44px; }
+.alan-satir input::-webkit-slider-runnable-track { height: 44px; }
+.alan-satir input::-moz-range-track { height: 44px; }
+.alan-satir input::-webkit-slider-thumb { width: 18px; height: 34px; margin-top: 6px; }
+.alan-satir input::-moz-range-thumb { width: 18px; height: 34px; }
+@media (max-width: 560px) { .dokum-kareler { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 900px) {
+  .kalem-sonuc { scroll-margin-top: 4.5rem; } /* çengel m² değerinin üstüne binmesin */
+  .kalem-sonuc:not(:has(.dokum-liste:empty)) { grid-template-columns: minmax(0, 1fr) 21rem; grid-template-rows: auto 1fr; column-gap: 3rem; }
+  .kalem-sonuc .dokum-liste { grid-row: 1 / 3; }
+  .kalem-sonuc .dugme-wa { align-self: start; }
+  .kalem-sonuc:has(.dokum-liste:empty) { max-width: 26rem; }
+}
