@@ -160,7 +160,9 @@
     const bosSec = (sec, metin) => { sec.replaceChildren(new Option(metin, '')); sec.disabled = true; };
     // plan, cetvel ve fiyat arsa gösterilince açılır
     const ac = () => $('.fiyat-ic').classList.remove('bekliyor');
-    let n = null, z = null, tapu = null, kisik = null;
+    let n = null, z = null, tapu = null, kisik = null, olcu = null, yer = null, konum = null; // konum: evin elle seçilen ortası, metre
+    const evG = document.createElementNS(svgNS, 'g');
+    evG.setAttribute('class', 'ev-grup'); evG.setAttribute('tabindex', '0'); evG.setAttribute('role', 'button');
     const ilceYukle = async () => {
       bosSec(ilce, 'Yükleniyor…');
       try { doldur(ilce, await getir({ t: 'ilce' }), 'İlçe seçin'); durum(''); }
@@ -206,13 +208,13 @@
       r.setAttribute('transform', `matrix(${sc * c} ${-sc * s} ${sc * s} ${sc * c} ${ox - sc * mx} ${oy - sc * my})`);
       return r;
     };
+    const el = (ad, ozn) => { const e = document.createElementNS(svgNS, ad); for (const k in ozn) e.setAttribute(k, ozn[k]); return e; };
     const ciz = () => {
       const svg = $('#arsa-svg');
       const G = Math.max(...n.map(p => p[0])), Y = Math.max(...n.map(p => p[1]));
       // küçük arsada çevre de görünsün (uydu en ince 0,6 m/piksel)
       const s = Math.min(380 / Math.max(G, 70), 240 / Math.max(Y, 45)), ox = (420 - G * s) / 2, oy = (290 - Y * s) / 2;
       const P = (x, y) => `${(ox + x * s).toFixed(1)} ${(oy + y * s).toFixed(1)}`;
-      const el = (ad, ozn) => { const e = document.createElementNS(svgNS, ad); for (const k in ozn) e.setAttribute(k, ozn[k]); return e; };
       let kalan = '';
       if (z) for (let j = 0; j < z.sy; j++) for (let i = 0; i < z.sx; i++) {
         if (!z.ok[j * z.sx + i]) continue;
@@ -223,25 +225,58 @@
       const ciz0 = [n, ...n.delikler].map(r => 'M' + r.map(p => P(...p)).join('L') + 'Z').join('');
       const parca = [uydu(s, ox, oy), el('path', { class: 'parsel-golge', d: ciz0 }), el('path', { class: 'parsel', 'fill-rule': 'evenodd', d: ciz0 }), el('path', { class: 'yapilabilir', d: kalan })];
       const kaynak = el('text', { class: 'kaynak', x: 412, y: 294, 'text-anchor': 'end' }); kaynak.textContent = 'Uydu: Esri, Maxar'; parca.push(kaynak);
-      const A = Number(m2.value), tek = z && A <= tavan && O.sigdir(z, A);
-      const yer = tek || (z && A <= ikiKat && O.sigdir(z, A / 2)); // tek katta sığmayan ev iki kata bölünür
-      if (yer) {
-        const kutu = { x: ox + yer.x * s, y: oy + yer.y * s, width: yer.g * s, height: yer.d * s };
-        parca.push(el('image', { ...kutu, class: 'ev-cati', href: yer.g >= yer.d ? 'img/cati.webp' : 'img/cati-dikey.webp', preserveAspectRatio: 'none' }), el('rect', { ...kutu, class: 'ev' }));
-        const kucuk = yer.g * s < (tek ? 70 : 125), t = el('text', { class: 'ev-yazi' + (kucuk ? ' disarida' : ''), x: ox + (yer.x + yer.g / 2) * s, y: oy + (kucuk ? yer.y * s - 8 : (yer.y + yer.d / 2) * s), 'text-anchor': 'middle', dy: kucuk ? '0' : '.35em' }); t.textContent = A + (tek ? ' m²' : ' m² · 2 kat'); parca.push(t);
-      }
       const bes = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].find(v => v * s >= 60) ?? 5000, cubuk = bes * s;
       const olcek = el('g', { class: 'olcek' });
       olcek.append(el('path', { d: `M16 288h${cubuk.toFixed(1)}M16 284v8M${(16 + cubuk).toFixed(1)} 284v8` }));
       const t0 = el('text', { x: 16, y: 279 }); t0.textContent = '0'; const t1 = el('text', { x: 16 + cubuk, y: 279, 'text-anchor': 'middle' }); t1.textContent = bes + ' m';
-      olcek.append(t0, t1); parca.push(olcek);
+      olcek.append(t0, t1); parca.push(olcek, evG);
       svg.replaceChildren(...parca);
+      olcu = { s, ox, oy };
+      evCiz();
+    };
+    const evCiz = () => {
+      const { s, ox, oy } = olcu, A = Number(m2.value), tek = z && A <= tavan && O.sigdir(z, A, konum);
+      yer = tek || (z && A <= ikiKat && O.sigdir(z, A / 2, konum)); // tek katta sığmayan ev iki kata bölünür
+      evG.toggleAttribute('hidden', !yer);
+      if (yer) {
+        const kutu = { x: ox + yer.x * s, y: oy + yer.y * s, width: yer.g * s, height: yer.d * s }, cx = kutu.x + kutu.width / 2, cy = kutu.y + kutu.height / 2, alt = kutu.y + kutu.height;
+        const kucuk = kutu.width < (tek ? 70 : 125), ad = A + (tek ? ' m²' : ' m² · 2 kat');
+        const t = el('text', { class: 'ev-yazi' + (kucuk ? ' disarida' : ''), x: Math.max(54, Math.min(366, cx)), y: kucuk ? kutu.y - 8 : cy, 'text-anchor': 'middle', dy: kucuk ? '0' : '.35em' }); t.textContent = ad;
+        // parmak için tutma alanı ev küçük olsa da en az 56 birim (telefonda ~44 px)
+        const tw = Math.max(56, kutu.width), th = Math.max(56, kutu.height + 22);
+        evG.replaceChildren(el('image', { ...kutu, class: 'ev-cati', href: yer.g >= yer.d ? 'img/cati.webp' : 'img/cati-dikey.webp', preserveAspectRatio: 'none' }), el('rect', { ...kutu, class: 'ev' }), t,
+          el('circle', { class: 'ev-tut', cx, cy: alt + 7, r: 10 }), el('use', { class: 'ev-ok', href: '#i-arrows-move', x: cx - 7, y: alt, width: 14, height: 14 }),
+          el('rect', { class: 'ev-alan', x: cx - tw / 2, y: cy - th / 2 + 6, width: tw, height: th }));
+        evG.setAttribute('aria-label', `Ev, ${ad}. Ok tuşlarıyla taşınır.`);
+      }
       const sigma = $('#a-sigma');
       sigma.toggleAttribute('data-hata', !!z && !yer);
       sigma.textContent = tek || !z ? '' : yer ? 'Tek katta sığmıyor, iki katlı yerleşir.' : dar ? `${$('#a-cekme').value} m çekmeyle ev sığmıyor; 3 m çekmeyle iki katta en çok ${tl(dar)} m².` : ikiKat >= Number(m2.min) ? `Bu arsaya sığmıyor; iki katta en çok ${tl(ikiKat)} m².` : 'Bu arsaya bu ölçülerle ev sığmıyor.';
     };
+    // ev haritada sürüklenir; parmağa en yakın sığdığı yerde durur, çekme sınırını geçemez
+    const harita = $('#arsa-svg');
+    let tutus = null;
+    const metre = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(harita.getScreenCTM().inverse()); return [(p.x - olcu.ox) / olcu.s, (p.y - olcu.oy) / olcu.s]; };
+    const orta = () => [yer.x + yer.g / 2, yer.y + yer.d / 2];
+    harita.addEventListener('touchstart', e => { if (e.target.closest('.ev-grup')) e.preventDefault(); }, { passive: false }); // evden tutunca sayfa kaymasın
+    harita.addEventListener('pointerdown', e => {
+      if (e.button || !e.target.closest('.ev-grup')) return;
+      const p = metre(e), o = orta();
+      tutus = [p[0] - o[0], p[1] - o[1]];
+      harita.setPointerCapture(e.pointerId); evG.classList.add('tutuluyor');
+    });
+    harita.addEventListener('pointermove', e => { if (!tutus) return; const p = metre(e); konum = [p[0] - tutus[0], p[1] - tutus[1]]; evCiz(); });
+    ['pointerup', 'pointercancel'].forEach(t => harita.addEventListener(t, () => { if (tutus && konum) konum = orta(); tutus = null; evG.classList.remove('tutuluyor'); }));
+    evG.addEventListener('keydown', e => {
+      const y = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (!y) return;
+      e.preventDefault();
+      const o = orta(), a = Math.max(1, z.h);
+      konum = [o[0] + y[0] * a, o[1] + y[1] * a]; evCiz(); konum = orta();
+    });
     const hesapla2 = () => {
       if (!n) return;
+      konum = null; // yeni arsada ya da imar değerinde ev yeniden ortaya oturur
       const cekme = sayi('#a-cekme') ?? 0, t = sayi('#a-taks'), taks = t > 1 ? t / 100 : t, emsal = sayi('#a-emsal'); // TAKS 0,30 da 30 da yazılabilir
       const emsalUst = emsal ? emsal * tapu.alan : Infinity;
       tavan = Math.min(taks ? taks * tapu.alan : Infinity, emsalUst);
@@ -319,7 +354,7 @@
       } finally { dugme.disabled = false; }
     });
     ['#a-cekme', '#a-taks', '#a-emsal'].forEach(id => $(id).addEventListener('input', hesapla2));
-    m2.addEventListener('input', () => { if (n) ciz(); });
+    m2.addEventListener('input', () => { if (n) evCiz(); });
     $('#a-gonder').addEventListener('click', e => {
       const satir = ['Merhaba Mehmet Bey, sitedeki parsel sorgusundan yazıyorum.', `- Arsa: ${$('#a-yer').textContent}, ${$('#a-tapu').textContent}`,
         `- Ev: ${m2.value} m²`, `- Hesap: ≈ ${$('#tl-deger').textContent} TL (KDV hariç)`];

@@ -56,15 +56,16 @@ const ArsaOlcum = (() => {
     return { h, sx, sy, ok, T, kalan: say * h * h };
   };
 
-  // g × d metrelik dikdörtgen bir yere sığıyor mu; sığarsa sol üst köşesi (metre)
-  const yerlestir = (z, g, d) => {
+  // g × d metrelik dikdörtgenin sığdığı yerlerden, ortası istenen noktaya (yoksa parselin ortasına) en yakın olanın sol üst köşesi (metre)
+  const yerlestir = (z, g, d, orta) => {
     const w = Math.ceil(g / z.h), k = Math.ceil(d / z.h), S = z.sx + 1;
-    let iyi = null, iyiPuan = -1;
+    const [hi, hj] = orta ? [(orta[0] - g / 2) / z.h, (orta[1] - d / 2) / z.h] : [(z.sx - w) / 2, (z.sy - k) / 2];
+    let iyi = null, enAz = Infinity;
     for (let j = 0; j + k <= z.sy; j++) for (let i = 0; i + w <= z.sx; i++) {
       const top = z.T[(j + k) * S + i + w] - z.T[j * S + i + w] - z.T[(j + k) * S + i] + z.T[j * S + i];
       if (top === w * k) {
-        const puan = -Math.abs(i + w / 2 - z.sx / 2) - Math.abs(j + k / 2 - z.sy / 2); // ortaya yakın olan
-        if (puan > iyiPuan || !iyi) { iyi = [i * z.h, j * z.h]; iyiPuan = puan; }
+        const uzak = Math.hypot(i - hi, j - hj);
+        if (uzak < enAz) { iyi = [i * z.h, j * z.h]; enAz = uzak; }
       }
     }
     return iyi;
@@ -72,9 +73,9 @@ const ArsaOlcum = (() => {
 
   const ORANLAR = [1.6, 1, 2.2];
   // A m² tabanlı evi oranlardan ve iki yönden biriyle sığdırmayı dener
-  const sigdir = (z, A) => {
+  const sigdir = (z, A, orta) => {
     for (const r of ORANLAR) for (const [g, d] of [[Math.sqrt(A * r), Math.sqrt(A / r)], [Math.sqrt(A / r), Math.sqrt(A * r)]]) {
-      const yer = yerlestir(z, g, d);
+      const yer = yerlestir(z, g, d, orta);
       if (yer) return { x: yer[0], y: yer[1], g, d };
     }
     return null;

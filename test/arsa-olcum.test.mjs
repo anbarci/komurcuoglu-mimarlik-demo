@@ -12,6 +12,11 @@ const eb = O.enBuyuk(z, 1e9);
 assert(eb >= 400 && eb <= 450, 'en büyük ' + eb);
 assert(O.sigdir(z, 200) && !O.sigdir(z, 600));
 assert.equal(O.enBuyuk(z, 120), 120);
+// ev istenen noktaya oturur, dışarı çekilince çekme sınırında durur
+const yr = (o) => { const y = O.sigdir(z, 100, o); return [y.x + y.g / 2, y.y + y.d / 2, y]; };
+assert(Math.hypot(yr([15, 12.5])[0] - 15, yr([15, 12.5])[1] - 12.5) < .8, 'istenen yer');
+const kose = yr([-50, -50])[2];
+assert(Math.abs(kose.x - 5) < .6 && Math.abs(kose.y - 5) < .6, 'köşede ' + kose.x + ' ' + kose.y);
 // L biçimli parsel: kol genişliği 10 m, 3 m çekmeyle en büyük ev 4 m'lik koldan büyük olamaz
 const L = [[0,0],[40,0],[40,10],[10,10],[10,40],[0,40]].map(([x,y]) => [29 + x / kx, lat + y / ky]);
 const zL = O.izgara(O.duzle(L), 3);
