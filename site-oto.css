@@ -236,10 +236,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .sonuc-tl { font-size: clamp(2.2rem, 4.4vw, 3.6rem); font-weight: 760; font-stretch: 112%; font-variation-settings: "wdth" 112; letter-spacing: -0.02em; line-height: 1; }
 .kdv { font-size: .9rem; font-weight: 650; color: var(--gri); }
 .hesap .dugme-ana { justify-self: start; }
-.hesap h3 { font-size: .95rem; color: var(--gri); font-weight: 600; margin-top: .5rem; }
-.haric { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
-.haric li { display: flex; align-items: center; gap: .45rem; padding: .5rem .6rem; border: 1px solid var(--cizgi); background: var(--beyaz); font-size: .9rem; font-weight: 560; }
-.haric .ik { color: var(--gri); }
 
 /* kalem kalem hesap: solda fotoğraflı seçim kartları, sağda sonuç paneli */
 .kalem { padding: clamp(4rem, 9vw, 7rem) 0; border-top: 1px solid var(--cizgi); }
@@ -409,7 +405,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .proje-kucuk { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: .45rem; padding: 3px; scrollbar-width: none; }
   .proje-kucuk li { flex: 0 0 22%; scroll-snap-align: start; }
   .proje-ic { gap: .9rem; }
-  .haric { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .film-ic { gap: 1rem; }
   .film-yazi { gap: .75rem; }
   .film-liste { order: 0; }
@@ -507,7 +502,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .alan textarea { border-radius: var(--kose-ic); border-color: var(--cizgi); box-shadow: inset 0 1px 3px rgba(28, 33, 36, .10); }
 .cip span { border-radius: var(--yuvarlak); border-color: var(--cizgi); box-shadow: var(--derin-1); }
 .isik-btn { border-radius: 50%; box-shadow: var(--derin-1); }
-.haric li { border-radius: var(--yuvarlak); border-color: transparent; padding-inline: .85rem; box-shadow: var(--derin-1); }
 .adet { border: 0; border-radius: var(--yuvarlak); overflow: hidden; box-shadow: inset 0 0 0 1px var(--cizgi), var(--derin-1); }
 .adet button:first-child { border-right-color: var(--cizgi); }
 .adet button:last-child { border-left-color: var(--cizgi); }
@@ -742,12 +736,12 @@ html[data-tema="gece"] .kalem-secim .secenek.secili .isaret { background-image: 
 html[data-tema="gece"] .kalem-secim .secenek { background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
 html[data-tema="gece"] .kalem-secim .secenek.secili { box-shadow: inset 0 0 0 1px var(--kopya); background: rgba(200, 180, 140, .05); }
 html[data-tema="gece"] .parsel-sorgu, html[data-tema="gece"] .kalem-sonuc { background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
-html[data-tema="gece"] .haric li, html[data-tema="gece"] .cip span { background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
+html[data-tema="gece"] .cip span { background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
 html[data-tema="gece"] .cip input:checked + span { background: var(--kopya); color: var(--yazi-ters); box-shadow: none; }
 html[data-tema="gece"] img:not(.marka img):not(.duvar-video):not(.duvar-ust) { filter: brightness(.9) saturate(.9) sepia(.07); }
 html[data-tema="gece"] .duvar-video, html[data-tema="gece"] .duvar-ust { filter: brightness(.92) sepia(.05); }
 /* gece: ince çizgiler seçilebilir olsun; yüzey çok hafif dolgulu, kenar belirgin */
-html[data-tema="gece"] .kalem-secim .secenek, html[data-tema="gece"] .parsel-sorgu, html[data-tema="gece"] .kalem-sonuc, html[data-tema="gece"] .haric li, html[data-tema="gece"] .cip span {
+html[data-tema="gece"] .kalem-secim .secenek, html[data-tema="gece"] .parsel-sorgu, html[data-tema="gece"] .kalem-sonuc, html[data-tema="gece"] .cip span {
   background: rgba(255, 255, 255, .03); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .17), 0 10px 24px -14px rgba(0, 0, 0, .9); }
 html[data-tema="gece"] .kalem-secim .secenek.secili { background: rgba(200, 180, 140, .07); box-shadow: inset 0 0 0 1.5px var(--kopya), 0 10px 24px -14px rgba(0, 0, 0, .9); }
 html[data-tema="gece"] .kalem-secim .isaret { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .3); }
