@@ -279,8 +279,14 @@
       const y = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
       if (!y) return;
       e.preventDefault();
+      // ev 1 m ilerler; arada sığmadığı dar yer varsa adım büyür ve ev öbür yana geçer
       const o = orta(), a = Math.max(1, z.h);
-      konum = [o[0] + y[0] * a, o[1] + y[1] * a]; evCiz(); konum = orta();
+      for (let i = 1; i <= 60; i++) {
+        konum = [o[0] + y[0] * a * i, o[1] + y[1] * a * i]; evCiz(); konum = orta();
+        const dx = konum[0] - o[0], dy = konum[1] - o[1], ileri = dx * y[0] + dy * y[1], yana = Math.abs(dx * y[1]) + Math.abs(dy * y[0]);
+        if (ileri > .01 && ileri >= yana / 2) return;
+      }
+      konum = o; evCiz();
     });
     const hesapla2 = () => {
       if (!n) return;
