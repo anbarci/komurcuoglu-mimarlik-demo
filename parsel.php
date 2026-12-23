@@ -11,7 +11,6 @@ if (is_file($YEREL)) {
     $pdo = new PDO('sqlite:' . $YEREL);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $don = fn($v) => exit(json_encode($v, JSON_UNESCAPED_UNICODE));
-    if ($t === 'il') $don([['ad' => 'Denizli', 'id' => 42]]);
     if ($t === 'ilce') {
         $r = $pdo->query('SELECT DISTINCT ilce_id, ilce FROM parsel ORDER BY ilce')->fetchAll(PDO::FETCH_NUM);
         $don(array_map(fn($x) => ['ad' => $x[1], 'id' => (int)$x[0]], $r));
@@ -30,15 +29,12 @@ if (is_file($YEREL)) {
         $row = $st->fetch(PDO::FETCH_ASSOC);
         if (!$row) { http_response_code(404); exit('{"hata":"Bu ada/parsel bulunamadı"}'); }
         $don(['geometri' => json_decode($row['geom']), 'alan' => (float)$row['tapualan'],
-            'nitelik' => $row['nitelik'], 'mevkii' => '', 'ozet' => trim($row['ilce'] . ' ' . $row['mahalle']) . " $a/$p"]);
+            'nitelik' => $row['nitelik'], 'ozet' => trim($row['ilce'] . ' ' . $row['mahalle']) . " $a/$p"]);
     }
     http_response_code(400); exit('{"hata":"Eksik ya da hatalı bilgi"}');
 }
 
 $ARC = 'https://cbsportal.denizli.bel.tr/server/rest/services/megsis/tkgm_parsel/MapServer';
-
-// Denizli-only il listesi; servise gitmeye gerek yok
-if ($t === 'il') { exit(json_encode([['ad' => 'Denizli', 'id' => 42]], JSON_UNESCAPED_UNICODE)); }
 
 $q = fn($katman, $par, $bicim = 'json') => "$ARC/$katman/query?" . http_build_query($par) . '&f=' . $bicim;
 switch ($t) {
@@ -89,7 +85,7 @@ if ($t === 'parsel') {
     if (!$f) { http_response_code(404); exit('{"hata":"Bu ada/parsel bulunamadı"}'); }
     $pr = $f['properties'] ?? [];
     $cikti = ['geometri' => $f['geometry'] ?? null, 'alan' => (float)($pr['tapualan'] ?? 0),
-        'nitelik' => $pr['tapucinsaciklama'] ?? '', 'mevkii' => '',
+        'nitelik' => $pr['tapucinsaciklama'] ?? '',
         'ozet' => trim(($pr['ilcead'] ?? '') . ' ' . ($pr['tapumahallead'] ?? '')) . " $a/$p"];
 } else {
     $al = $t === 'ilce' ? ['ilcead', 'ilce_objectid_tapu'] : ['tapumahallead', 'mahalle_tapukimlikno'];
