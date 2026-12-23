@@ -232,7 +232,12 @@
       const olcek = el('g', { class: 'olcek' });
       olcek.append(el('path', { d: `M16 288h${cubuk.toFixed(1)}M16 284v8M${(16 + cubuk).toFixed(1)} 284v8` }));
       const t0 = el('text', { x: 16, y: 279 }); t0.textContent = '0'; const t1 = el('text', { x: 16 + cubuk, y: 279, 'text-anchor': 'middle' }); t1.textContent = bes + ' m';
-      olcek.append(t0, t1); parca.push(olcek, evG);
+      olcek.append(t0, t1);
+      // harita arsanın kenarına göre dönük; kuzey ayrıca gösterilir
+      const kuzey = el('g', { class: 'kuzey', transform: 'translate(396 26)', role: 'img', 'aria-label': 'Kuzey yönü' });
+      const kt = el('text', { 'text-anchor': 'middle', dy: '.36em' }); kt.textContent = 'K';
+      kuzey.append(el('circle', { r: 10 }), el('path', { d: 'M0-19l5 7h-10z', transform: `rotate(${(Math.atan2(-n.donus.s, n.donus.c) * 180 / Math.PI).toFixed(1)})` }), kt);
+      parca.push(olcek, kuzey, evG);
       svg.replaceChildren(...parca);
       olcu = { s, ox, oy };
       evCiz();
@@ -256,7 +261,8 @@
       }
       const sigma = $('#a-sigma');
       sigma.toggleAttribute('data-hata', !!z && !yer);
-      sigma.textContent = tek || !z ? '' : yer ? 'Tek katta sığmıyor, iki katlı yerleşir.' : dar ? `${$('#a-cekme').value} m çekmeyle ev sığmıyor; 3 m çekmeyle iki katta en çok ${tl(dar)} m².` : ikiKat >= Number(m2.min) ? `Bu arsaya sığmıyor; iki katta en çok ${tl(ikiKat)} m².` : 'Bu arsaya bu ölçülerle ev sığmıyor.';
+      const not = tek || !z ? '' : yer ? 'Tek katta sığmıyor, iki katlı yerleşir.' : dar ? `${$('#a-cekme').value} m çekmeyle ev sığmıyor; 3 m çekmeyle iki katta en çok ${tl(dar)} m².` : ikiKat >= Number(m2.min) ? `Bu arsaya sığmıyor; iki katta en çok ${tl(ikiKat)} m².` : 'Bu arsaya bu ölçülerle ev sığmıyor.';
+      if (sigma.textContent !== not) sigma.textContent = not; // sürüklerken ekran okuyucu aynı yazıyı yinelemesin
     };
     // ev haritada sürüklenir; parmağa en yakın sığdığı yerde durur, çekme sınırını geçemez
     const harita = $('#arsa-svg');
@@ -290,13 +296,14 @@
     });
     const hesapla2 = () => {
       if (!n) return;
-      konum = null; // yeni arsada ya da imar değerinde ev yeniden ortaya oturur
+      const donus = n.donus.c;
       const cekme = sayi('#a-cekme') ?? 0, t = sayi('#a-taks'), taks = t > 1 ? t / 100 : t, emsal = sayi('#a-emsal'); // TAKS 0,30 da 30 da yazılabilir
       const emsalUst = emsal ? emsal * tapu.alan : Infinity;
       tavan = Math.min(taks ? taks * tapu.alan : Infinity, emsalUst);
       const tur = O.tur(tapu.nitelik), [halka, ...delikler] = tapu.geometri.coordinates;
       if (tur === 'evsiz') { n = O.duzle(halka, delikler); z = null; tekKat = 0; } // orman, yol, kanal: yalnız sınır gösterilir
       else ({ n, z, tekKat } = O.enIyi(halka, delikler, cekme, tavan));
+      if (n.donus.c !== donus) konum = null; // çizim başka açıya döndüyse eski yer geçersiz
       const ikiKatli = tek => Math.floor(Math.min(tek * 2, emsalUst) / 5) * 5, enAz = Number(m2.min);
       ikiKat = ikiKatli(tekKat);
       // en küçük ev de sığmıyorsa 3 m çekmeyle ne sığdığı söylenir (küçük arsaların çoğu böyle)
@@ -337,7 +344,7 @@
         if (!parcalar.length) throw new Error('Bu parselin çizimi alınamadı');
         // bölünmüş parselde en büyük parça kullanılır
         const cizimler = parcalar.map(p => O.duzle(p[0], p.slice(1))), alanlar = cizimler.map(O.alan), i = alanlar.indexOf(Math.max(...alanlar));
-        tapu = yeni; n = cizimler[i];
+        tapu = yeni; n = cizimler[i]; konum = null;
         tapu.geometri = { type: 'Polygon', coordinates: parcalar[i] };
         // kaynakta her 25 parselin birinde alan boş ya da virgülü kaymış (10 kat); o zaman çizimin alanı geçerli
         const toplam = alanlar.reduce((a, b) => a + b, 0);
@@ -371,7 +378,7 @@
     m2.addEventListener('input', () => { if (n) evCiz(); });
     $('#a-gonder').addEventListener('click', e => {
       const satir = ['Merhaba Mehmet Bey, sitedeki parsel sorgusundan yazıyorum.', `- Arsa: ${$('#a-yer').textContent}, ${$('#a-tapu').textContent}`,
-        `- Ev: ${m2.value} m²`, `- Hesap: ≈ ${$('#tl-deger').textContent} TL (KDV hariç)`];
+        `- Ev: ${m2.value} m²${yer && yer.g * yer.d < m2.value * .75 ? ', 2 kat' : ''}`, `- Hesap: ≈ ${$('#tl-deger').textContent} TL (KDV hariç)`];
       e.currentTarget.href = 'https://wa.me/' + TEL + '?text=' + encodeURIComponent(satir.join('\n'));
     });
   }
