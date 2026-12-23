@@ -328,6 +328,12 @@
       cet.classList.toggle('sinirli', !!z && sinir < Number(m2.max));
       cet.style.setProperty('--sinir', Math.max(Number(m2.min), sinir));
       ciz();
+      // seçili alan arsaya sığmıyorsa cetvel sığan en büyük eve çekilir
+      // önceki arsa ya da imar değeri yüzünden çekilmişse önce müşterinin seçtiği m²'ye dönülür
+      const istenen = kisik && m2.value === kisik.yeni ? kisik.eski : m2.value;
+      const hedef = ikiKat >= Number(m2.min) && Number(istenen) > ikiKat ? String(ikiKat) : istenen;
+      kisik = hedef === istenen ? null : { eski: istenen, yeni: hedef };
+      if (hedef !== m2.value) { m2.value = hedef; m2.dispatchEvent(new Event('input')); }
     };
     $('#arsa-form').addEventListener('submit', async e => {
       e.preventDefault();
@@ -352,12 +358,6 @@
         $('#plan-svg').setAttribute('hidden', ''); $('#arsa-svg').removeAttribute('hidden');
         $$('.imar input').forEach(i => { i.value = i.defaultValue; }); // önceki arsanın imar değerleri buna taşınmasın
         hesapla2();
-        // seçili alan arsaya sığmıyorsa cetvel sığan en büyük eve çekilir
-        // önceki küçük arsa yüzünden çekilmişse önce müşterinin seçtiği m²'ye dönülür
-        const istenen = kisik && m2.value === kisik.yeni ? kisik.eski : m2.value;
-        const hedef = ikiKat >= Number(m2.min) && Number(istenen) > ikiKat ? String(ikiKat) : istenen;
-        kisik = hedef === istenen ? null : { eski: istenen, yeni: hedef };
-        if (hedef !== m2.value) { m2.value = hedef; m2.dispatchEvent(new Event('input')); }
         $('.imar').open = !!dar; // çekme payı hemen değiştirilebilsin
         // sonuç uydu görüntüsü gelince açılır; boş koyu harita görünmesin (en çok 5 sn beklenir)
         durum('Uydu görüntüsü alınıyor…');

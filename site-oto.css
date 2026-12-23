@@ -474,6 +474,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .imar[open] summary::after { margin-top: .25rem; rotate: 225deg; }
 .imar summary { cursor: pointer; color: var(--kopya); font-weight: 650; min-height: 44px; display: flex; align-items: center; }
 .imar-alanlar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+.parsel-sorgu ::placeholder, .imar ::placeholder { color: var(--gri); opacity: 1; }
 .arsa-not { margin: 0; font-weight: 600; }
 @media (max-width: 1080px) {
   .fiyat-ic { grid-template-areas: "ust" "plan" "hesap"; }

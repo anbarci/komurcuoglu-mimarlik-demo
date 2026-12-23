@@ -96,5 +96,6 @@ if ($t === 'parsel') {
     }
 }
 $json = json_encode($cikti, JSON_UNESCAPED_UNICODE);
-if ($cikti) file_put_contents($dosya, $json, LOCK_EX); // boş liste saklanmaz
+// boş liste saklanmaz; önce geçici dosyaya yazılır ki aynı anda okuyan yarım yanıt almasın
+if ($cikti && file_put_contents($gecici = $dosya . '.' . getmypid(), $json) !== false) rename($gecici, $dosya);
 echo $json;
