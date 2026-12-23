@@ -234,7 +234,7 @@
       const t0 = el('text', { x: 16, y: 279 }); t0.textContent = '0'; const t1 = el('text', { x: 16 + cubuk, y: 279, 'text-anchor': 'middle' }); t1.textContent = bes + ' m';
       olcek.append(t0, t1); parca.push(olcek);
       svg.replaceChildren(...parca);
-      durum(yer ? '' : tekKat ? `${A} m² tek katta sığmıyor; en çok ${tl(tekKat)} m².` : `Bu arsaya ${tl(cekmeZ)} m çekmeyle ev sığmıyor.`, !yer);
+      durum(yer ? '' : tekKat ? `${A} m² tek katta sığmıyor; en çok ${tl(tekKat)} m².` : 'Bu arsaya bu ölçülerle ev sığmıyor.', !yer);
     };
     const hesapla2 = () => {
       if (!n) return;
@@ -290,7 +290,13 @@
         if (bu !== sorgu) return;
         ac();
         ciz(); // sığma durumunu yeniden yazar
-      } catch (err) { if (bu === sorgu) durum(err.message, true); }
+      } catch (err) {
+        if (bu !== sorgu) return;
+        // önceki arsa hatanın altında durmasın
+        n = null; $('#a-sonuc').hidden = $('#a-not').hidden = true; $('#cetvel').classList.remove('sinirli');
+        $('#arsa-svg').setAttribute('hidden', ''); $('#plan-svg').removeAttribute('hidden');
+        durum(err.message, true);
+      }
     });
     ['#a-cekme', '#a-taks', '#a-emsal'].forEach(id => $(id).addEventListener('input', hesapla2));
     m2.addEventListener('input', () => { if (n) ciz(); });
