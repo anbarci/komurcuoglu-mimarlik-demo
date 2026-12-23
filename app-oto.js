@@ -411,11 +411,9 @@
     kalemHesap();
     // kayıtlı adımla açılışta genişlikler yazı tipi yüklenince kesinleşir
     document.fonts.ready.then(() => setTimeout(ortala));
-    // telefonda seçim yaparken Instagram karesi ve arama çubuğu çekilir, görsellere yer açılır
-    const izle = (el, sinif, pay) => new IntersectionObserver(e => document.documentElement.classList.toggle(sinif, e[0].isIntersecting), { rootMargin: pay }).observe(el);
+    // telefonda seçim yaparken arama çubuğu çekilir, görsellere yer açılır
+    const izle = (el, sinif, pay) => new IntersectionObserver(e => document.documentElement.classList.toggle(sinif, e.at(-1).isIntersecting), { rootMargin: pay }).observe(el);
     izle(mzKalem, 'kalem-ekranda', '-45% 0px -45% 0px');
-    izle($('.kalem-ic'), 'kalem-fiyatta', '-35% 0px -35% 0px');
-    izle($('.parsel-sorgu'), 'form-ekranda', '-35% 0px -35% 0px');
   }
 
   // Duvar katmanları: tıklanan katmanın görseli gösterilir.
@@ -518,22 +516,23 @@
 (() => {
   const ig = document.querySelector('.ig-yapis');
   if (!ig) return;
+  const sahne = document.querySelector('.film-ekran');
   let bekliyor = false;
   const guncelle = () => {
     bekliyor = false;
-    const max = document.documentElement.scrollHeight - innerHeight;
-    ig.style.setProperty('--ig-ilerleme', max > 0 ? Math.min(1, scrollY / max).toFixed(4) : 0);
     // 100dvh bazı uygulama içi tarayıcılarda gerçek ekrandan uzun; kanca alt çubuğun arkasına girmesin diye ölçülür
     const cubuk = document.querySelector('.alt-cubuk');
     const zemin = cubuk && getComputedStyle(cubuk).display !== 'none' ? cubuk.getBoundingClientRect().top - 8 : innerHeight - 24;
-    // açılışta kanca şantiye görüntüsünün içinde kalır, alttaki forma inmez
-    const film = document.querySelector('.film');
-    const taban = film ? Math.min(zemin, film.offsetTop + film.offsetHeight - 14) : zemin;
-    ig.style.setProperty('--ilk', Math.round(taban - ig.offsetHeight) + 'px');
+    // kanca ev görüntüsünün içinde kalır ve onunla yükselir; görüntü geçince vincin altında bekler
+    const taban = Math.min(zemin - Math.max(0, scrollY), sahne.getBoundingClientRect().bottom - 14);
+    ig.style.setProperty('--taban', Math.round(taban) + 'px');
+    ig.classList.toggle('park', taban < 150);
   };
-  addEventListener('scroll', () => { if (!bekliyor) { bekliyor = true; requestAnimationFrame(guncelle); } }, { passive: true });
-  addEventListener('resize', guncelle);
-  visualViewport?.addEventListener('resize', guncelle);
+  const iste = () => { if (!bekliyor) { bekliyor = true; requestAnimationFrame(guncelle); } };
+  addEventListener('scroll', iste, { passive: true });
+  addEventListener('resize', iste);
+  visualViewport?.addEventListener('resize', iste);
+  new ResizeObserver(iste).observe(sahne);
   guncelle();
 
   // kapatınca: vinç kancayı yukarı çeker, araba sağa, kuleye koşar, vinç sağdan çekilir; oturum boyunca kapalı kalır

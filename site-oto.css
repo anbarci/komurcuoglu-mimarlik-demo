@@ -758,9 +758,9 @@ html[data-tema="gece"] .kalem-secim .isaret { box-shadow: inset 0 0 0 1.5px rgba
 .sure .uzun { background: var(--kopya); box-shadow: none; }
 
 .vinc { position: fixed; right: 0; top: var(--ust); z-index: 24; color: var(--murekkep); pointer-events: none; line-height: 0; filter: drop-shadow(0 0 .6px var(--kagit)) drop-shadow(0 0 1.4px var(--kagit)); }
-.ig-yapis { --alt: 1.5rem; --gen: 52px; --boy: 85px; --kanca: calc(var(--ust) + 43px); --son: calc(var(--kanca) + 30px); --ilk: calc(100dvh - var(--alt) - var(--boy)); --yol: calc((1 - var(--ig-ilerleme, 0)) * max(0px, var(--ilk) - var(--son)));
-  display: block; position: fixed; right: 59.5px; top: calc(var(--son) + var(--yol)); z-index: 24; width: var(--gen); height: var(--boy); color: var(--murekkep); transition: top .25s ease-out; }
-.ig-yapis::before { content: ""; position: absolute; left: calc(50% - .9px); bottom: 100%; width: 1.8px; height: calc(var(--son) - var(--kanca) + var(--yol)); background: var(--murekkep); box-shadow: 0 0 0 .6px var(--kagit), 0 0 2px var(--kagit); transition: height .25s ease-out; }
+.ig-yapis { --gen: 52px; --boy: 71px; --kanca: calc(var(--ust) + 43px); --son: calc(var(--ust) + 4px); --yol: max(0px, var(--taban, 0px) - var(--boy) - var(--son));
+  display: block; position: fixed; right: 59.5px; top: calc(var(--son) + var(--yol)); z-index: 24; width: var(--gen); height: var(--boy); color: var(--murekkep); }
+.ig-yapis::before { content: ""; position: absolute; left: calc(50% - .9px); bottom: 100%; width: 1.8px; height: calc(var(--son) - var(--kanca) + var(--yol)); background: var(--murekkep); box-shadow: 0 0 0 .6px var(--kagit), 0 0 2px var(--kagit); }
 .ig-yapis .ev { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 0; animation: ev-salla 4s ease-in-out infinite; filter: drop-shadow(0 0 .6px var(--kagit)) drop-shadow(0 6px 8px rgba(20, 24, 26, .28)); }
 .ig-yapis:hover .ev, .ig-yapis:active .ev { animation-play-state: paused; }
 @keyframes ev-salla { 0%, 100% { rotate: -1.6deg; } 50% { rotate: 1.6deg; } }
@@ -773,13 +773,13 @@ html[data-tema="gece"] .kalem-secim .isaret { box-shadow: inset 0 0 0 1.5px rgba
   .tema-dugme { margin-right: calc(var(--vinc) + 6px - var(--kenar)); }
   .ust-ic { gap: .5rem; }
   .marka { flex-shrink: 0; }
-  .ig-yapis { --alt: calc(4.75rem + env(safe-area-inset-bottom)); --gen: 44px; --boy: 72px; --kanca: calc((var(--ust) - 34px) / 2 + 33px); --son: calc(var(--ust) + 30px); right: 44px; }
+  .ig-yapis { --gen: 44px; --boy: 60px; --kanca: calc((var(--ust) - 34px) / 2 + 32px); right: 44px; }
   .ig-yapis::before { left: calc(50% - .7px); width: 1.4px; }
 }
 @media (min-width: 761px) {
   .vinc { top: calc((var(--ust) - 44px) / 2); }
   .vinc svg { width: 101px; height: 44px; }
-  .ig-yapis { --kanca: calc((var(--ust) - 44px) / 2 + 43px); --son: calc(var(--ust) + 30px); }
+  .ig-yapis { --kanca: calc((var(--ust) - 44px) / 2 + 41.5px); }
   .ust-ara { margin-right: max(0px, 109px - max(var(--kenar), (100vw - 1280px) / 2)); }
   .vinc-yok .ust-ara { margin-right: 0; }
 }
@@ -793,13 +793,13 @@ html[data-tema="gece"] .ig-yapis .ev { filter: drop-shadow(0 0 .6px rgba(255, 25
 .film-sahne.yazi .film-kapanis span { opacity: 1; translate: 0 0; }
 @media (prefers-reduced-motion: reduce) { .film-kapanis span { transition: none; translate: none; } }
 
-.ig-kapat { position: absolute; top: 2px; right: -12px; z-index: 1; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; background: none; color: var(--murekkep); cursor: pointer; filter: drop-shadow(0 0 1px var(--kagit)) drop-shadow(0 0 2px var(--kagit)); }
+.ig-kapat { position: absolute; top: -4px; right: -12px; z-index: 1; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; background: none; color: var(--murekkep); cursor: pointer; filter: drop-shadow(0 0 1px var(--kagit)) drop-shadow(0 0 2px var(--kagit)); }
 .ig-kapat::after { content: ""; position: absolute; inset: -14px -16px -6px -4px; }
 .ig-kapat svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 .ig-kapat:focus-visible { outline: 2px solid var(--murekkep); outline-offset: 2px; }
 .vinc .araba { transition: translate .8s cubic-bezier(.45, 0, .25, 1); }
 .ig-yapis.ig-yapis.kalk { --son: var(--kanca); --yol: 0px; transition: top .7s cubic-bezier(.4, 0, .2, 1), translate .8s cubic-bezier(.45, 0, .25, 1), opacity .6s; }
-.ig-yapis.kalk::before { transition: height .7s cubic-bezier(.4, 0, .2, 1); }
+.ig-yapis.ig-yapis.kalk::before { transition: height .7s cubic-bezier(.4, 0, .2, 1); }
 .ig-yapis.kalk .ev { animation: none; }
 .ig-yapis.kalk .ig-kapat { opacity: 0; pointer-events: none; transition: opacity .2s; }
 .vinc.kos .araba { translate: 20px 0; }
@@ -880,14 +880,15 @@ html[data-tema="gece"] .mz-sec[aria-pressed="true"]::after { background-image: u
   .kalem-ekranda .mz-gezin { bottom: 0; padding-bottom: calc(.7rem + env(safe-area-inset-bottom)); }
 }
 @media (min-width: 1081px) { .mz-gezin p { visibility: hidden; } }
-/* form ve fiyat ekrandayken kanca küçülüp vincin hemen altına çekilir */
-.ig-yapis { transition: top .5s cubic-bezier(.4, 0, .2, 1), right .5s, width .5s, height .5s; }
-:is(.kalem-fiyatta, .form-ekranda) .ig-yapis:not(.kalk) { --son: calc(var(--ust) + 4px); --yol: 0px; --gen: 40px; --boy: 65px; right: 65.5px; }
+/* görüntü geçince kanca küçülüp vincin altında bekler; konumu kaydırmaya bağlı, gecikmesiz */
+.ig-yapis { transition: right .3s, width .3s, height .3s; }
+.ig-yapis.park { --gen: 40px; --boy: 55px; right: 65.5px; }
 @media (max-width: 760px) {
-  :is(.kalem-fiyatta, .form-ekranda) .ig-yapis:not(.kalk) { --gen: 34px; --boy: 56px; right: 49px; }
+  .ig-yapis.park { --gen: 34px; --boy: 46px; right: 49px; }
   html:not(.vinc-yok) .mz-gruplar { margin-right: 76px; }
+  html:not(.vinc-yok) section[id] { scroll-margin-top: 44px; }
 }
-@media (prefers-reduced-motion: reduce) { .ig-yapis { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ig-yapis, .ig-yapis::before { transition: none; } }
 @media (max-width: 560px) {
   .mz-kartlar { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
   .mz-buyut { display: none; }
