@@ -433,7 +433,7 @@
       $('.mz-adim span', mzKalem).innerHTML = `<b>Adım ${adim + 1}</b> / ${N}`;
       soru.textContent = x.q;
       cizgi.innerHTML = g.k.map(y => `<button type="button" aria-label="${y.t}"${y === x ? ' aria-current="step"' : ''}></button>`).join('');
-      kartlar.innerHTML = x.s.map((o, i) => `<div class="mz-kart"><button type="button" class="mz-sec"><img src="${resim(x, i)}" alt="" width="1200" height="1200" decoding="async"><span><b>${o[0]}</b><small>${o[2]}</small></span></button><button type="button" class="mz-buyut" aria-label="Büyüt: ${o[0]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7"/><path d="M10 21H3v-7"/></svg><span>Büyüt</span></button></div>`).join('');
+      kartlar.innerHTML = x.s.map((o, i) => `<div class="mz-kart"><button type="button" class="mz-sec"><img src="${resim(x, i)}" alt="" width="1200" height="1200" decoding="async"><span><b>${o[0]}</b><small>${o[2]}</small></span></button><button type="button" class="mz-buyut" aria-label="Büyüt: ${o[0]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7"/><path d="M10 21H3v-7"/></svg></button></div>`).join('');
       geri.disabled = adim === 0;
       if (tum[adim + 1]) tum[adim + 1].s.forEach((o, i) => { new Image().src = resim(tum[adim + 1], i); });
       yenile();
@@ -445,7 +445,8 @@
       if (i >= N) { $('.kalem-sonuc').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
       adim = Math.max(0, i); sakla(); ciz();
       soru.focus({ preventScroll: true });
-      if (mzKalem.getBoundingClientRect().top < 0) mzKalem.scrollIntoView({ block: 'start' });
+      // dört seçenek kaydırmadan görünsün: bölüm her adımda ekranın üstüne oturur
+      mzKalem.scrollIntoView({ block: 'start' });
     };
     kartlar.addEventListener('click', e => {
       const kart = e.target.closest('.mz-kart');
