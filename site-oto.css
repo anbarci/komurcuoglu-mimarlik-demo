@@ -954,3 +954,5 @@ html[data-tema="gece"] .mz-sec[aria-pressed="true"]::after { background-image: u
   .katman-yan li { padding: .3rem 0; line-height: 1.25; }
   .katman-yan li::before { flex: none; }
 }
+/* telefonda duvar resmi ekranın iki kenarına dayanır */
+@media (max-width: 760px) { .duvar-kutu { margin-inline: calc(50% - 50vw); } .duvar-kutu, .duvar-video { border-radius: 0; } }
