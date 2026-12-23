@@ -185,7 +185,7 @@
 
     const m2tr = v => tl(v) + ' m²';
     const sayi = id => { const v = parseFloat(String($(id).value).replace(',', '.')); return v > 0 ? v : null; };
-    let tekKat = 0, ikiKat = 0, tavan = Infinity;
+    let tekKat = 0, ikiKat = 0, dar = 0, tavan = Infinity;
     // parselin çevresini %60 taşan uydu görüntüsü (Esri World Imagery, anahtarsız), çizimle aynı dönüşle
     const uydu = (sc, ox, oy) => {
       const { l0, f0, kx, ky, c, s, mx, my } = n.donus, h = tapu.geometri.coordinates[0];
@@ -238,7 +238,7 @@
       svg.replaceChildren(...parca);
       const sigma = $('#a-sigma');
       sigma.toggleAttribute('data-hata', !!z && !yer);
-      sigma.textContent = tek || !z ? '' : yer ? 'Tek katta sığmıyor, iki katlı yerleşir.' : tekKat ? `Bu arsaya sığmıyor; iki katta en çok ${tl(ikiKat)} m².` : 'Bu arsaya bu ölçülerle ev sığmıyor.';
+      sigma.textContent = tek || !z ? '' : yer ? 'Tek katta sığmıyor, iki katlı yerleşir.' : dar ? `${$('#a-cekme').value} m çekmeyle ev sığmıyor; 3 m çekmeyle iki katta en çok ${tl(dar)} m².` : ikiKat >= Number(m2.min) ? `Bu arsaya sığmıyor; iki katta en çok ${tl(ikiKat)} m².` : 'Bu arsaya bu ölçülerle ev sığmıyor.';
     };
     const hesapla2 = () => {
       if (!n) return;
@@ -248,7 +248,11 @@
       const tur = O.tur(tapu.nitelik), [halka, ...delikler] = tapu.geometri.coordinates;
       if (tur === 'evsiz') { n = O.duzle(halka, delikler); z = null; tekKat = 0; } // orman, yol, kanal: yalnız sınır gösterilir
       else ({ n, z, tekKat } = O.enIyi(halka, delikler, cekme, tavan));
-      ikiKat = Math.floor(Math.min(tekKat * 2, emsalUst) / 5) * 5;
+      const ikiKatli = tek => Math.floor(Math.min(tek * 2, emsalUst) / 5) * 5, enAz = Number(m2.min);
+      ikiKat = ikiKatli(tekKat);
+      // en küçük ev de sığmıyorsa 3 m çekmeyle ne sığdığı söylenir (küçük arsaların çoğu böyle)
+      dar = z && ikiKat < enAz && cekme > 3 ? ikiKatli(O.enIyi(halka, delikler, 3, tavan).tekKat) : 0;
+      if (dar < enAz) dar = 0;
       $('#a-yer').textContent = adDuzelt(tapu.ozet);
       $('#a-tapu').textContent = (tapu.cizimden ? '≈ ' : '') + m2tr(Math.round(tapu.alan)) + (tapu.cizimden ? ' (çizimden)' : '');
       ['#a-kalan', '#a-tek', '#a-iki'].forEach(id => { $(id).parentElement.hidden = !z; });
@@ -256,7 +260,7 @@
       $('#a-tek').textContent = m2tr(tekKat);
       $('#a-iki').textContent = m2tr(ikiKat);
       $('#a-cekme-ad').textContent = `${String(cekme).replace('.', ',')} m çekmeyle kalan`;
-      const ad = String(tapu.nitelik).toLocaleLowerCase('tr').replace(/^[\s-]+|[\s-]+$/g, '');
+      const ad = String(tapu.nitelik).toLocaleLowerCase('tr').replace(/^[\s-]+|[\s-]+$/g, '').replace(/(\p{L}),(?=\S)/gu, '$1, ');
       $('#a-not').textContent = tur === 'tarim' ? `Tarım arazisinde (${ad}) ev izni ve büyüklüğü belediyeye bağlıdır.` : tur ? `Kayıtta “${ad}” olarak geçiyor, ev hesabı yapılmadı.` : '';
       $('#a-not').hidden = !tur;
       $('#a-nitelik').textContent = adDuzelt(ad);
@@ -293,6 +297,7 @@
         hesapla2();
         // seçili alan arsaya sığmıyorsa cetvel sığan en büyük eve çekilir
         const sigan = ikiKat;
+        if (dar) $('.imar').open = true; // çekme payı hemen değiştirilebilsin
         if (sigan >= Number(m2.min) && Number(m2.value) > sigan) { m2.value = Math.min(sigan, Number(m2.max)); m2.dispatchEvent(new Event('input')); }
         // sonuç uydu görüntüsü gelince açılır; boş koyu harita görünmesin (en çok 5 sn beklenir)
         durum('Uydu görüntüsü alınıyor…');

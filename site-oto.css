@@ -75,8 +75,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .dugme:active { transform: translateY(1px); }
 .dugme-ana { background: var(--kopya); color: var(--yazi-ters); }
 .dugme-ana:hover { background: var(--kopya-koyu); }
-.dugme-wa { background: #1DA851; color: #fff; }
-.dugme-wa:hover { background: #18934A; }
+.dugme-wa { background: #1E7A47; color: #fff; }
+.dugme-wa:hover { background: #18673B; }
 .dugme-wa .ik { transform-origin: 50% 50%; animation: wa-salla 2.2s ease-in-out infinite; }
 @keyframes wa-salla { 0%, 40%, 100% { transform: rotate(0) scale(1); } 6% { transform: rotate(-16deg) scale(1.18); } 12% { transform: rotate(14deg) scale(1.18); } 18% { transform: rotate(-10deg) scale(1.12); } 24% { transform: rotate(6deg) scale(1.06); } 30% { transform: rotate(0) scale(1); } }
 .film-yazi .giris-eylem { display: grid; gap: .6rem; }
@@ -465,7 +465,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .arsa-fis .fis-yer dd { font-weight: 600; font-size: .92rem; }
 .cetvel.sinirli::after { content: ""; position: absolute; top: 0; height: 44px; left: calc((var(--sinir) - 60) / 280 * 100%); right: 0; pointer-events: none;
   background: repeating-linear-gradient(135deg, rgba(196, 50, 40, .28) 0 2px, transparent 2px 7px); border-left: 2px solid var(--hata); }
-.tek-satir { white-space: nowrap; }
+@media (min-width: 360px) { .tek-satir { white-space: nowrap; } }
 /* yan tutulan telefonda harita ekrana sığsın */
 .fiyat-ic > .plan svg { max-height: max(220px, calc(100svh - var(--ust, 72px) - 60px)); }
 @media (max-width: 599px) { .parsel-sorgu > :not(.alan-no) { grid-column: 1 / -1; } }
@@ -480,7 +480,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .parsel-sorgu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .parsel-sorgu > .dugme { grid-column: 1 / -1; }
 }
-#arsa-svg { background: var(--murekkep); }
+#arsa-svg { background: #1C2124; } /* uydu gelmezse beyaz çizgiler iki temada da okunsun */
 #arsa-svg .parsel-golge { fill: none; stroke: rgba(0,0,0,.55); stroke-width: 5; stroke-linejoin: round; }
 #arsa-svg .parsel { fill: rgba(255,255,255,.12); stroke: #fff; stroke-width: 2.5; stroke-linejoin: round; }
 #arsa-svg .kaynak { fill: #fff; font-size: 9px; font-weight: 500; opacity: .85; }
