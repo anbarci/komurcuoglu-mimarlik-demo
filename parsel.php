@@ -68,14 +68,20 @@ if (!is_dir($dizin)) mkdir($dizin, 0700);
 $dosya = $dizin . '/' . sha1($url) . '.json';
 if (is_file($dosya) && time() - filemtime($dosya) < $sure) { readfile($dosya); exit; }
 
-$c = curl_init($url);
-curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 25, CURLOPT_USERAGENT => 'Mozilla/5.0']);
-$govde = curl_exec($c);
-$kod = curl_getinfo($c, CURLINFO_HTTP_CODE);
-$veri = $govde ? json_decode($govde, true) : null;
-
-// ArcGIS 200 içinde {"error":...} dönebilir
-if ($kod !== 200 || !is_array($veri) || isset($veri['error'])) { http_response_code(502); exit('{"hata":"Harita servisine ulaşılamadı"}'); }
+// Belediye servisi arada bir isteği geri çeviriyor, ikinci istek geçiyor. ArcGIS 200 içinde {"error":...} de dönebilir
+for ($n = 0; $n < 3; $n++) {
+    if ($n) usleep(400000 * $n);
+    $c = curl_init($url);
+    curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_TIMEOUT => 10, CURLOPT_USERAGENT => 'Mozilla/5.0']);
+    $govde = curl_exec($c);
+    $veri = curl_getinfo($c, CURLINFO_HTTP_CODE) === 200 ? json_decode((string)$govde, true) : null;
+    if (is_array($veri) && !isset($veri['error'])) break;
+    $veri = null;
+}
+if (!$veri) {
+    if (is_file($dosya)) { readfile($dosya); exit; } // süresi geçmiş yanıt, hiç yanıttan iyidir
+    http_response_code(502); exit('{"hata":"Harita servisine ulaşılamadı, biraz sonra tekrar deneyin."}');
+}
 
 if ($t === 'parsel') {
     $f = $veri['features'][0] ?? null;
@@ -93,5 +99,5 @@ if ($t === 'parsel') {
     }
 }
 $json = json_encode($cikti, JSON_UNESCAPED_UNICODE);
-file_put_contents($dosya, $json);
+if ($cikti) file_put_contents($dosya, $json, LOCK_EX); // boş liste saklanmaz
 echo $json;

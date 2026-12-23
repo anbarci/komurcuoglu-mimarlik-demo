@@ -17,4 +17,11 @@ const L = [[0,0],[40,0],[40,10],[10,10],[10,40],[0,40]].map(([x,y]) => [29 + x /
 const zL = O.izgara(O.duzle(L), 3);
 const ebL = O.enBuyuk(zL, 1e9);
 assert(ebL > 0 && ebL <= 4 * 34 + 10, 'L ' + ebL);
+// ortasında 10 × 10 m başka parsel olan arsa: delik alandan ve yapılabilir bölgeden düşer
+const kare = (x, y, g, d) => [[x, y], [x + g, y], [x + g, y + d], [x, y + d], [x, y]].map(([a, b]) => [29 + a / kx, lat + b / ky]);
+const nD = O.duzle(kare(0, 0, 40, 25), [kare(15, 7.5, 10, 10)]);
+assert(Math.abs(O.alan(nD) - 900) < 1, 'delikli alan ' + O.alan(nD));
+const zD = O.izgara(nD, 0);
+assert(Math.abs(zD.kalan - 900) < 25, 'delikli kalan ' + zD.kalan);
+assert(O.enBuyuk(zD, 1e9) <= 15 * 25, 'ev deliğin üstüne binemez');
 console.log('tamam', { kalan: Math.round(z.kalan), eb, ebL });

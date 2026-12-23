@@ -149,7 +149,7 @@
   if (arsaForm && typeof ArsaOlcum !== 'undefined') {
     const O = ArsaOlcum, svgNS = 'http://www.w3.org/2000/svg';
     const durum = (metin, hata) => { const d = $('#a-durum'); d.textContent = metin; d.toggleAttribute('data-hata', !!hata); };
-    const getir = async q => { const r = await fetch('parsel.php?' + new URLSearchParams(q)); const j = await r.json().catch(() => ({ hata: 'Parsel sorgusu bu sunucuda çalışmıyor' })); if (!r.ok || j.hata) throw new Error(j.hata || 'Parsel sorgusu bu sunucuda çalışmıyor'); return j; };
+    const getir = async q => { const r = await fetch('parsel.php?' + new URLSearchParams(q)).catch(() => { throw new Error('Bağlantı kurulamadı, tekrar deneyin.'); }); const j = await r.json().catch(() => ({ hata: 'Parsel sorgusu bu sunucuda çalışmıyor' })); if (!r.ok || j.hata) throw new Error(j.hata || 'Parsel sorgusu bu sunucuda çalışmıyor'); return j; };
     const doldur = (sec, liste, bos) => {
       sec.replaceChildren(new Option(bos, ''), ...liste.sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map(x => new Option(adDuzelt(x.ad), x.id)));
       sec.disabled = false;
@@ -168,17 +168,23 @@
     il.addEventListener('change', async () => {
       ilce.disabled = mah.disabled = true; mah.replaceChildren();
       if (!il.value) return;
-      try { doldur(ilce, await getir({ t: 'ilce', id: il.value }), 'İlçe seçin'); } catch (e) { durum(e.message, true); }
+      durum('');
+      // hata olursa seçim boşalır, aynı satır yeniden seçilebilir
+      try { doldur(ilce, await getir({ t: 'ilce', id: il.value }), 'İlçe seçin'); } catch (e) { durum(e.message, true); il.value = ''; }
     });
     ilce.addEventListener('change', async () => {
       mah.disabled = true;
-      if (!ilce.value) return;
-      try { doldur(mah, await getir({ t: 'mahalle', id: ilce.value }), 'Mahalle seçin'); } catch (e) { durum(e.message, true); }
+      const id = ilce.value;
+      if (!id) return;
+      durum('');
+      // yanıt gelmeden başka ilçe seçildiyse eski liste yazılmaz
+      try { const liste = await getir({ t: 'mahalle', id }); if (ilce.value === id) doldur(mah, liste, 'Mahalle seçin'); }
+      catch (e) { if (ilce.value === id) { durum(e.message, true); ilce.value = ''; } }
     });
 
     const m2tr = v => tl(v) + ' m²';
     const sayi = id => { const v = parseFloat(String($(id).value).replace(',', '.')); return v > 0 ? v : null; };
-    let tekKat = 0;
+    let tekKat = 0, tavan = Infinity, sorgu = 0;
     // parselin çevresini %60 taşan uydu görüntüsü (Esri World Imagery, anahtarsız), çizimle aynı dönüşle
     const uydu = (sc, ox, oy) => {
       const { l0, f0, kx, ky, c, s, mx, my } = n.donus, h = tapu.geometri.coordinates[0];
@@ -213,10 +219,10 @@
         kalan += `M${P(i * z.h, j * z.h)}h${((k - i + 1) * z.h * s).toFixed(1)}v${(z.h * s).toFixed(1)}h-${((k - i + 1) * z.h * s).toFixed(1)}z`;
         i = k;
       }
-      const ciz0 = 'M' + n.map(p => P(...p)).join('L') + 'Z';
-      const parca = [uydu(s, ox, oy), el('path', { class: 'parsel-golge', d: ciz0 }), el('path', { class: 'parsel', d: ciz0 }), el('path', { class: 'yapilabilir', d: kalan })];
+      const ciz0 = [n, ...n.delikler].map(r => 'M' + r.map(p => P(...p)).join('L') + 'Z').join('');
+      const parca = [uydu(s, ox, oy), el('path', { class: 'parsel-golge', d: ciz0 }), el('path', { class: 'parsel', 'fill-rule': 'evenodd', d: ciz0 }), el('path', { class: 'yapilabilir', d: kalan })];
       const kaynak = el('text', { class: 'kaynak', x: 412, y: 294, 'text-anchor': 'end' }); kaynak.textContent = 'Uydu: Esri, Maxar'; parca.push(kaynak);
-      const A = Number(m2.value), yer = O.sigdir(z, A);
+      const A = Number(m2.value), yer = A <= tavan && O.sigdir(z, A);
       if (yer) {
         const kutu = { x: ox + yer.x * s, y: oy + yer.y * s, width: yer.g * s, height: yer.d * s };
         parca.push(el('image', { ...kutu, class: 'ev-cati', href: yer.g >= yer.d ? 'img/cati.webp' : 'img/cati-dikey.webp', preserveAspectRatio: 'none' }), el('rect', { ...kutu, class: 'ev' }));
@@ -228,21 +234,22 @@
       const t0 = el('text', { x: 16, y: 279 }); t0.textContent = '0'; const t1 = el('text', { x: 16 + cubuk, y: 279, 'text-anchor': 'middle' }); t1.textContent = bes + ' m';
       olcek.append(t0, t1); parca.push(olcek);
       svg.replaceChildren(...parca);
-      durum(yer ? '' : `${A} m² tek katta sığmıyor; en çok ${tl(tekKat)} m².`, !yer);
+      durum(yer ? '' : tekKat ? `${A} m² tek katta sığmıyor; en çok ${tl(tekKat)} m².` : `Bu arsaya ${tl(cekmeZ)} m çekmeyle ev sığmıyor.`, !yer);
     };
     const hesapla2 = () => {
       if (!n) return;
       const cekme = sayi('#a-cekme') ?? 0, taks = sayi('#a-taks'), emsal = sayi('#a-emsal');
       if (cekme !== cekmeZ) { z = O.izgara(n, cekme); cekmeZ = cekme; }
-      const ust = taks ? taks * tapu.alan : Infinity;
-      tekKat = O.enBuyuk(z, ust);
-      const iki = Math.min(tekKat * 2, emsal ? emsal * tapu.alan : Infinity);
+      const emsalUst = emsal ? emsal * tapu.alan : Infinity;
+      tavan = Math.min(taks ? taks * tapu.alan : Infinity, emsalUst);
+      tekKat = O.enBuyuk(z, tavan);
+      const iki = Math.min(tekKat * 2, emsalUst);
       $('#a-yer').textContent = [adDuzelt(tapu.ozet), tapu.mevkii].filter(Boolean).join(' · ');
-      $('#a-tapu').textContent = m2tr(tapu.alan) + (tapu.nitelik ? ' · ' + adDuzelt(tapu.nitelik) : '');
+      $('#a-tapu').textContent = (tapu.cizimden ? '≈ ' : '') + m2tr(Math.round(tapu.alan)) + (tapu.cizimden ? ' (çizimden)' : '') + (/\p{L}/u.test(tapu.nitelik) ? ' · ' + adDuzelt(tapu.nitelik) : '');
       $('#a-kalan').textContent = m2tr(z.kalan);
       $('#a-tek').textContent = m2tr(tekKat);
       $('#a-iki').textContent = m2tr(Math.floor(iki / 5) * 5);
-      const tarim = /^\s*(tarla|bağ|bahçe|zeytin|mera|fındık)/i.test(tapu.nitelik);
+      const tarim = /tarla|zeytinli|fındıklı|\bmera\b|^\s*(bağ|bahçe)(?=[\s,]|$)|^\s*(sebze|meyv[ea]|elma|ceviz|badem) bahçesi/.test(String(tapu.nitelik).toLocaleLowerCase('tr'));
       $('#a-not').textContent = tarim ? `Tarım arazisinde (${tapu.nitelik.toLocaleLowerCase('tr')}) ev izni ve büyüklüğü belediyeye bağlıdır.` : '';
       $('#a-not').hidden = !tarim;
       $('#a-sonuc').hidden = false;
@@ -255,12 +262,22 @@
     $('#arsa-form').addEventListener('submit', async e => {
       e.preventDefault();
       const ada = $('#a-ada').value.trim(), parsel = $('#a-parsel').value.trim();
-      if (!mah.value || !/^\d+$/.test(ada) || !/^\d+$/.test(parsel)) { durum('İl, ilçe, mahalle, ada ve parsel girin.', true); return; }
-      durum('Tapu Kadastro’dan alınıyor…');
+      const eksik = !ilce.value ? 'İlçe seçin.' : mah.disabled || !mah.value ? 'Mahalle seçin.' : !/^\d+$/.test(ada) ? 'Ada numarasını girin; ada yoksa 0 yazın.' : !/^\d+$/.test(parsel) ? 'Parsel numarasını girin.' : '';
+      if (eksik) { durum(eksik, true); return; }
+      const bu = ++sorgu; // yalnız son basılan sorgu ekrana yazar
+      durum('Parsel aranıyor…');
       try {
-        tapu = await getir({ t: 'parsel', m: mah.value, a: ada, p: parsel });
-        if (!tapu.geometri || tapu.geometri.type !== 'Polygon') throw new Error('Bu parselin çizimi alınamadı');
-        n = O.duzle(tapu.geometri.coordinates[0]); cekmeZ = null;
+        const yeni = await getir({ t: 'parsel', m: mah.value, a: ada, p: parsel });
+        if (bu !== sorgu) return;
+        const g = yeni.geometri, parcalar = g?.type === 'Polygon' ? [g.coordinates] : g?.type === 'MultiPolygon' ? g.coordinates : [];
+        if (!parcalar.length) throw new Error('Bu parselin çizimi alınamadı');
+        // bölünmüş parselde en büyük parça kullanılır
+        const cizimler = parcalar.map(p => O.duzle(p[0], p.slice(1))), alanlar = cizimler.map(O.alan), i = alanlar.indexOf(Math.max(...alanlar));
+        tapu = yeni; n = cizimler[i]; cekmeZ = null;
+        tapu.geometri = { type: 'Polygon', coordinates: parcalar[i] };
+        // kaynakta her 25 parselin birinde alan boş ya da virgülü kaymış (10 kat); o zaman çizimin alanı geçerli
+        const toplam = alanlar.reduce((a, b) => a + b, 0);
+        if (Math.abs(toplam - tapu.alan) > toplam / 2) { tapu.alan = toplam; tapu.cizimden = true; }
         $('#plan-svg').setAttribute('hidden', ''); $('#arsa-svg').removeAttribute('hidden');
         hesapla2();
         // seçili alan arsaya sığmıyorsa cetvel sığan en büyük eve çekilir
@@ -270,9 +287,10 @@
         durum('Uydu görüntüsü alınıyor…');
         const href = $('#arsa-svg image')?.getAttribute('href');
         if (href) await new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = href; setTimeout(r, 5000); });
+        if (bu !== sorgu) return;
         ac();
         ciz(); // sığma durumunu yeniden yazar
-      } catch (err) { durum(err.message, true); }
+      } catch (err) { if (bu === sorgu) durum(err.message, true); }
     });
     ['#a-cekme', '#a-taks', '#a-emsal'].forEach(id => $(id).addEventListener('input', hesapla2));
     m2.addEventListener('input', () => { if (n) ciz(); });
