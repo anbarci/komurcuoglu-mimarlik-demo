@@ -160,9 +160,12 @@
     const bosSec = (sec, metin) => { sec.replaceChildren(new Option(metin, '')); sec.disabled = true; };
     // plan, cetvel ve fiyat arsa gösterilince açılır
     const ac = () => $('.fiyat-ic').classList.remove('bekliyor');
-    let n = null, z = null, tapu = null, kisik = null, olcu = null, yer = null, konum = null; // konum: evin elle seçilen ortası, metre
+    let n = null, z = null, tapu = null, kisik = null, tutus = null, olcu = null, yer = null, konum = null; // konum: evin elle seçilen ortası, metre
     const evG = document.createElementNS(svgNS, 'g');
     evG.setAttribute('class', 'ev-grup'); evG.setAttribute('tabindex', '0'); evG.setAttribute('role', 'button');
+    // dokunulan alan çizim yenilenirken silinmez; silinirse telefon sürüklemeyi yarıda kesebilir
+    const evIc = document.createElementNS(svgNS, 'g'), evAlan = document.createElementNS(svgNS, 'rect');
+    evAlan.setAttribute('class', 'ev-alan'); evG.append(evIc, evAlan);
     const ilceYukle = async () => {
       bosSec(ilce, 'Yükleniyor…');
       try { doldur(ilce, await getir({ t: 'ilce' }), 'İlçe seçin'); durum(''); }
@@ -244,9 +247,11 @@
         const t = el('text', { class: 'ev-yazi' + (kucuk ? ' disarida' : ''), x: Math.max(54, Math.min(366, cx)), y: kucuk ? kutu.y - 8 : cy, 'text-anchor': 'middle', dy: kucuk ? '0' : '.35em' }); t.textContent = ad;
         // parmak için tutma alanı ev küçük olsa da en az 56 birim (telefonda ~44 px)
         const tw = Math.max(56, kutu.width), th = Math.max(56, kutu.height + 22);
-        evG.replaceChildren(el('image', { ...kutu, class: 'ev-cati', href: yer.g >= yer.d ? 'img/cati.webp' : 'img/cati-dikey.webp', preserveAspectRatio: 'none' }), el('rect', { ...kutu, class: 'ev' }), t,
-          el('circle', { class: 'ev-tut', cx, cy: alt + 7, r: 10 }), el('use', { class: 'ev-ok', href: '#i-arrows-move', x: cx - 7, y: alt, width: 14, height: 14 }),
-          el('rect', { class: 'ev-alan', x: cx - tw / 2, y: cy - th / 2 + 6, width: tw, height: th }));
+        for (const [k, v] of Object.entries({ x: cx - tw / 2, y: cy - th / 2 + 6, width: tw, height: th })) evAlan.setAttribute(k, v);
+        evIc.replaceChildren(el('image', { ...kutu, class: 'ev-cati', href: yer.g >= yer.d ? 'img/cati.webp' : 'img/cati-dikey.webp', preserveAspectRatio: 'none' }), el('rect', { ...kutu, class: 'ev' }), t,
+          el('circle', { class: 'ev-tut', cx, cy: alt + 7, r: 10 }), el('use', { class: 'ev-ok', href: '#i-arrows-move', x: cx - 7, y: alt, width: 14, height: 14 }));
+        // ev parmağın olduğu yere sığmıyorsa kesik çerçeve parmağı izler, ev sığdığı yerde kalır
+        if (tutus && konum) evIc.prepend(el('rect', { class: 'ev-istek', x: ox + (konum[0] - yer.g / 2) * s, y: oy + (konum[1] - yer.d / 2) * s, width: kutu.width, height: kutu.height }));
         evG.setAttribute('aria-label', `Ev, ${ad}. Ok tuşlarıyla taşınır.`);
       }
       const sigma = $('#a-sigma');
@@ -255,18 +260,21 @@
     };
     // ev haritada sürüklenir; parmağa en yakın sığdığı yerde durur, çekme sınırını geçemez
     const harita = $('#arsa-svg');
-    let tutus = null;
     const metre = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(harita.getScreenCTM().inverse()); return [(p.x - olcu.ox) / olcu.s, (p.y - olcu.oy) / olcu.s]; };
     const orta = () => [yer.x + yer.g / 2, yer.y + yer.d / 2];
     harita.addEventListener('touchstart', e => { if (e.target.closest('.ev-grup')) e.preventDefault(); }, { passive: false }); // evden tutunca sayfa kaymasın
     harita.addEventListener('pointerdown', e => {
-      if (e.button || !e.target.closest('.ev-grup')) return;
+      if (tutus || e.button || !e.target.closest('.ev-grup')) return;
       const p = metre(e), o = orta();
-      tutus = [p[0] - o[0], p[1] - o[1]];
+      tutus = { id: e.pointerId, x: p[0] - o[0], y: p[1] - o[1] };
       harita.setPointerCapture(e.pointerId); evG.classList.add('tutuluyor');
     });
-    harita.addEventListener('pointermove', e => { if (!tutus) return; const p = metre(e); konum = [p[0] - tutus[0], p[1] - tutus[1]]; evCiz(); });
-    ['pointerup', 'pointercancel'].forEach(t => harita.addEventListener(t, () => { if (tutus && konum) konum = orta(); tutus = null; evG.classList.remove('tutuluyor'); }));
+    harita.addEventListener('pointermove', e => { if (tutus?.id !== e.pointerId) return; const p = metre(e); konum = [p[0] - tutus.x, p[1] - tutus.y]; evCiz(); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => harita.addEventListener(t, e => {
+      if (tutus?.id !== e.pointerId) return;
+      tutus = null; evG.classList.remove('tutuluyor');
+      if (konum) { konum = orta(); evCiz(); }
+    }));
     evG.addEventListener('keydown', e => {
       const y = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
       if (!y) return;
