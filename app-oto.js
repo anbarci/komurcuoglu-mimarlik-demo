@@ -8,7 +8,7 @@
   const duvar = $('.duvar-video');
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { duvar.src = 'img/duvar-son.jpg'; $$('.katman-yan li').forEach(li => li.classList.add('geldi')); }
   else new IntersectionObserver((e, o) => {
-    if (!e[0].isIntersecting) return;
+    if (!e.at(-1).isIntersecting) return;
     o.disconnect();
     const r = new Image();
     r.onload = () => {
@@ -160,7 +160,7 @@
     let yuklendi = false, n = null, z = null, cekmeZ = null, tapu = null;
     // il listesi bölüme yaklaşınca yüklenir, Denizli seçili gelir
     new IntersectionObserver(async (e, o) => {
-      if (!e[0].isIntersecting || yuklendi) return;
+      if (!e.at(-1).isIntersecting || yuklendi) return;
       yuklendi = true; o.disconnect();
       try { doldur(il, await getir({ t: 'il' }), 'İl seçin'); il.value = '42'; il.dispatchEvent(new Event('change')); }
       catch (err) { durum(err.message, true); ac(); } // sorgu çalışmıyorsa cetvel yine kullanılsın
