@@ -93,18 +93,18 @@
 
   // Kalem kalem hesap: evin alanı + seçilen malzemeler; fiyat gösterilmez, teklif WhatsApp'tan istenir
   const km2 = $('#k-m2');
-  // malzeme bloğu (aşağıda) kendi listesini buraya bağlar: [{ ad, secilen: [{ metin: 'Lavabo ve ayna: Alt dolap', ad: 'Alt dolap', resim, adim }] }]
+  // malzeme bloğu (aşağıda) kendi listesini buraya bağlar: [{ ad, secilen: [{ tur: 'Lavabo ve ayna', ad: 'Alt dolap', adim }] }]
   let secimler = () => [];
   const dokumYaz = () => {
     const once = new Set($$('#k-dokum li').map(li => li.dataset.ad));
-    $('#k-dokum').innerHTML = secimler().map(g => `<li data-ad="${g.ad}"${once.has(g.ad) ? '' : ' class="yeni"'}><b>${g.ad}</b><div class="dokum-kareler">${g.secilen.map(x => `<button type="button" data-adim="${x.adim}" aria-label="${x.metin}, değiştir"><img src="${x.resim}" alt="" width="240" height="240" decoding="async"><span>${x.ad}</span></button>`).join('')}</div></li>`).join('');
+    $('#k-dokum').innerHTML = secimler().map(g => `<li data-ad="${g.ad}"${once.has(g.ad) ? '' : ' class="yeni"'}><b>${g.ad}</b>${g.secilen.map(x => `<button type="button" data-adim="${x.adim}"><span>${x.tur}</span><span>${x.ad}</span></button>`).join('')}</li>`).join('');
   };
   const alanYaz = v => { km2.value = m2.value = v; $('.miktar-deger b', km2.parentElement).textContent = v; hesapla(); };
   km2.addEventListener('input', () => alanYaz(km2.value));
   m2.addEventListener('input', () => alanYaz(m2.value));
   $('#k-gonder').addEventListener('click', () => {
     const metin = `Merhaba Mehmet Bey, ${km2.value} m² ev için teklif almak istiyorum.`
-      + secimler().map(g => `\n\n${g.ad}\n` + g.secilen.map(x => '- ' + x.metin).join('\n')).join('');
+      + secimler().map(g => `\n\n${g.ad}\n` + g.secilen.map(x => `- ${x.tur}: ${x.ad}`).join('\n')).join('');
     window.open('https://wa.me/' + TEL + '?text=' + encodeURIComponent(metin), '_blank', 'noopener');
   });
 
@@ -406,9 +406,9 @@
     const resim = (x, i) => `img/malzeme/${x.d}-${i + 1}.webp`;
 
     mzKalem.innerHTML = `<div class="mz-gruplar" role="group" aria-label="Seçim bölümleri">${MALZEME.map(g => `<button type="button">${g.ad} <small></small></button>`).join('')}</div>
-      <div class="mz-bas"><p class="mz-adim"><span></span><button type="button" class="mz-temizle">Seçimleri temizle</button></p><div class="mz-cizgi"></div><h3 tabindex="-1"></h3></div>
+      <div class="mz-bas"><div class="mz-cizgi"></div><h3 tabindex="-1"></h3></div>
       <div class="mz-kartlar"></div>
-      <div class="mz-gezin"><button type="button" class="mz-geri"><svg class="ik" aria-hidden="true"><use href="#i-chevron-left"/></svg>Geri</button><button type="button" class="mz-ileri"><span></span><svg class="ik" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div>`;
+      <div class="mz-gezin"><button type="button" class="mz-geri"><svg class="ik" aria-hidden="true"><use href="#i-chevron-left"/></svg>Geri</button><span class="mz-adim"></span><button type="button" class="mz-ileri"><span></span><svg class="ik" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div>`;
     const sekmeler = $$('.mz-gruplar button', mzKalem), cizgi = $('.mz-cizgi', mzKalem), soru = $('h3', mzKalem), kartlar = $('.mz-kartlar', mzKalem);
     const [geri, ileri] = $$('.mz-gezin button', mzKalem);
 
@@ -421,7 +421,7 @@
         MALZEME[i] === g ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current');
       });
       [...cizgi.children].forEach((b, i) => b.classList.toggle('dolu', secili(g.k[i])));
-      $('.mz-temizle', mzKalem).hidden = !dolu;
+      $('.mz-temizle').hidden = !dolu;
       $('span', ileri).textContent = adim === N - 1 ? 'Özet' : 'İleri';
     };
     const ortala = () => {
@@ -430,10 +430,10 @@
     };
     const ciz = () => {
       const x = tum[adim], g = MALZEME.find(y => y.k.includes(x));
-      $('.mz-adim span', mzKalem).innerHTML = `<b>Adım ${adim + 1}</b> / ${N}`;
+      $('.mz-adim', mzKalem).innerHTML = `<b>Adım ${adim + 1}</b> / ${N}`;
       soru.textContent = x.q;
       cizgi.innerHTML = g.k.map(y => `<button type="button" aria-label="${y.t}"${y === x ? ' aria-current="step"' : ''}></button>`).join('');
-      kartlar.innerHTML = x.s.map((o, i) => `<div class="mz-kart"><button type="button" class="mz-sec"><img src="${resim(x, i)}" alt="" width="1200" height="1200" decoding="async"><span><b>${o[0]}</b><small>${o[2]}</small></span></button><button type="button" class="mz-buyut" aria-label="Büyüt: ${o[0]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7"/><path d="M10 21H3v-7"/></svg></button></div>`).join('');
+      kartlar.innerHTML = x.s.map((o, i) => `<div class="mz-kart"><button type="button" class="mz-sec"><img src="${resim(x, i)}" alt="" width="1200" height="1200" decoding="async"><span><b>${o[0]}</b><small>${o[2]}</small></span></button><button type="button" class="mz-buyut" aria-label="Büyüt: ${o[0]}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.2 15.2 21.5 21.5M10 7v6M7 10h6"/></svg></button></div>`).join('');
       geri.disabled = adim === 0;
       if (tum[adim + 1]) tum[adim + 1].s.forEach((o, i) => { new Image().src = resim(tum[adim + 1], i); });
       yenile();
@@ -470,14 +470,11 @@
     });
     geri.addEventListener('click', () => git(adim - 1));
     ileri.addEventListener('click', () => git(adim + 1));
-    $('.mz-temizle', mzKalem).addEventListener('click', () => {
+    $('.mz-temizle').addEventListener('click', () => {
       if (!confirm('Tüm seçimler silinsin mi?')) return;
       secim = tum.map(() => null); git(0); dokumYaz();
     });
-    secimler = () => MALZEME.filter(g => g.k.some(secili)).map(g => ({ ad: g.ad, secilen: g.k.filter(secili).map(x => {
-      const n = tum.indexOf(x), i = secim[n], ad = x.s[i][0];
-      return { metin: `${x.t}: ${ad}`, ad, resim: resim(x, i).replace('malzeme/', 'malzeme/k/'), adim: n };
-    }) }));
+    secimler = () => MALZEME.filter(g => g.k.some(secili)).map(g => ({ ad: g.ad, secilen: g.k.filter(secili).map(x => { const n = tum.indexOf(x); return { tur: x.t, ad: x.s[secim[n]][0], adim: n }; }) }));
     $('#k-dokum').addEventListener('click', e => { const b = e.target.closest('[data-adim]'); if (b) git(Number(b.dataset.adim)); });
     ciz();
     dokumYaz();
