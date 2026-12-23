@@ -24,4 +24,11 @@ assert(Math.abs(O.alan(nD) - 900) < 1, 'delikli alan ' + O.alan(nD));
 const zD = O.izgara(nD, 0);
 assert(Math.abs(zD.kalan - 900) < 25, 'delikli kalan ' + zD.kalan);
 assert(O.enBuyuk(zD, 1e9) <= 15 * 25, 'ev deliğin üstüne binemez');
+// Acıpayam 292/3: uzun kenara paralel ev 1.190 m², çevrilince belirgin büyür
+const egik = [[29.2163859, 37.1347858], [29.2159982, 37.1347722], [29.2155307, 37.1347018], [29.2152385, 37.1346579], [29.2155879, 37.1342973], [29.2160831, 37.1342084], [29.2162414, 37.1343879], [29.2163859, 37.1347858]];
+assert(O.enIyi(egik, [], 5, 1e9).tekKat > 1.2 * O.enBuyuk(O.izgara(O.duzle(egik), 5), 1e9));
+assert.equal(O.enIyi(halka, [], 5, 120).tekKat, 120);
+for (const [n, b] of [['TARLA', 'tarim'], ['KARGİR EV VE TARLA', 'tarim'], ['ZEYTİNLİK', 'tarim'], ['Bağ', 'tarim'], ['Sebze Bahçesi', 'tarim'],
+  ['YALNIZMEZAR DEVLET ORMANI', 'evsiz'], ['-KANAL---', 'evsiz'], ['Kanal Ve Yol', 'evsiz'], ['MERA', 'evsiz'], ['Göl Sahası', 'evsiz'], ['Tarla (Kanal)', 'tarim'],
+  ['ARSA', ''], ['Yol Fazlası Arsa', ''], ['Bahçeli Kargir Ev', ''], ['Avlulu Kerpiç Ev', ''], ['', ''], [null, '']]) assert.equal(O.tur(n), b, n);
 console.log('tamam', { kalan: Math.round(z.kalan), eb, ebL });

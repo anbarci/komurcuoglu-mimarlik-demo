@@ -1,7 +1,7 @@
 // Parsel geometrisinden yapılaşma ölçümü: çekme sonrası kalan alan ve sığan en büyük dikdörtgen ev.
 const ArsaOlcum = (() => {
   // boylam/enlem → metre (parsel ölçeğinde düzlem yaklaşımı yeterli), en uzun kenar yatay olacak biçimde döndürülür
-  const duzle = (halka, delikler = []) => {
+  const duzle = (halka, delikler = [], ek = 0) => {
     const [l0, f0] = halka[0], kx = Math.cos(f0 * Math.PI / 180) * 111320, ky = 110540;
     const metre = h => {
       const r = h.map(([l, f]) => [(l - l0) * kx, (f - f0) * ky]);
@@ -11,6 +11,7 @@ const ArsaOlcum = (() => {
     const ham = metre(halka);
     let en = 0, aci = 0;
     ham.forEach((p, i) => { const q = ham[(i + 1) % ham.length], u = Math.hypot(q[0] - p[0], q[1] - p[1]); if (u > en) { en = u; aci = Math.atan2(q[1] - p[1], q[0] - p[0]); } });
+    aci += ek;
     const c = Math.cos(-aci), s = Math.sin(-aci);
     const don = r => r.map(([x, y]) => [x * c - y * s, -(x * s + y * c)]); // svg'de y aşağı
     const n = don(ham);
@@ -86,6 +87,24 @@ const ArsaOlcum = (() => {
     return a * 5;
   };
 
-  return { duzle, alan, izgara, sigdir, enBuyuk };
+  // ev önce en uzun kenara paralel, sonra 15° adımlarla çevrilerek denenir; çevirmek ancak %5'ten çok kazandırırsa seçilir
+  const enIyi = (halka, delikler, cekme, ust) => {
+    let iyi = null;
+    for (let d = 0; d < 90; d += 15) {
+      const n = duzle(halka, delikler, d * Math.PI / 180), z = izgara(n, cekme), tekKat = enBuyuk(z, ust);
+      if (!iyi || tekKat > iyi.tekKat * 1.05) iyi = { n, z, tekKat };
+    }
+    return iyi;
+  };
+
+  // tapu niteliği: 'evsiz' (orman, yol, kanal…), 'tarim' ya da ''
+  const tur = nitelik => {
+    const t = String(nitelik ?? '').toLocaleLowerCase('tr');
+    if (/tarla|zeytinli|fındıklı|^\s*(bağ|bahçe)(?=[\s,]|$)|^\s*(sebze|meyv[ea]|elma|ceviz|badem) bahçesi/.test(t)) return 'tarim';
+    return /orman|\bkanal|\bmera\b|mezarlı[kğ]|\byol(u|boşluğu)?\b(?! fazlası)|\bpark\b|\bbaraj|\bgöl(et)?\b|\bdere(\b|yatağı)|trafo|pilon/.test(t)
+      && !/arsa|\bevi?\b|bahçe|\bbağ\b|avlu/.test(t) ? 'evsiz' : '';
+  };
+
+  return { duzle, alan, izgara, sigdir, enBuyuk, enIyi, tur };
 })();
 if (typeof module !== 'undefined') module.exports = ArsaOlcum;

@@ -69,10 +69,11 @@ $dosya = $dizin . '/' . sha1($url) . '.json';
 if (is_file($dosya) && time() - filemtime($dosya) < $sure) { readfile($dosya); exit; }
 
 // Belediye servisi arada bir isteği geri çeviriyor, ikinci istek geçiyor. ArcGIS 200 içinde {"error":...} de dönebilir
-for ($n = 0; $n < 3; $n++) {
-    if ($n) usleep(400000 * $n);
+$bitis = microtime(true) + 12; // servis çökükse sunucunun az sayıdaki PHP işçisi uzun süre dolu kalmasın
+for ($n = 0; $n < 3 && ($kalan = $bitis - microtime(true)) > 1; $n++) {
+    if ($n) usleep(400000);
     $c = curl_init($url);
-    curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_TIMEOUT => 10, CURLOPT_USERAGENT => 'Mozilla/5.0']);
+    curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_TIMEOUT_MS => (int)(min(7, $kalan) * 1000), CURLOPT_USERAGENT => 'Mozilla/5.0']);
     $govde = curl_exec($c);
     $veri = curl_getinfo($c, CURLINFO_HTTP_CODE) === 200 ? json_decode((string)$govde, true) : null;
     if (is_array($veri) && !isset($veri['error'])) break;
