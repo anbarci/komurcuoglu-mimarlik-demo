@@ -200,7 +200,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .katman-anahtar { list-style: none; margin: 1.25rem 0 0; padding: 0; counter-reset: k; display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; }
 .katman-anahtar li { counter-increment: k; display: flex; align-items: center; gap: .5rem; font-weight: 600; }
 .katman-anahtar li::before { content: counter(k); width: 1.6rem; height: 1.6rem; display: grid; place-items: center; border: 2px solid var(--murekkep); border-radius: 50%; font-size: .8rem; }
-.katman-anahtar i { width: 1.1rem; height: 1.1rem; background: var(--r); border: 1px solid var(--murekkep); }
+.katman-anahtar i { flex: none; width: 1.1rem; height: 1.1rem; background: var(--r); border: 1px solid var(--murekkep); }
 
 /* fiyat */
 
@@ -946,4 +946,11 @@ html[data-tema="gece"] .mz-sec[aria-pressed="true"]::after { background-image: u
   .kalem-sonuc .dokum-liste { grid-row: 1 / 4; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; }
   .kalem-sonuc .mz-temizle { align-self: start; }
   .kalem-sonuc:has(.dokum-liste:empty) { max-width: 26rem; }
+}
+/* bilgisayar ve tablette duvar ile dokuz katman tek ekrana sığar */
+@media (min-width: 761px) {
+  .kesit { padding-top: 3.5rem; }
+  .duvar-film { grid-template-columns: clamp(50%, (100svh - 17rem) * 1.52, 66%) minmax(0, 1fr); align-items: start; }
+  .katman-yan li { padding: .3rem 0; line-height: 1.25; }
+  .katman-yan li::before { flex: none; }
 }

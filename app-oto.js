@@ -502,10 +502,17 @@
       if (i === secili) return;
       onceki = secili; secili = i;
       tumu.forEach(li => { const s = Number(li.dataset.i) === i; li.classList.toggle('secili', s); dugme(li).setAttribute('aria-pressed', String(s)); });
-      const yeni = katmanlar[i].dataset.img;
+      const ileri = onceki < 0 || ((i - onceki + katmanlar.length) % katmanlar.length) <= katmanlar.length / 2;
+      // son katmanda üç seçenek var (ahşap, taş, panel): sırayla kaplanır, sonuncuda durur
+      const resimler = katmanlar[i].dataset.img.split(' ');
+      clearTimeout(siradaki);
+      const kaplat = k => { kapla(resimler[k], ileri); if (resimler[k + 1]) siradaki = setTimeout(() => kaplat(k + 1), 1900); };
+      kaplat(0);
+    };
+    let siradaki;
+    const kapla = (yeni, ileri) => {
       if (duvar.getAttribute('src') === yeni && !kutu.querySelector('.duvar-ust')) return;
       // yeni katman duvarın üstüne sürülür: dışa doğru gidince sağdan, içe doğru gidince soldan (döngüde kısa yön)
-      const ileri = onceki < 0 || ((i - onceki + katmanlar.length) % katmanlar.length) <= katmanlar.length / 2;
       kutu.querySelectorAll('.duvar-ust').forEach(u => u.remove());
       const ust = Object.assign(new Image(), { className: 'duvar-ust ' + (ileri ? 'sagdan' : 'soldan'), alt: '' });
       ust.onload = () => { kutu.append(ust); ust.addEventListener('animationend', () => { duvar.src = yeni; duvar.onload = () => ust.remove(); }, { once: true }); };
@@ -579,7 +586,7 @@
     else new IntersectionObserver((e, g) => {
       if (!e.at(-1).isIntersecting) return;
       g.disconnect();
-      Promise.allSettled(katmanlar.map(li => Object.assign(new Image(), { src: li.dataset.img }).decode())).then(() => oyna(0));
+      Promise.allSettled(katmanlar.flatMap(li => li.dataset.img.split(' ')).map(src => Object.assign(new Image(), { src }).decode())).then(() => oyna(0));
     }, { threshold: .4 }).observe(duvar);
   }
 
