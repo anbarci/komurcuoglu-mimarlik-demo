@@ -452,7 +452,7 @@
       if (!kart) return;
       const i = [...kartlar.children].indexOf(kart), x = tum[adim];
       if (e.target.closest('.mz-buyut')) {
-        isikListe = () => x.s.map((o, k) => ({ dataset: { src: resim(x, k), alt: o[0], ad: o[0] } }));
+        isikListe = () => x.s.map((o, k) => ({ dataset: { src: resim(x, k), alt: o[0], ad: `${o[0]}: ${o[2]}` } }));
         goster(i); isik.showModal(); return;
       }
       if (e.detail > 1) return; // çift tıklama seçimi geri almasın
