@@ -266,7 +266,7 @@
       $('#a-nitelik').textContent = adDuzelt(ad);
       $('#a-nitelik').parentElement.hidden = !ad;
       $('.hesap').classList.toggle('evsiz', !z);
-      $('#a-sonuc').hidden = false;
+      $('#a-sonuc').hidden = $('#a-gonder').hidden = false;
       // cetvelde arsaya sığmayan kısım taralı
       const cet = $('#cetvel'), sinir = ikiKat;
       cet.classList.toggle('sinirli', !!z && sinir < Number(m2.max));
@@ -294,10 +294,11 @@
         const toplam = alanlar.reduce((a, b) => a + b, 0);
         if (Math.abs(toplam - tapu.alan) > toplam / 2) { tapu.alan = toplam; tapu.cizimden = true; }
         $('#plan-svg').setAttribute('hidden', ''); $('#arsa-svg').removeAttribute('hidden');
+        $$('.imar input').forEach(i => { i.value = i.defaultValue; }); // önceki arsanın imar değerleri buna taşınmasın
         hesapla2();
         // seçili alan arsaya sığmıyorsa cetvel sığan en büyük eve çekilir
         const sigan = ikiKat;
-        if (dar) $('.imar').open = true; // çekme payı hemen değiştirilebilsin
+        $('.imar').open = !!dar; // çekme payı hemen değiştirilebilsin
         if (sigan >= Number(m2.min) && Number(m2.value) > sigan) { m2.value = Math.min(sigan, Number(m2.max)); m2.dispatchEvent(new Event('input')); }
         // sonuç uydu görüntüsü gelince açılır; boş koyu harita görünmesin (en çok 5 sn beklenir)
         durum('Uydu görüntüsü alınıyor…');
@@ -309,17 +310,16 @@
         const plan = $('.fiyat-ic > .plan');
         if (plan.getBoundingClientRect().top > innerHeight / 2) { document.activeElement?.blur(); plan.scrollIntoView(); }
       } catch (err) {
-        // önceki arsa hatanın altında durmasın
-        n = null; $('#a-sonuc').hidden = $('#a-not').hidden = true; $('#cetvel').classList.remove('sinirli'); $('.hesap').classList.remove('evsiz'); $('#a-sigma').textContent = '';
-        $('#arsa-svg').setAttribute('hidden', ''); $('#plan-svg').removeAttribute('hidden');
+        // önceki arsa hatanın altında durmasın; sonraki sonuç bütün alanları yeniden yazar
+        n = null; $('.fiyat-ic').classList.add('bekliyor');
         durum(err.message, true);
       } finally { dugme.disabled = false; }
     });
     ['#a-cekme', '#a-taks', '#a-emsal'].forEach(id => $(id).addEventListener('input', hesapla2));
     m2.addEventListener('input', () => { if (n) ciz(); });
     $('#a-gonder').addEventListener('click', e => {
-      const satir = ['Merhaba Mehmet Bey, sitedeki parsel sorgusundan yazıyorum.', n && `- Arsa: ${$('#a-yer').textContent}, ${$('#a-tapu').textContent}`,
-        `- Ev: ${m2.value} m²`, `- Hesap: ≈ ${$('#tl-deger').textContent} TL (KDV hariç)`].filter(Boolean);
+      const satir = ['Merhaba Mehmet Bey, sitedeki parsel sorgusundan yazıyorum.', `- Arsa: ${$('#a-yer').textContent}, ${$('#a-tapu').textContent}`,
+        `- Ev: ${m2.value} m²`, `- Hesap: ≈ ${$('#tl-deger').textContent} TL (KDV hariç)`];
       e.currentTarget.href = 'https://wa.me/' + TEL + '?text=' + encodeURIComponent(satir.join('\n'));
     });
   }
