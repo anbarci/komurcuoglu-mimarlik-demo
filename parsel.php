@@ -36,7 +36,30 @@ if (is_file($YEREL)) {
 
 $ARC = 'https://cbsportal.denizli.bel.tr/server/rest/services/megsis/tkgm_parsel/MapServer';
 
-$q = fn($katman, $par, $bicim = 'json') => "$ARC/$katman/query?" . http_build_query($par) . '&f=' . $bicim;
+// geojson istenmez: servis o biçimde isteklerin üçte birini 500 ile çeviriyor, json'da hiç (23 Aralık 2026: 28/40'a karşı 40/40)
+$q = fn($katman, $par) => "$ARC/$katman/query?" . http_build_query($par) . '&f=json';
+
+// ArcGIS halkaları → GeoJSON: saat yönündeki halka yeni parça açar, ters yöndeki delik kendisini içeren parçaya girer
+function geojson(array $halkalar): ?array {
+    $alan = function ($h) { $a = 0; for ($i = 1; $i < count($h); $i++) $a += ($h[$i][0] - $h[$i - 1][0]) * ($h[$i][1] + $h[$i - 1][1] - 2 * $h[0][1]); return $a; };
+    $icinde = function ($n, $h) {
+        $ic = false;
+        for ($i = 1; $i < count($h); $i++) {
+            [$x1, $y1] = $h[$i - 1]; [$x2, $y2] = $h[$i];
+            if (($y1 > $n[1]) !== ($y2 > $n[1]) && $n[0] < ($x2 - $x1) * ($n[1] - $y1) / ($y2 - $y1) + $x1) $ic = !$ic;
+        }
+        return $ic;
+    };
+    $parca = []; $delik = [];
+    foreach ($halkalar as $h) if ($alan($h) > 0) $parca[] = [$h]; else $delik[] = $h;
+    if (!$parca) return null;
+    foreach ($delik as $h) {
+        $k = 0;
+        foreach ($parca as $i => $p) if ($icinde($h[0], $p[0])) { $k = $i; break; }
+        $parca[$k][] = $h;
+    }
+    return count($parca) === 1 ? ['type' => 'Polygon', 'coordinates' => $parca[0]] : ['type' => 'MultiPolygon', 'coordinates' => $parca];
+}
 switch ($t) {
     case 'ilce':
         $url = $q(0, ['where' => '1=1', 'outFields' => 'ilce_objectid_tapu,ilcead', 'returnDistinctValues' => 'true',
@@ -52,7 +75,7 @@ switch ($t) {
         // m, a, p ctype_digit ile tam sayıya çevrildi; tırnak içine yalnız bu sayılar girer (enjeksiyon yok)
         $url = ($m && $a !== null && $p !== null)
             ? $q(0, ['where' => "mahalle_tapukimlikno=$m AND adano='$a' AND parselno='$p'",
-                'outFields' => 'tapualan,tapucinsaciklama,tapumahallead,ilcead', 'outSR' => '4326', 'returnGeometry' => 'true'], 'geojson')
+                'outFields' => 'tapualan,tapucinsaciklama,tapumahallead,ilcead', 'outSR' => '4326', 'returnGeometry' => 'true'])
             : null;
         $sure = 7 * 86400; break;
     default: $url = null;
@@ -64,7 +87,7 @@ if (!is_dir($dizin)) mkdir($dizin, 0700);
 $dosya = $dizin . '/' . sha1($url) . '.json';
 if (is_file($dosya) && time() - filemtime($dosya) < $sure) { readfile($dosya); exit; }
 
-// Belediye servisi isteklerin dörtte birini rastgele geri çevirebiliyor (Aralık 2026 ölçümü), yinelenince geçiyor. ArcGIS 200 içinde {"error":...} de dönebilir
+// Belediye servisi ara sıra yanıt vermeyebilir, yinelenince geçer. ArcGIS 200 içinde {"error":...} de dönebilir
 $bitis = microtime(true) + 12; // servis çökükse sunucunun az sayıdaki PHP işçisi uzun süre dolu kalmasın
 for ($n = 0; $n < 7 && ($kalan = $bitis - microtime(true)) > 1; $n++) {
     if ($n) usleep(250000);
@@ -83,8 +106,8 @@ if (!$veri) {
 if ($t === 'parsel') {
     $f = $veri['features'][0] ?? null;
     if (!$f) { http_response_code(404); exit('{"hata":"Bu ada/parsel bulunamadı"}'); }
-    $pr = $f['properties'] ?? [];
-    $cikti = ['geometri' => $f['geometry'] ?? null, 'alan' => (float)($pr['tapualan'] ?? 0),
+    $pr = $f['attributes'] ?? [];
+    $cikti = ['geometri' => geojson($f['geometry']['rings'] ?? []), 'alan' => (float)($pr['tapualan'] ?? 0),
         'nitelik' => $pr['tapucinsaciklama'] ?? '',
         'ozet' => trim(($pr['ilcead'] ?? '') . ' ' . ($pr['tapumahallead'] ?? '')) . " $a/$p"];
 } else {
