@@ -102,11 +102,41 @@
   const alanYaz = v => { km2.value = m2.value = v; $('.miktar-deger b', km2.parentElement).textContent = v; hesapla(); };
   km2.addEventListener('input', () => alanYaz(km2.value));
   m2.addEventListener('input', () => alanYaz(m2.value));
-  $('#k-gonder').addEventListener('click', () => {
-    const metin = `Merhaba Mehmet Bey, ${km2.value} m² ev için teklif almak istiyorum.`
-      + secimler().map(g => `\n\n${g.ad}\n` + g.secilen.map(x => `- ${x.tur}: ${x.ad}`).join('\n')).join('');
-    window.open('https://wa.me/' + TEL + '?text=' + encodeURIComponent(metin), '_blank', 'noopener');
-  });
+  // arsa bloğu (aşağıda) sorgulanan arsayı buraya bağlar: { svg, satirlar: [[ad, değer]] }
+  let arsaBilgi = () => null;
+  // telefonda paylaşım penceresi PDF'i dosya olarak WhatsApp'a verir; wa.me bağlantısı dosya taşıyamaz
+  const paylasir = matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: [new File(['x'], 'a.pdf', { type: 'application/pdf' })] });
+  let hazir = null; // izin süresi dolduysa bekleyen PDF: { metin, dosya }
+  const gonder = async dugme => {
+    const arsa = arsaBilgi(), gruplar = secimler(), yazi = $('.yazi', dugme), ad = dugme.dataset.ad ??= yazi.textContent;
+    const metin = ['Merhaba Mehmet Bey, teklif almak istiyorum.', '', ...(arsa ? arsa.satirlar : [['Ev', km2.value + ' m²']]).map(([a, d]) => `- ${a}: ${d}`)].join('\n')
+      + gruplar.map(g => `\n\n${g.ad}\n` + g.secilen.map(x => `- ${x.tur}: ${x.ad}`).join('\n')).join('');
+    const yaziyla = () => window.open('https://wa.me/' + TEL + '?text=' + encodeURIComponent(metin), '_blank', 'noopener');
+    if (dugme.getAttribute('aria-busy')) return;
+    // yalnız PDF gider: bilgisayarda PDF iner ve sohbet boş açılır; dosya veremeyen telefonda (uygulama içi tarayıcı) tek yol yazı
+    if (!paylasir) {
+      if (!matchMedia('(pointer: fine)').matches) { yaziyla(); return; }
+      window.open('https://wa.me/' + TEL, '_blank', 'noopener');
+    }
+    dugme.setAttribute('aria-busy', 'true');
+    try {
+      if (hazir?.metin !== metin) {
+        yazi.textContent = 'PDF hazırlanıyor…';
+        hazir = { metin, dosya: await TeklifPdf({ alan: km2.value, arsa, gruplar }) };
+      }
+      yazi.textContent = ad;
+      if (paylasir) await navigator.share({ files: [hazir.dosya] });
+      else {
+        const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(hazir.dosya), download: hazir.dosya.name });
+        a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      }
+    } catch (e) {
+      yazi.textContent = ad;
+      if (e.name === 'NotAllowedError' && hazir?.metin === metin) yazi.textContent = 'PDF hazır, gönder'; // hazırlık uzun sürdü, tarayıcı yeni dokunuş istiyor
+      else if (e.name !== 'AbortError' && paylasir) location.href = 'https://wa.me/' + TEL + '?text=' + encodeURIComponent(metin);
+    } finally { dugme.removeAttribute('aria-busy'); }
+  };
+  $('#k-gonder').addEventListener('click', e => gonder(e.currentTarget));
 
   // Arsa ölçümü: ada/parsel ile Tapu Kadastro'dan geometri (parsel.php), çekme sonrası sığan en büyük ev
   // belediye servisi adları karışık harfle veriyor (MERKEZEFENDİ, ALTINDERE): Türkçe baş harf büyük
@@ -340,11 +370,13 @@
     });
     ['#a-cekme', '#a-taks', '#a-emsal'].forEach(id => $(id).addEventListener('input', hesapla2));
     m2.addEventListener('input', () => { if (n) evCiz(); });
-    $('#a-gonder').addEventListener('click', e => {
-      const satir = ['Merhaba Mehmet Bey, sitedeki parsel sorgusundan yazıyorum.', `- Arsa: ${$('#a-yer').textContent}, ${$('#a-tapu').textContent}`,
-        `- Ev: ${m2.value} m²${!yer ? ` (${$('#a-cekme').value || 0} m çekmeyle arsaya sığmıyor)` : yer.g * yer.d < m2.value * .75 ? ', 2 kat' : ''}`, `- Hesap: ≈ ${$('#tl-deger').textContent} TL (KDV hariç)`];
-      e.currentTarget.href = 'https://wa.me/' + TEL + '?text=' + encodeURIComponent(satir.join('\n'));
-    });
+    arsaBilgi = () => n && {
+      svg: $('#arsa-svg'),
+      satirlar: [['Arsa', $('#a-yer').textContent], ['Tapu alanı', $('#a-tapu').textContent], ...($('#a-nitelik').textContent ? [['Niteliği', $('#a-nitelik').textContent]] : []),
+        ['Ev', `${m2.value} m²${!yer ? (z ? ` (${$('#a-cekme').value || 0} m çekmeyle arsaya sığmıyor)` : '') : yer.g * yer.d < m2.value * .75 ? ', 2 kat' : ''}`],
+        ['Yapı bedeli (KDV hariç)', `≈ ${$('#tl-deger').textContent} TL`]]
+    };
+    $('#a-gonder').addEventListener('click', e => { e.preventDefault(); gonder(e.currentTarget); });
   }
 
   // Malzeme seçimleri (katalog R02: 30 karar × 4 seçenek) kalem kalem hesabın içinde: adım adım; İleri ile sıradaki soruya geçilir.
@@ -474,7 +506,7 @@
       if (!confirm('Tüm seçimler silinsin mi?')) return;
       secim = tum.map(() => null); git(0); dokumYaz();
     });
-    secimler = () => MALZEME.filter(g => g.k.some(secili)).map(g => ({ ad: g.ad, secilen: g.k.filter(secili).map(x => { const n = tum.indexOf(x); return { tur: x.t, ad: x.s[secim[n]][0], adim: n }; }) }));
+    secimler = () => MALZEME.filter(g => g.k.some(secili)).map(g => ({ ad: g.ad, secilen: g.k.filter(secili).map(x => { const n = tum.indexOf(x); return { tur: x.t, ad: x.s[secim[n]][0], adim: n, resim: resim(x, secim[n]) }; }) }));
     $('#k-dokum').addEventListener('click', e => { const b = e.target.closest('[data-adim]'); if (b) git(Number(b.dataset.adim)); });
     ciz();
     dokumYaz();
