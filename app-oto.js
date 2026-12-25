@@ -117,7 +117,9 @@
     yazi.textContent = 'PDF hazırlanıyor…';
     try {
       if (hazir?.metin !== metin) {
-        const r = await fetch('teklif.php', { method: 'POST', headers: { 'Content-Type': 'application/pdf' }, body: await TeklifPdf({ alan: km2.value, arsa, gruplar }), signal: AbortSignal.timeout?.(20000) });
+        // iki PDF gider: müşterinin gördüğü fiyatsız olan, adresin sonuna ? eklenince açılan fiyatlı olan
+        const veri = { alan: km2.value, arsa, gruplar }, [sade, fiyatli] = await Promise.all([TeklifPdf(veri), TeklifPdf({ ...veri, birim: Number($('.birim').dataset.birim) })]);
+        const r = await fetch('teklif.php', { method: 'POST', headers: { 'Content-Type': 'application/pdf', 'X-Ilk-Boy': sade.size }, body: new Blob([sade, fiyatli]), signal: AbortSignal.timeout?.(20000) });
         if (!r.ok) throw new Error(r.status);
         hazir = { metin, adres: new URL((await r.json()).yol, location.href).href };
       }
@@ -498,7 +500,7 @@
       if (!confirm('Tüm seçimler silinsin mi?')) return;
       secim = tum.map(() => null); git(0); dokumYaz();
     });
-    secimler = () => MALZEME.filter(g => g.k.some(secili)).map(g => ({ ad: g.ad, secilen: g.k.filter(secili).map(x => { const n = tum.indexOf(x); return { tur: x.t, ad: x.s[secim[n]][0], adim: n, resim: resim(x, secim[n]) }; }) }));
+    secimler = () => MALZEME.filter(g => g.k.some(secili)).map(g => ({ ad: g.ad, secilen: g.k.filter(secili).map(x => { const n = tum.indexOf(x); return { tur: x.t, ad: x.s[secim[n]][0], adim: n, resim: resim(x, secim[n]), tutar: x.s[secim[n]][1], miktar: x.m }; }) }));
     $('#k-dokum').addEventListener('click', e => { const b = e.target.closest('[data-adim]'); if (b) git(Number(b.dataset.adim)); });
     ciz();
     dokumYaz();

@@ -61,7 +61,7 @@ const TeklifPdf = (() => {
     c.restore();
   };
 
-  // veri: { alan: '120', arsa: { svg, satirlar: [[ad, değer]] } | null, gruplar: [{ ad, secilen: [{ tur, ad, resim }] }] }
+  // veri: { alan: '120', arsa: { svg, satirlar: [[ad, değer]] } | null, gruplar: [{ ad, secilen: [{ tur, ad, resim, tutar, miktar }] }], birim: 23000 | yok (verilirse ürün tutarları ve toplam yazılır) }
   return async veri => {
     const aile = getComputedStyle(document.body).fontFamily, tuval = document.createElement('canvas'), c = tuval.getContext('2d');
     tuval.width = G; tuval.height = Y;
@@ -96,7 +96,7 @@ const TeklifPdf = (() => {
       y = Math.max(y + hg * 300 / 420, sy - 30) + 70;
     } else { yaz('Evin alanı', K, y + 20, 21, 400, '#5B6266'); yaz(veri.alan + ' m²', K, y + 54, 30, 700); y += 130; }
 
-    const en = (G - 2 * K - 40) / 2, kb = 130;
+    const en = (G - 2 * K - 40) / 2, kb = 130, tl = n => n.toLocaleString('tr-TR') + ' TL';
     for (const g of veri.gruplar) {
       const resimler = await Promise.all(g.secilen.map(u => resimAl(u.resim)));
       await yerAc(50 + kb);
@@ -106,11 +106,23 @@ const TeklifPdf = (() => {
         g.secilen.slice(i, i + 2).forEach((u, k) => {
           const x = K + k * (en + 40), r = resimler[i + k];
           if (r) c.drawImage(r, x, y, kb, kb);
-          yaz(u.tur, x + kb + 22, y + 45, 21, 400, '#5B6266'); yaz(u.ad, x + kb + 22, y + 80, 26, 700, '#1C2124', en - kb - 22);
+          const ust = veri.birim ? 28 : 45;
+          yaz(u.tur, x + kb + 22, y + ust, 21, 400, '#5B6266'); yaz(u.ad, x + kb + 22, y + ust + 35, 26, 700, '#1C2124', en - kb - 22);
+          if (veri.birim) yaz(`${tl(u.tutar)}  ·  ${u.miktar}`, x + kb + 22, y + ust + 72, 23);
         });
         y += kb + 18;
       }
       y += 34;
+    }
+    if (veri.birim) {
+      const ev = veri.alan * veri.birim, urun = veri.gruplar.flatMap(g => g.secilen).reduce((t, u) => t + u.tutar, 0);
+      await yerAc(270);
+      c.fillStyle = '#1C2124'; c.fillRect(K, y, G - 2 * K, 3); y += 52;
+      for (const [ad, tutar, boy] of [[`Yapı bedeli (${veri.alan} m² × ${tl(veri.birim)})`, ev, 26], ...(urun ? [['Seçilen ürünler', urun, 26]] : []), ['Toplam (KDV hariç)', ev + urun, 38]]) {
+        const kalin = boy > 30 ? 700 : 400; if (kalin === 700) y += 14;
+        yaz(ad, K, y, boy, kalin); c.font = `700 ${boy}px ${aile}`; yaz(tl(tutar), G - K - c.measureText(tl(tutar)).width, y, boy, 700); y += 46;
+      }
+      if (urun) yaz('Ürün tutarları katalogdaki 100 m² örnek konuta göre örnektir.', K, y + 4, 21, 400, '#5B6266');
     }
     await kapat();
     return new File([pdf(sayfalar)], 'komurcuoglu-teklif-istegi.pdf', { type: 'application/pdf' });
