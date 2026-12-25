@@ -102,7 +102,7 @@
   const alanYaz = v => { km2.value = m2.value = v; $('.miktar-deger b', km2.parentElement).textContent = v; hesapla(); };
   km2.addEventListener('input', () => alanYaz(km2.value));
   m2.addEventListener('input', () => alanYaz(m2.value));
-  // arsa bloğu (aşağıda) sorgulanan arsayı buraya bağlar: { svg, satirlar: [[ad, değer]] }
+  // arsa bloğu (aşağıda) sorgulanan arsayı buraya bağlar: { svg, satirlar: [[ad, değer]], bedel }
   let arsaBilgi = () => null;
   let hazir = null; // son yüklenen PDF: { metin, adres }; seçim değişmediyse yeniden yüklenmez
   // wa.me dosya taşıyamaz: PDF sunucuya konur, sohbete bağlantısı yazılır; olmazsa bilgiler yazı olarak gider
@@ -110,7 +110,7 @@
     if (dugme.getAttribute('aria-busy')) return;
     dugme.setAttribute('aria-busy', 'true');
     const arsa = arsaBilgi(), gruplar = secimler(), yazi = $('.yazi', dugme), ad = yazi.textContent, selam = 'Merhaba Mehmet Bey, teklif almak istiyorum.';
-    let metin = [selam, '', ...(arsa ? arsa.satirlar : [['Ev', km2.value + ' m²']]).map(([a, d]) => `- ${a}: ${d}`)].join('\n')
+    let metin = [selam, '', ...(arsa ? [...arsa.satirlar, arsa.bedel] : [['Ev', km2.value + ' m²']]).map(([a, d]) => `- ${a}: ${d}`)].join('\n')
       + gruplar.map(g => `\n\n${g.ad}\n` + g.secilen.map(x => `- ${x.tur}: ${x.ad}`).join('\n')).join('');
     // bilgisayarda sekme dokunuş anında açılır (sonra açılırsa tarayıcı engeller); telefonda aynı sekmeden uygulamaya geçilir
     const sekme = matchMedia('(pointer: fine)').matches ? window.open('', '_blank') : null;
@@ -367,8 +367,8 @@
     arsaBilgi = () => n && {
       svg: $('#arsa-svg'),
       satirlar: [['Arsa', $('#a-yer').textContent], ['Tapu alanı', $('#a-tapu').textContent], ...($('#a-nitelik').textContent ? [['Niteliği', $('#a-nitelik').textContent]] : []),
-        ['Ev', `${m2.value} m²${!yer ? (z ? ` (${$('#a-cekme').value || 0} m çekmeyle arsaya sığmıyor)` : '') : yer.g * yer.d < m2.value * .75 ? ', 2 kat' : ''}`],
-        ['Yapı bedeli (KDV hariç)', `≈ ${$('#tl-deger').textContent} TL`]]
+        ['Ev', `${m2.value} m²${!yer ? (z ? ` (${$('#a-cekme').value || 0} m çekmeyle arsaya sığmıyor)` : '') : yer.g * yer.d < m2.value * .75 ? ', 2 kat' : ''}`]],
+      bedel: ['Yapı bedeli (KDV hariç)', `≈ ${$('#tl-deger').textContent} TL`] // yalnız yazılı mesajda; PDF'te tutar fiyatlı olanın toplamında
     };
     $('#a-gonder').addEventListener('click', e => { e.preventDefault(); gonder(e.currentTarget); });
   }
