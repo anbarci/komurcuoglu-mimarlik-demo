@@ -104,37 +104,29 @@
   m2.addEventListener('input', () => alanYaz(m2.value));
   // arsa bloğu (aşağıda) sorgulanan arsayı buraya bağlar: { svg, satirlar: [[ad, değer]] }
   let arsaBilgi = () => null;
-  // telefonda paylaşım penceresi PDF'i dosya olarak WhatsApp'a verir; wa.me bağlantısı dosya taşıyamaz
-  const paylasir = matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: [new File(['x'], 'a.pdf', { type: 'application/pdf' })] });
-  let hazir = null; // izin süresi dolduysa bekleyen PDF: { metin, dosya }
+  let hazir = null; // son yüklenen PDF: { metin, adres }; seçim değişmediyse yeniden yüklenmez
+  // wa.me dosya taşıyamaz: PDF sunucuya konur, sohbete bağlantısı yazılır; olmazsa bilgiler yazı olarak gider
   const gonder = async (dugme, tel = TEL) => {
-    const arsa = arsaBilgi(), gruplar = secimler(), yazi = $('.yazi', dugme), ad = dugme.dataset.ad ??= yazi.textContent;
-    const metin = ['Merhaba Mehmet Bey, teklif almak istiyorum.', '', ...(arsa ? arsa.satirlar : [['Ev', km2.value + ' m²']]).map(([a, d]) => `- ${a}: ${d}`)].join('\n')
-      + gruplar.map(g => `\n\n${g.ad}\n` + g.secilen.map(x => `- ${x.tur}: ${x.ad}`).join('\n')).join('');
-    const yaziyla = () => window.open('https://wa.me/' + tel + '?text=' + encodeURIComponent(metin), '_blank', 'noopener');
     if (dugme.getAttribute('aria-busy')) return;
-    // yalnız PDF gider: bilgisayarda PDF iner ve sohbet boş açılır; dosya veremeyen telefonda (uygulama içi tarayıcı) tek yol yazı
-    if (!paylasir) {
-      if (!matchMedia('(pointer: fine)').matches) { yaziyla(); return; }
-      window.open('https://wa.me/' + tel, '_blank', 'noopener');
-    }
     dugme.setAttribute('aria-busy', 'true');
+    const arsa = arsaBilgi(), gruplar = secimler(), yazi = $('.yazi', dugme), ad = yazi.textContent, selam = 'Merhaba Mehmet Bey, teklif almak istiyorum.';
+    let metin = [selam, '', ...(arsa ? arsa.satirlar : [['Ev', km2.value + ' m²']]).map(([a, d]) => `- ${a}: ${d}`)].join('\n')
+      + gruplar.map(g => `\n\n${g.ad}\n` + g.secilen.map(x => `- ${x.tur}: ${x.ad}`).join('\n')).join('');
+    // bilgisayarda sekme dokunuş anında açılır (sonra açılırsa tarayıcı engeller); telefonda aynı sekmeden uygulamaya geçilir
+    const sekme = matchMedia('(pointer: fine)').matches ? window.open('', '_blank') : null;
+    yazi.textContent = 'PDF hazırlanıyor…';
     try {
       if (hazir?.metin !== metin) {
-        yazi.textContent = 'PDF hazırlanıyor…';
-        hazir = { metin, dosya: await TeklifPdf({ alan: km2.value, arsa, gruplar }) };
+        const r = await fetch('teklif.php', { method: 'POST', headers: { 'Content-Type': 'application/pdf' }, body: await TeklifPdf({ alan: km2.value, arsa, gruplar }), signal: AbortSignal.timeout?.(20000) });
+        if (!r.ok) throw new Error(r.status);
+        hazir = { metin, adres: new URL((await r.json()).yol, location.href).href };
       }
-      yazi.textContent = ad;
-      if (paylasir) await navigator.share({ files: [hazir.dosya] });
-      else {
-        const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(hazir.dosya), download: hazir.dosya.name });
-        a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-      }
-    } catch (e) {
-      yazi.textContent = ad;
-      if (e.name === 'NotAllowedError' && hazir?.metin === metin) yazi.textContent = 'PDF hazır, gönder'; // hazırlık uzun sürdü, tarayıcı yeni dokunuş istiyor
-      else if (e.name !== 'AbortError' && paylasir) location.href = 'https://wa.me/' + tel + '?text=' + encodeURIComponent(metin);
-    } finally { dugme.removeAttribute('aria-busy'); }
+      metin = `${selam}\n${hazir.adres}`;
+    } catch { /* metin olduğu gibi kalır */ }
+    yazi.textContent = ad;
+    dugme.removeAttribute('aria-busy');
+    const adres = 'https://wa.me/' + tel + '?text=' + encodeURIComponent(metin);
+    if (sekme) { sekme.opener = null; sekme.location.href = adres; } else location.href = adres;
   };
   $('#k-gonder').addEventListener('click', e => gonder(e.currentTarget, '905469588019')); // shortcut: demo numarası, site Mehmet Bey'e geçince ikinci değer silinir
 
