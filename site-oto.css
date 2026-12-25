@@ -118,7 +118,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* kaydırmalı giriş filmi: kâğıt zeminde pafta çerçeveli video */
 .film { position: relative; border-bottom: 1px solid var(--cizgi); }
 .film-sahne { position: relative; height: calc(100svh - var(--ust)); min-height: 560px; max-height: 960px; overflow: clip; --p: 0; }
-.film-ic { position: relative; height: 100%; display: grid; grid-template-columns: minmax(0, 310px) 1fr; grid-template-rows: 1fr auto; gap: 1.5rem; padding-block: clamp(1.25rem, 3vw, 2.5rem); }
+.film-ic { position: relative; height: 100%; display: grid; grid-template-columns: minmax(0, 240px) 1fr; grid-template-rows: 1fr auto; gap: 1.5rem; padding-block: clamp(1.25rem, 3vw, 2.5rem); }
 .film-yazi { display: grid; gap: 1.1rem; align-self: center; padding: 1.1rem 1.25rem 1.25rem; background: var(--kagit); border-radius: 10px; box-shadow: 0 1px 0 var(--golge-ince), 0 14px 30px -16px var(--golge-derin); }
 .giris-eylem { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; }
 .metin-bag { color: inherit; font-weight: 620; text-underline-offset: 5px; text-decoration-thickness: 2px; min-height: 44px; display: inline-flex; align-items: center; }
@@ -399,12 +399,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .film-yazi { gap: .75rem; }
   .film-liste { order: 0; }
   .film-liste li { padding: .4rem 0; }
-  /* telefonda yalnız teklif düğmesi, fotoğrafın altında; arama düğmesi zaten alt çubukta */
-  .film-ic { position: absolute; inset: auto 0 1rem; z-index: 3; display: block; padding-block: 0; pointer-events: none; }
-  html[data-tema] .film-sahne .film-yazi { display: block; padding: 0; background: none; box-shadow: none; }
-  .film-yazi .dugme-ana { display: none; }
-  .film-yazi .giris-eylem .dugme-wa { width: auto; pointer-events: auto; }
-  .film-yazi .giris-eylem { justify-content: start; }
+  .film-ic { display: none; }
   .film-sahne { height: calc(60svh - var(--ust)); min-height: 360px; }
   .film-ekran { position: absolute; inset: 0; aspect-ratio: auto; }
   .film-ekran .kare { object-position: 50% 62%; }
@@ -961,5 +956,3 @@ html[data-tema="gece"] .mz-sec[aria-pressed="true"]::after { background-image: u
 }
 /* telefonda duvar resmi ekranın iki kenarına dayanır */
 @media (max-width: 760px) { .duvar-kutu { margin-inline: calc(50% - 50vw); } .duvar-kutu, .duvar-video { border-radius: 0; } }
-/* dar telefonda teklif düğmesi çengeldeki Instagram'a değmesin */
-@media (max-width: 350px) { .film-yazi .dugme-wa .ikon-kutu { display: none; } }

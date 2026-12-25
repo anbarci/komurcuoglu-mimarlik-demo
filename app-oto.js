@@ -107,16 +107,16 @@
   // telefonda paylaşım penceresi PDF'i dosya olarak WhatsApp'a verir; wa.me bağlantısı dosya taşıyamaz
   const paylasir = matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: [new File(['x'], 'a.pdf', { type: 'application/pdf' })] });
   let hazir = null; // izin süresi dolduysa bekleyen PDF: { metin, dosya }
-  const gonder = async dugme => {
+  const gonder = async (dugme, tel = TEL) => {
     const arsa = arsaBilgi(), gruplar = secimler(), yazi = $('.yazi', dugme), ad = dugme.dataset.ad ??= yazi.textContent;
     const metin = ['Merhaba Mehmet Bey, teklif almak istiyorum.', '', ...(arsa ? arsa.satirlar : [['Ev', km2.value + ' m²']]).map(([a, d]) => `- ${a}: ${d}`)].join('\n')
       + gruplar.map(g => `\n\n${g.ad}\n` + g.secilen.map(x => `- ${x.tur}: ${x.ad}`).join('\n')).join('');
-    const yaziyla = () => window.open('https://wa.me/' + TEL + '?text=' + encodeURIComponent(metin), '_blank', 'noopener');
+    const yaziyla = () => window.open('https://wa.me/' + tel + '?text=' + encodeURIComponent(metin), '_blank', 'noopener');
     if (dugme.getAttribute('aria-busy')) return;
     // yalnız PDF gider: bilgisayarda PDF iner ve sohbet boş açılır; dosya veremeyen telefonda (uygulama içi tarayıcı) tek yol yazı
     if (!paylasir) {
       if (!matchMedia('(pointer: fine)').matches) { yaziyla(); return; }
-      window.open('https://wa.me/' + TEL, '_blank', 'noopener');
+      window.open('https://wa.me/' + tel, '_blank', 'noopener');
     }
     dugme.setAttribute('aria-busy', 'true');
     try {
@@ -133,10 +133,10 @@
     } catch (e) {
       yazi.textContent = ad;
       if (e.name === 'NotAllowedError' && hazir?.metin === metin) yazi.textContent = 'PDF hazır, gönder'; // hazırlık uzun sürdü, tarayıcı yeni dokunuş istiyor
-      else if (e.name !== 'AbortError' && paylasir) location.href = 'https://wa.me/' + TEL + '?text=' + encodeURIComponent(metin);
+      else if (e.name !== 'AbortError' && paylasir) location.href = 'https://wa.me/' + tel + '?text=' + encodeURIComponent(metin);
     } finally { dugme.removeAttribute('aria-busy'); }
   };
-  $('#k-gonder').addEventListener('click', e => gonder(e.currentTarget));
+  $('#k-gonder').addEventListener('click', e => gonder(e.currentTarget, '905469588019')); // shortcut: demo numarası, site Mehmet Bey'e geçince ikinci değer silinir
 
   // Arsa ölçümü: ada/parsel ile Tapu Kadastro'dan geometri (parsel.php), çekme sonrası sığan en büyük ev
   // belediye servisi adları karışık harfle veriyor (MERKEZEFENDİ, ALTINDERE): Türkçe baş harf büyük
