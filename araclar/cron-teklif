@@ -1,0 +1,2 @@
+# 30 günü geçen teklif PDF'lerini her gece 04:10'da siler (sunucuda /etc/cron.d/komurcuoglu-teklif)
+10 4 * * * www-data find /var/www/komurcuoglu/.onbellek/teklif -maxdepth 1 -type f -name '*.pdf' -mmin +43200 -delete
