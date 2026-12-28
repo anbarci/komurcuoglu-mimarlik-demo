@@ -96,7 +96,7 @@
   m2.addEventListener('input', () => alanYaz(m2.value));
   // arsa bloğu (aşağıda) sorgulanan arsayı buraya bağlar: { svg, satirlar: [[ad, değer]], bedel }
   let arsaBilgi = () => null;
-  let hazir = null; // son yüklenen PDF: { metin, adres }; seçim değişmediyse yeniden yüklenmez
+  let hazir = null; // son yüklenen PDF: { iz, adres }; seçim ve harita değişmediyse yeniden yüklenmez
   // wa.me dosya taşıyamaz: PDF sunucuya konur, sohbete bağlantısı yazılır; olmazsa bilgiler yazı olarak gider
   const gonder = async (dugme, tel = TEL) => {
     if (dugme.getAttribute('aria-busy')) return;
@@ -107,13 +107,14 @@
     // bilgisayarda sekme dokunuş anında açılır (sonra açılırsa tarayıcı engeller); telefonda aynı sekmeden uygulamaya geçilir
     const sekme = matchMedia('(pointer: fine)').matches ? window.open('', '_blank') : null;
     yazi.textContent = 'PDF hazırlanıyor…';
+    const iz = metin + (arsa?.svg.innerHTML ?? ''); // evin haritadaki yeri de sayılır
     try {
-      if (hazir?.metin !== metin) {
+      if (hazir?.iz !== iz) {
         // iki PDF gider: müşterinin gördüğü fiyatsız olan, adresin sonuna ? eklenince açılan fiyatlı olan
         const veri = { alan: km2.value, arsa, gruplar }, [sade, fiyatli] = await Promise.all([TeklifPdf(veri), TeklifPdf({ ...veri, birim: Number($('.birim').dataset.birim) })]);
         const r = await fetch('teklif.php', { method: 'POST', headers: { 'Content-Type': 'application/pdf', 'X-Ilk-Boy': sade.size }, body: new Blob([sade, fiyatli]), signal: AbortSignal.timeout?.(20000) });
         if (!r.ok) throw new Error(r.status);
-        hazir = { metin, adres: new URL((await r.json()).yol, location.href).href };
+        hazir = { iz, adres: new URL((await r.json()).yol, location.href).href };
       }
       metin = `${selam}\n${hazir.adres}`;
     } catch { /* metin olduğu gibi kalır */ }

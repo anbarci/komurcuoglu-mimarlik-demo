@@ -11,7 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     $d = is_string($d) ? rtrim($d, '?') : '';
     $f = preg_match('/\A[a-f0-9]{20}\z/', $d) ? "$DIZIN/$d.pdf" : '';
     // adresin sonunda ? varsa fiyatlı olan açılır (eski tekliflerde yoktur)
-    if ($f && preg_match('~/teklif/[^?]*\?|\?$~', $_SERVER['REQUEST_URI']) && is_file("$DIZIN/$d-fiyat.pdf")) $f = "$DIZIN/$d-fiyat.pdf";
+    if ($f && substr($_SERVER['REQUEST_URI'], -1) === '?' && is_file("$DIZIN/$d-fiyat.pdf")) $f = "$DIZIN/$d-fiyat.pdf";
     if (!$f || !is_file($f) || filemtime($f) < time() - $OMUR) { http_response_code(404); header('Content-Type: text/plain; charset=utf-8'); exit('Bu teklif bulunamadı ya da süresi doldu.'); }
     header('Content-Type: application/pdf');
     header('Content-Length: ' . filesize($f));
