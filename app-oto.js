@@ -15,7 +15,7 @@
     const r = new Image();
     r.onload = () => { $('.film-son').src = r.src; film.remove(); };
     r.onerror = bitmis;
-    r.src = 'img/insaat.webp';
+    r.src = 'img/insaat.webp?v=2';
   });
 
   // Bütçe cetveli
