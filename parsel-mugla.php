@@ -48,10 +48,13 @@ function gmlGeometri(string $gml, int $orta): ?array {
 function muglaAl(string $url, ?array $form = null): ?string {
     static $c = null;
     $c ??= curl_init(); // oturum ve sorgu aynı bağlantıdan gider
-    curl_setopt_array($c, [CURLOPT_URL => $url, CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_TIMEOUT => 7, CURLOPT_USERAGENT => 'Mozilla/5.0']
+    curl_setopt_array($c, [CURLOPT_URL => $url, CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_TIMEOUT => 5, CURLOPT_USERAGENT => 'Mozilla/5.0']
         + ($form ? [CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query($form)] : [CURLOPT_HTTPGET => true]));
-    $y = curl_exec($c);
-    return is_string($y) && curl_getinfo($c, CURLINFO_HTTP_CODE) === 200 ? $y : null;
+    for ($i = 0; $i < 2; $i++) {
+        $y = curl_exec($c);
+        if (is_string($y) && curl_getinfo($c, CURLINFO_HTTP_CODE) === 200) return $y;
+    }
+    return null;
 }
 
 function mugla(string $t, string $ilce, string $mah, ?int $ada, ?int $parsel): ?array {
@@ -72,7 +75,7 @@ function mugla(string $t, string $ilce, string $mah, ?int $ada, ?int $parsel): ?
         'DataXML' => '<GetInfoEx version="2.0"><GetInfo><LayerName>kentrehberi_parsel</LayerName><Filter><And>' . $esit('adaparsel', "$ada/$parsel") . ($mah === $yok ? '<PropertyIsNull><PropertyName>tapu_mah_adi</PropertyName></PropertyIsNull>' : $esit('tapu_mah_adi', $mah))
             . '</And></Filter><MaxRecordCount>12</MaxRecordCount></GetInfo></GetInfoEx>', 'ServiceDependency' => '']);
     $y = html_entity_decode((string)$y, ENT_QUOTES | ENT_XML1, 'UTF-8');
-    if (!str_contains($y, 'FeatureCollection')) return null;
+    if (strpos($y, 'FeatureCollection') === false) return null; // İstanbul sunucusu PHP 7.4: str_contains yok
     preg_match_all('~<gml:featureMember\b.*?</gml:featureMember>~s', $y, $kayit);
     $sonuc = []; $gorulen = [];
     foreach ($kayit[0] as $k) {

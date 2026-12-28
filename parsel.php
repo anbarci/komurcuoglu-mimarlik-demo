@@ -107,7 +107,7 @@ for ($n = 0; !$veri && $n < 5 && ($kalan = $bitis - microtime(true)) > 1; $n++) 
 }
 if (!$veri && !($dis && $veri === [])) {
     if (is_file($dosya)) { readfile($dosya); exit; } // süresi geçmiş yanıt, hiç yanıttan iyidir
-    http_response_code(502); exit('{"hata":"Harita servisine ulaşılamadı, biraz sonra tekrar deneyin."}');
+    http_response_code(503); exit('{"hata":"Harita servisine ulaşılamadı, biraz sonra tekrar deneyin."}'); // 502 olursa demo önündeki Cloudflare kendi sayfasını koyuyor, mesaj kayboluyor
 }
 
 if ($dis) {
