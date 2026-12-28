@@ -1,6 +1,6 @@
 <?php
 // Parsel sorgusu ara katmanı: Denizli Büyükşehir açık harita servisi (TKGM kaynaklı), dosya önbellekli.
-// Not: TKGM megsiswebapi Aralık 2026'da girişsiz kapandı; bu servis yalnız Denizli'yi kapsar. il=aydin parsel-aydin.php'ye gider; Afyon'u tarayıcı doğrudan sorar (app-oto.js).
+// Not: TKGM megsiswebapi Aralık 2026'da girişsiz kapandı; bu servis yalnız Denizli'yi kapsar. il=aydin parsel-aydin.php'ye gider; Afyon ve Manisa'yı tarayıcı doğrudan sorar (app-oto.js).
 header('Content-Type: application/json; charset=utf-8');
 
 $t = $_GET['t'] ?? '';
