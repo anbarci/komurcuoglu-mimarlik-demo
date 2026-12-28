@@ -5,8 +5,8 @@
   --murekkep: #1C2124;
   --gri: #545E64;
   --cizgi: #BFC6C9;
-  --kopya: #1D47C9;
-  --kopya-koyu: #16379C;
+  --kopya: #15181A;
+  --kopya-koyu: #343B40;
   --tas: #D8C9AE;
   --wp: #157A44;
   --yazi-ters: #F7F8FA;
@@ -16,12 +16,12 @@
   --koyu-cizgi: #5A656B;
   --koyu-yumusak: #C9D0D3;
   --koyu-yuzey: #2B3236;
-  --kopya-acik: #8FA8F5;
-  --kopya-hale: rgba(143, 168, 245, .18);
+  --kopya-acik: #A3ACB1;
+  --kopya-hale: rgba(28, 33, 36, .09);
   --cizgi-koyu: #8A959B;
   --koyu-ayrac: #3F484D;
   --koyu-metin: #DCE1E3;
-  --kopya-soluk: #C8D4FA;
+  --kopya-soluk: #BFC6C9;
   --hata: #B42318;
   --perde: rgba(20, 24, 26, .92);
   --m-tas: #D3C2A0;
@@ -32,7 +32,7 @@
   --golge-ince: rgba(28, 33, 36, .06);
   --golge-derin: rgba(28, 33, 36, .45);
   --pafta-izgara: rgba(255, 255, 255, .25);
-  --izgara-silik: rgba(29, 71, 201, .07);
+  --izgara-silik: rgba(28, 33, 36, .06);
   --ust: 68px;
   --kenar: clamp(1rem, 4vw, 3rem);
   --yazi: "Archivo", "Helvetica Neue", Arial, sans-serif;
