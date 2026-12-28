@@ -333,7 +333,7 @@
       durum('Parsel aranıyor…');
       try {
         const yeni = await al();
-        if (yeni.secenek) { // aynı mahalle ve numarada birden çok parsel (Aydın): ziyaretçi seçer
+        if (yeni.secenek) { // aynı mahalle ve numarada birden çok parsel (Aydın, Afyon): ziyaretçi seçer
           n = null; $('.fiyat-ic').classList.add('bekliyor');
           durum('Bu numarada birden çok parsel var, sizinkini seçin:');
           hangi.replaceChildren(...yeni.secenek.map(s => {
