@@ -38,4 +38,11 @@ for (const [n, b] of [['TARLA', 'tarim'], ['KARGİR EV VE TARLA', 'tarim'], ['ZE
   ['DİREK YERİ', 'evsiz'], ['Kargir Cami Ve Avlusu', 'evsiz'], ['İlkokul Ve Bahçesi', 'evsiz'], ['Çeşme', 'evsiz'], ['Su Deposu', 'evsiz'], ['NAR BAHÇESİ', 'tarim'], ['Elmalık', 'tarim'],
   ['Kuyu Ve Arsası', ''], ['Kargir Ev Ve Çeşme', ''], ['Okul Lojmanı Ve Arsası', ''], ['4 KATLI BETONARME APARTMAN VE ARSASI', ''],
   ['ARSA', ''], ['HİDRANT', 'evsiz'], ['DEVLET KARAYOLU', 'evsiz'], ['NATO PETROL BORU HATTI', 'evsiz'], ['PLON YERİ', 'evsiz'], ['Vana Yeri', 'evsiz'], ['Yol Fazlası Arsa', ''], ['Bahçeli Kargir Ev', ''], ['Avlulu Kerpiç Ev', ''], ['', ''], [null, '']]) assert.equal(O.tur(n), b, n);
+// Afyon: çift kayıtta yenisi üstte, aynı çizim tek, boş sonuç
+const af = (x, tapualan, sistemkayittarihi) => ({ geometry: { type: 'Polygon', coordinates: [[[x, 38], [x + 1, 38], [x, 39], [x, 38]]] }, properties: { tapualan, tapucinsaciklama: ' ', sistemkayittarihi } });
+const cift = O.afyonParsel([af(30, 0, 1), af(31, 715.69, 2)], 'SANDIKLI', 'SORKUN', '364/1').secenek;
+assert.deepEqual(cift.map(x => [x.alan, x.nitelik]), [[715.69, ''], [0, '']]);
+assert.equal(O.afyonParsel([af(30, 5, 1), af(30, 5, 2)], 'A', 'B', '0/1').ozet, 'AFYONKARAHİSAR A B 0/1');
+assert.equal(O.afyonParsel([], 'A', 'B', '0/1'), undefined);
+
 console.log('tamam', { kalan: Math.round(z.kalan), eb, ebL });

@@ -131,7 +131,21 @@
   if (arsaForm && typeof ArsaOlcum !== 'undefined') {
     const O = ArsaOlcum, svgNS = 'http://www.w3.org/2000/svg';
     const durum = (metin, hata) => { const d = $('#a-durum'); d.textContent = metin; d.toggleAttribute('data-hata', !!hata); };
-    const getir = async q => { const r = await fetch('parsel.php?' + new URLSearchParams(q)).catch(() => { throw new Error('Bağlantı kurulamadı, tekrar deneyin.'); }); const j = await r.json().catch(() => ({ hata: 'Parsel sorgusu bu sunucuda çalışmıyor' })); if (!r.ok || j.hata) throw new Error(j.hata || 'Parsel sorgusu bu sunucuda çalışmıyor'); return j; };
+    // Afyon İl Özel İdaresi servisi yurt dışındaki sunucuya (demo) yanıt vermiyor ama tarayıcıya açık (CORS): doğrudan sorulur.
+    // Parsellerin binde 4'ünde ilçe/köy boş, onlar bulunamaz.
+    const afyon = async q => {
+      const t = v => `'${String(v).replace(/'/g, "''")}'`, alan = q.t === 'ilce' ? 'ilce_adi' : 'koy_adi';
+      const par = q.t === 'parsel'
+        ? { where: `ilce_adi=${t(q.i)} AND koy_adi=${t(q.m)} AND adano=${t(+q.a)} AND parselno=${t(+q.p)}`, outFields: 'tapualan,tapucinsaciklama,sistemkayittarihi', f: 'geojson' }
+        : { where: q.t === 'ilce' ? 'ilce_adi IS NOT NULL' : `ilce_adi=${t(q.id)}`, outFields: alan, returnDistinctValues: true, returnGeometry: false, f: 'json' };
+      const v = await fetch('https://cbs.afyonozelidare.gov.tr/server/rest/services/APPLICATION/PARSELSORGU/MapServer/1/query?' + new URLSearchParams(par), { signal: AbortSignal.timeout?.(12000) }).then(r => r.json()).catch(() => null);
+      if (!v?.features) throw new Error('Harita servisine ulaşılamadı, biraz sonra tekrar deneyin.');
+      if (q.t !== 'parsel') return v.features.map(f => ({ ad: f.attributes[alan], id: f.attributes[alan] }));
+      const s = O.afyonParsel(v.features, q.i, q.m, `${+q.a}/${+q.p}`);
+      if (!s) throw new Error('Bu ada/parsel bulunamadı');
+      return s;
+    };
+    const getir = async q => { if (q.il === 'afyon') return afyon(q); const r = await fetch('parsel.php?' + new URLSearchParams(q)).catch(() => { throw new Error('Bağlantı kurulamadı, tekrar deneyin.'); }); const j = await r.json().catch(() => ({ hata: 'Parsel sorgusu bu sunucuda çalışmıyor' })); if (!r.ok || j.hata) throw new Error(j.hata || 'Parsel sorgusu bu sunucuda çalışmıyor'); return j; };
     const doldur = (sec, liste, bos) => {
       sec.replaceChildren(new Option(bos, ''), ...liste.sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map(x => new Option(adDuzelt(x.ad), x.id)));
       sec.disabled = false;

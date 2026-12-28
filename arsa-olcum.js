@@ -108,6 +108,16 @@ const ArsaOlcum = (() => {
       && !/arsa|\bevi?\b|bahçe|\bbağ\b|avlu/.test(t) ? 'evsiz' : '';
   };
 
-  return { duzle, alan, izgara, sigdir, enBuyuk, enIyi, tur };
+  // Afyon servisinin parsel yanıtı, parsel.php'nin döndürdüğü biçimde. Aynı numarada eski ve yeni kayıt birlikte
+  // durabiliyor (Sorkun 364/1): yenisi üstte, ziyaretçi seçer; aynı çizim iki kez yazılmışsa biri alınır.
+  const afyonParsel = (ozellikler, ilce, mah, no) => {
+    const gorulen = new Set(), p = f => f.properties ?? {};
+    const s = ozellikler.filter(f => f.geometry).sort((a, b) => (p(b).sistemkayittarihi ?? 0) - (p(a).sistemkayittarihi ?? 0))
+      .filter(f => { const k = JSON.stringify(f.geometry); return !gorulen.has(k) && gorulen.add(k); })
+      .map(f => ({ geometri: f.geometry, alan: p(f).tapualan || 0, nitelik: (p(f).tapucinsaciklama ?? '').trim(), yer: mah, ozet: `AFYONKARAHİSAR ${ilce} ${mah} ${no}` }));
+    return s.length > 1 ? { secenek: s } : s[0];
+  };
+
+  return { duzle, alan, izgara, sigdir, enBuyuk, enIyi, tur, afyonParsel };
 })();
 if (typeof module !== 'undefined') module.exports = ArsaOlcum;
