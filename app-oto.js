@@ -163,7 +163,7 @@
     };
     const getir = async q => { if (DIS[q.il]) { const s = await DIS[q.il](q); if (!s) throw new Error('Bu ada/parsel bulunamadı'); return s; } const r = await fetch('parsel.php?' + new URLSearchParams(q)).catch(() => { throw new Error('Bağlantı kurulamadı, tekrar deneyin.'); }); const j = await r.json().catch(() => ({ hata: 'Parsel sorgusu bu sunucuda çalışmıyor' })); if (!r.ok || j.hata) throw new Error(j.hata || 'Parsel sorgusu bu sunucuda çalışmıyor'); return j; };
     const doldur = (sec, liste, bos) => {
-      sec.replaceChildren(new Option(bos, ''), ...liste.sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map(x => new Option(adDuzelt(x.ad), x.id)));
+      sec.replaceChildren(new Option(bos, ''), ...liste.sort((a, b) => (a.son || 0) - (b.son || 0) || a.ad.localeCompare(b.ad, 'tr')).map(x => new Option(adDuzelt(x.ad), x.id)));
       sec.disabled = false;
     };
     const il = $('#a-il'), ilce = $('#a-ilce'), mah = $('#a-mah');
@@ -364,7 +364,7 @@
       durum('Parsel aranıyor…');
       try {
         const yeni = await al();
-        if (yeni.secenek) { // aynı mahalle ve numarada birden çok parsel (Aydın, Afyon, Manisa): ziyaretçi seçer
+        if (yeni.secenek) { // aynı mahalle ve numarada birden çok parsel (Aydın, Afyon, Manisa, Muğla): ziyaretçi seçer
           n = null; $('.fiyat-ic').classList.add('bekliyor');
           durum('Bu numarada birden çok parsel var, sizinkini seçin:');
           hangi.replaceChildren(...yeni.secenek.map(s => {

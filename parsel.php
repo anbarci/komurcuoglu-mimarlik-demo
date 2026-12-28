@@ -1,10 +1,10 @@
 <?php
 // Parsel sorgusu ara katmanı: Denizli Büyükşehir açık harita servisi (TKGM kaynaklı), dosya önbellekli.
-// Not: TKGM megsiswebapi Aralık 2026'da girişsiz kapandı; bu servis yalnız Denizli'yi kapsar. il=aydin parsel-aydin.php'ye gider; Afyon ve Manisa'yı tarayıcı doğrudan sorar (app-oto.js).
+// Not: TKGM megsiswebapi Aralık 2026'da girişsiz kapandı; bu servis yalnız Denizli'yi kapsar. il=aydin ve il=mugla kendi dosyasına (parsel-<il>.php) gider; Afyon ve Manisa'yı tarayıcı doğrudan sorar (app-oto.js).
 header('Content-Type: application/json; charset=utf-8');
 
 $t = $_GET['t'] ?? '';
-$dis = ($_GET['il'] ?? '') === 'aydin' ? 'aydin' : null; // Denizli dışı il
+$dis = in_array($_GET['il'] ?? '', ['aydin', 'mugla'], true) ? $_GET['il'] : null; // Denizli dışı il
 $sayi = fn($k) => ctype_digit((string)($_GET[$k] ?? '')) ? (int)$_GET[$k] : null;
 // Yerel veri dosyası varsa (yalnız geliştirici makinesinde; .yerel git'e ve sunucuya gitmez) internetsiz çalış
 $YEREL = __DIR__ . '/.yerel/parsel.sqlite';
