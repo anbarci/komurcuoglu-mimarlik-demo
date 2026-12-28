@@ -9,11 +9,12 @@
   // Giriş filmi: video bir kez oynar, bitmiş evde kalır. Tarayıcı kendiliğinden oynatmazsa (iPhone düşük güç modu) aynı film hareketli resimle gösterilir
   const film = $('.film-video');
   setTimeout(() => $('.film-sahne').classList.add('yazi'), 300);
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) film.remove();
+  const bitmis = () => { $('.film-son').src = 'img/asama-5-bitmis.webp'; film.remove(); };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) bitmis();
   else film.play().catch(() => {
     const r = new Image();
     r.onload = () => { $('.film-son').src = r.src; film.remove(); };
-    r.onerror = () => film.remove();
+    r.onerror = bitmis;
     r.src = 'img/insaat.webp';
   });
 
@@ -445,14 +446,16 @@
       const sk = $('[aria-current]', sekmeler[0].parentElement), kap = sk.parentElement;
       kap.scrollLeft = sk.offsetLeft - kap.offsetLeft - (kap.clientWidth - sk.offsetWidth) / 2;
     };
+    let yakin = false; // resimler bölüm yaklaşınca iner, giriş videosunun önüne geçmez
     const ciz = () => {
       const x = tum[adim], g = MALZEME.find(y => y.k.includes(x));
       $('.mz-adim', mzKalem).innerHTML = `<b>Adım ${adim + 1}</b> / ${N}`;
       soru.textContent = x.q;
       cizgi.innerHTML = g.k.map(y => `<button type="button" aria-label="${y.t}"${y === x ? ' aria-current="step"' : ''}></button>`).join('');
-      kartlar.innerHTML = x.s.map((o, i) => `<div class="mz-kart"><button type="button" class="mz-sec"><img src="${resim(x, i)}" alt="" width="1200" height="1200" decoding="async"><span><b>${o[0]}</b><small>${o[2]}</small></span></button><button type="button" class="mz-buyut" aria-label="Büyüt: ${o[0]}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.2 15.2 21.5 21.5M10 7v6M7 10h6"/></svg></button></div>`).join('');
+      kartlar.innerHTML = x.s.map((o, i) => `<div class="mz-kart"><button type="button" class="mz-sec"><img ${yakin ? 'src' : 'data-src'}="${resim(x, i)}" alt="" width="1200" height="1200" decoding="async"><span><b>${o[0]}</b><small>${o[2]}</small></span></button><button type="button" class="mz-buyut" aria-label="Büyüt: ${o[0]}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.2 15.2 21.5 21.5M10 7v6M7 10h6"/></svg></button></div>`).join('');
       geri.disabled = adim === 0;
-      if (tum[adim + 1]) tum[adim + 1].s.forEach((o, i) => { new Image().src = resim(tum[adim + 1], i); });
+      const sonraki = tum[adim + 1];
+      if (yakin && sonraki) $('img', kartlar).addEventListener('load', () => sonraki.s.forEach((o, i) => { new Image().src = resim(sonraki, i); }), { once: true });
       yenile();
       ortala();
     };
@@ -494,6 +497,12 @@
     secimler = () => MALZEME.filter(g => g.k.some(secili)).map(g => ({ ad: g.ad, secilen: g.k.filter(secili).map(x => { const n = tum.indexOf(x); return { tur: x.t, ad: x.s[secim[n]][0], adim: n, resim: resim(x, secim[n]), tutar: x.s[secim[n]][1], miktar: x.m }; }) }));
     $('#k-dokum').addEventListener('click', e => { const b = e.target.closest('[data-adim]'); if (b) git(Number(b.dataset.adim)); });
     ciz();
+    new IntersectionObserver((e, o) => {
+      if (!e[0].isIntersecting) return;
+      o.disconnect();
+      yakin = true;
+      ciz();
+    }, { rootMargin: '300px 0px' }).observe(mzKalem);
     dokumYaz();
     // kayıtlı adımla açılışta genişlikler yazı tipi yüklenince kesinleşir
     document.fonts.ready.then(() => setTimeout(ortala));
