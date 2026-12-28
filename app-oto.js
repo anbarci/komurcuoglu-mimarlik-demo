@@ -122,7 +122,7 @@
     const adres = 'https://wa.me/' + tel + '?text=' + encodeURIComponent(metin);
     if (sekme) { sekme.opener = null; sekme.location.href = adres; } else location.href = adres;
   };
-  $('#k-gonder').addEventListener('click', e => gonder(e.currentTarget, '905469588019')); // shortcut: demo numarası, site Mehmet Bey'e geçince ikinci değer silinir
+  $('#k-gonder').addEventListener('click', e => gonder(e.currentTarget));
 
   // Arsa ölçümü: ada/parsel ile Tapu Kadastro'dan geometri (parsel.php), çekme sonrası sığan en büyük ev
   // belediye servisi adları karışık harfle veriyor (MERKEZEFENDİ, ALTINDERE): Türkçe baş harf büyük
