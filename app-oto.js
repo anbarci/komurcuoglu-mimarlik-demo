@@ -6,25 +6,16 @@
 
   const duvar = $('.duvar-video');
 
-  // Giriş filmi: sayfa açılınca çizim görünür; ardından bir kez oynayan animasyonlu resim yüklenir, bitmiş evde kalır
-  const sahne = $('.film-sahne');
+  // Giriş filmi: video bir kez oynar, bitmiş evde kalır. Tarayıcı kendiliğinden oynatmazsa (iPhone düşük güç modu) aynı film hareketli resimle gösterilir
   const film = $('.film-video');
-  const CIZIM = 1.2;
-  const bitir = () => { sahne.dataset.asama = 5; };
-  setTimeout(() => sahne.classList.add('yazi'), 300);
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) bitir();
-  else {
-    sahne.dataset.asama = 1;
-    const acilis = performance.now();
+  setTimeout(() => $('.film-sahne').classList.add('yazi'), 300);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) film.remove();
+  else film.play().catch(() => {
     const r = new Image();
-    r.onload = () => setTimeout(() => {
-      film.src = r.src;
-      sahne.classList.add('video-hazir');
-      bitir();
-    }, Math.max(0, CIZIM * 1000 - (performance.now() - acilis)));
-    r.onerror = bitir;
-    r.src = film.dataset.src;
-  }
+    r.onload = () => { $('.film-son').src = r.src; film.remove(); };
+    r.onerror = () => film.remove();
+    r.src = 'img/insaat.webp';
+  });
 
   // Bütçe cetveli
   const m2 = $('#m2');

@@ -131,12 +131,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .film-liste li.aktif::before { background: var(--kopya); border-color: var(--kopya); color: var(--yazi-ters); }
 .film-pafta { margin: 0; grid-column: 1 / -1; background: var(--kagit); padding: .6rem .7rem .7rem; border-radius: 10px; box-shadow: 0 1px 0 var(--golge-ince), 0 14px 30px -16px var(--golge-derin); }
 .film-ekran { position: absolute; inset: 0; overflow: hidden; background: var(--kagit-2); }
-.film-ekran .kare { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s ease; }
-
-.film-sahne[data-asama="1"] .kare[data-a="1"], .film-sahne[data-asama="2"] .kare[data-a="2"], .film-sahne[data-asama="3"] .kare[data-a="3"],
-.film-sahne[data-asama="4"] .kare[data-a="4"], .film-sahne[data-asama="5"] .kare[data-a="5"] { opacity: 1; }
-.film-sahne.video-hazir:not([data-asama="1"]) .film-video { opacity: 1; }
-.film-sahne.video-hazir .film-ekran img[data-a]:not([data-a="1"]) { visibility: hidden; }
+.film-ekran .kare { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .film-cetvel { position: relative; height: 14px; margin: 0 0 .6rem; background: repeating-linear-gradient(90deg, var(--cizgi-koyu) 0 1px, transparent 1px 2.5%) 0 100% / 100% 7px no-repeat, linear-gradient(var(--cizgi-koyu), var(--cizgi-koyu)) 0 100% / 100% 1px no-repeat; }
 .film-cetvel i { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--kopya); transform-origin: 0 50%; transform: scaleX(var(--p)); }
 
