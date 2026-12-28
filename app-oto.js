@@ -2,6 +2,7 @@
   const $ = (s, k = document) => k.querySelector(s);
   const $$ = (s, k = document) => [...k.querySelectorAll(s)];
   const TEL = '905455585588';
+  const BIRIM = 23000; // yapı bedeli, TL/m²; yalnız fiyatlı PDF'te kullanılır
   const tl = n => Math.round(n).toLocaleString('tr-TR');
 
   const duvar = $('.duvar-video');
@@ -18,13 +19,11 @@
     r.src = 'img/insaat.webp?v=2';
   });
 
-  // Bütçe cetveli
+  // Alan cetveli
   const m2 = $('#m2');
   const hesapla = () => {
-    const tutar = m2.value * Number($('.birim').dataset.birim);
     $('#m2-deger').textContent = m2.value;
-    $('#tl-deger').textContent = tl(tutar);
-    m2.setAttribute('aria-valuetext', `${m2.value} metrekare, yaklaşık ${tl(tutar)} lira`);
+    m2.setAttribute('aria-valuetext', `${m2.value} metrekare`);
     // ölçekli plan: 1 m = 14 birim, en-boy oranı 1,6
     const A = Number(m2.value), g = Math.sqrt(A * 1.6), d = A / g, P = 14;
     const w = g * P, h = d * P, x = (420 - w) / 2, y = (300 - h) / 2 - 6;
@@ -94,7 +93,7 @@
   const alanYaz = v => { km2.value = m2.value = v; $('.miktar-deger b', km2.parentElement).textContent = v; hesapla(); };
   km2.addEventListener('input', () => alanYaz(km2.value));
   m2.addEventListener('input', () => alanYaz(m2.value));
-  // arsa bloğu (aşağıda) sorgulanan arsayı buraya bağlar: { svg, satirlar: [[ad, değer]], bedel }
+  // arsa bloğu (aşağıda) sorgulanan arsayı buraya bağlar: { svg, satirlar: [[ad, değer]] }
   let arsaBilgi = () => null;
   let hazir = null; // son yüklenen PDF: { iz, adres }; seçim ve harita değişmediyse yeniden yüklenmez
   // wa.me dosya taşıyamaz: PDF sunucuya konur, sohbete bağlantısı yazılır; olmazsa bilgiler yazı olarak gider
@@ -102,7 +101,7 @@
     if (dugme.getAttribute('aria-busy')) return;
     dugme.setAttribute('aria-busy', 'true');
     const arsa = arsaBilgi(), gruplar = secimler(), yazi = $('.yazi', dugme), ad = yazi.textContent, selam = 'Merhaba Mehmet Bey, teklif almak istiyorum.';
-    let metin = [selam, '', ...(arsa ? [...arsa.satirlar, arsa.bedel] : [['Ev', km2.value + ' m²']]).map(([a, d]) => `- ${a}: ${d}`)].join('\n')
+    let metin = [selam, '', ...(arsa ? arsa.satirlar : [['Ev', km2.value + ' m²']]).map(([a, d]) => `- ${a}: ${d}`)].join('\n')
       + gruplar.map(g => `\n\n${g.ad}\n` + g.secilen.map(x => `- ${x.tur}: ${x.ad}`).join('\n')).join('');
     // bilgisayarda sekme dokunuş anında açılır (sonra açılırsa tarayıcı engeller); telefonda aynı sekmeden uygulamaya geçilir
     const sekme = matchMedia('(pointer: fine)').matches ? window.open('', '_blank') : null;
@@ -111,7 +110,7 @@
     try {
       if (hazir?.iz !== iz) {
         // iki PDF gider: müşterinin gördüğü fiyatsız olan, adresin sonuna ? eklenince açılan fiyatlı olan
-        const veri = { alan: km2.value, arsa, gruplar }, [sade, fiyatli] = await Promise.all([TeklifPdf(veri), TeklifPdf({ ...veri, birim: Number($('.birim').dataset.birim) })]);
+        const veri = { alan: km2.value, arsa, gruplar }, [sade, fiyatli] = await Promise.all([TeklifPdf(veri), TeklifPdf({ ...veri, birim: BIRIM })]);
         const r = await fetch('teklif.php', { method: 'POST', headers: { 'Content-Type': 'application/pdf', 'X-Ilk-Boy': sade.size }, body: new Blob([sade, fiyatli]), signal: AbortSignal.timeout?.(20000) });
         if (!r.ok) throw new Error(r.status);
         hazir = { iz, adres: new URL((await r.json()).yol, location.href).href };
@@ -360,8 +359,7 @@
     arsaBilgi = () => n && {
       svg: $('#arsa-svg'),
       satirlar: [['Arsa', $('#a-yer').textContent], ['Tapu alanı', $('#a-tapu').textContent], ...($('#a-nitelik').textContent ? [['Niteliği', $('#a-nitelik').textContent]] : []),
-        ['Ev', `${m2.value} m²${!yer ? (z ? ` (${$('#a-cekme').value || 0} m çekmeyle arsaya sığmıyor)` : '') : yer.g * yer.d < m2.value * .75 ? ', 2 kat' : ''}`]],
-      bedel: ['Yapı bedeli (KDV hariç)', `≈ ${$('#tl-deger').textContent} TL`] // yalnız yazılı mesajda; PDF'te tutar fiyatlı olanın toplamında
+        ['Ev', `${m2.value} m²${!yer ? (z ? ` (${$('#a-cekme').value || 0} m çekmeyle arsaya sığmıyor)` : '') : yer.g * yer.d < m2.value * .75 ? ', 2 kat' : ''}`]]
     };
     $('#a-gonder').addEventListener('click', e => { e.preventDefault(); gonder(e.currentTarget); });
   }

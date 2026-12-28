@@ -212,8 +212,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .plan-olcek path { stroke: var(--murekkep); stroke-width: 1.5; fill: none; }
 .plan-olcek text { fill: var(--murekkep); }
 .hesap { display: grid; gap: 1rem; }
-.birim { margin: 0; color: var(--gri); }
-.birim b { color: var(--murekkep); font-size: 1.2rem; margin-right: .3rem; }
 .cetvel { position: relative; padding-bottom: 1.5rem; }
 .cetvel input { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; cursor: pointer; background:
   repeating-linear-gradient(90deg, var(--cizgi-koyu) 0 1px, transparent 1px calc(100% / 56)) 0 100% / 100% 10px no-repeat,
@@ -227,8 +225,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .sonuc { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1rem; font-variant-numeric: tabular-nums; }
 .sonuc-m2 { color: var(--gri); }
 .sonuc-m2 b { font-size: 1.6rem; color: var(--murekkep); }
-.sonuc-tl { font-size: clamp(2.2rem, 4.4vw, 3.6rem); font-weight: 760; font-stretch: 112%; font-variation-settings: "wdth" 112; letter-spacing: -0.02em; line-height: 1; }
-.kdv { font-size: .9rem; font-weight: 650; color: var(--gri); }
 .hesap .dugme-wa { justify-self: start; }
 .hesap.evsiz > :not(.arsa-fis, .arsa-not) { display: none; }
 
