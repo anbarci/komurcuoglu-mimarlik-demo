@@ -104,7 +104,7 @@ const ArsaOlcum = (() => {
     const t = String(nitelik ?? '').toLocaleLowerCase('tr');
     if (/tarla|zeytinli|fındıklı|^\s*(bağ|bahçe)(?=[\s,]|$)|^\s*(sebze|meyv[ea]|elma|ceviz|badem|nar|şeftali|kayısı|kiraz|vişne|incir|armut|erik|ayva|üzüm|dut) bahçesi|^\s*(elma|ceviz|badem|incir|nar)l[ıi]k(?=[\s,]|$)/.test(t)) return 'tarim';
     if (/\bcami|mescit|okul/.test(t) && !/\bevi?\b|lojman/.test(t)) return 'evsiz'; // avlusu, bahçesi ya da arsası olsa da
-    return /orman|\bkanal|\bmera\b|mezarlı[kğ]|\byol(u|boşluğu)?\b(?! fazlası)|\bpark\b|\bbaraj|\bgöl(et)?\b|\bdere(\b|yatağı)|trafo|pilon|\bdirek|çeşme|\bsu (depo|kuyu)|^\s*(sulama )?(havuzu?|kuyu)\s*$|demiryolu|\bmeydan|yeşil alan/.test(t)
+    return /orman|\bkanal|\bmera\b|mezarlı[kğ]|\byol(u|boşluğu)?\b(?! fazlası)|\bpark\b|\bbaraj|\bgöl(et)?\b|\bdere(\b|yatağı)|trafo|pi?lon|hidrant|karayolu|(boru|isale) hattı|\bvana|türbin|\bdirek|çeşme|\bsu (depo|kuyu)|^\s*(sulama )?(havuzu?|kuyu)\s*$|demiryolu|\bmeydan|yeşil alan/.test(t)
       && !/arsa|\bevi?\b|bahçe|\bbağ\b|avlu/.test(t) ? 'evsiz' : '';
   };
 

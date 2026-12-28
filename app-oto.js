@@ -146,22 +146,23 @@
     // dokunulan alan çizim yenilenirken silinmez; silinirse telefon sürüklemeyi yarıda kesebilir
     const evIc = document.createElementNS(svgNS, 'g'), evAlan = document.createElementNS(svgNS, 'rect');
     evAlan.setAttribute('class', 'ev-alan'); evG.append(evIc, evAlan);
+    let istek = 0; // yalnız son istenen listenin yanıtı yazılır; geç gelen eski yanıt seçimi silmesin
     const ilceYukle = async () => {
       bosSec(ilce, 'Yükleniyor…');
-      const secili = il.value; // yanıt gelmeden il değişirse eski liste yazılmaz
-      try { const liste = await getir({ t: 'ilce', il: secili }); if (il.value === secili) { doldur(ilce, liste, 'İlçe seçin'); durum(''); } }
-      catch (e) { if (il.value === secili) { bosSec(ilce, 'Liste alınamadı'); durum(e.message, true); ac(); } } // sorgu çalışmıyorsa cetvel yine kullanılsın
+      const bu = ++istek;
+      try { const liste = await getir({ t: 'ilce', il: il.value }); if (bu === istek) { doldur(ilce, liste, 'İlçe seçin'); durum(''); } }
+      catch (e) { if (bu === istek) { bosSec(ilce, 'Liste alınamadı'); durum(e.message, true); ac(); } } // sorgu çalışmıyorsa cetvel yine kullanılsın
     };
     il.addEventListener('change', () => { bosSec(mah, 'Önce ilçe seçin'); ilceYukle(); });
     new IntersectionObserver((e, o) => { if (e.at(-1).isIntersecting) { o.disconnect(); ilceYukle(); } }, { rootMargin: '600px' }).observe(arsaForm);
     ilce.addEventListener('change', async () => {
-      const id = ilce.value, ili = il.value;
+      const id = ilce.value, bu = ++istek;
       bosSec(mah, id ? 'Yükleniyor…' : 'Önce ilçe seçin');
       if (!id) return;
       durum('');
-      // yanıt gelmeden başka ilçe seçildiyse eski liste yazılmaz; hata olursa seçim boşalır, aynı ilçe yeniden seçilebilir
-      try { const liste = await getir({ t: 'mahalle', il: ili, id }); if (ilce.value === id) doldur(mah, liste, 'Mahalle seçin'); }
-      catch (e) { if (ilce.value === id) { durum(e.message, true); ilce.value = ''; bosSec(mah, 'Önce ilçe seçin'); } }
+      // hata olursa seçim boşalır, aynı ilçe yeniden seçilebilir
+      try { const liste = await getir({ t: 'mahalle', il: il.value, id }); if (bu === istek) doldur(mah, liste, 'Mahalle seçin'); }
+      catch (e) { if (bu === istek) { durum(e.message, true); ilce.value = ''; bosSec(mah, 'Önce ilçe seçin'); } }
     });
     // "1018/1" yazılır ya da yapıştırılırsa ada ve parsele ayrılır
     $('#a-ada').addEventListener('input', e => {
