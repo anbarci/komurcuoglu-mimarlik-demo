@@ -241,7 +241,7 @@
       }
       const sigma = $('#a-sigma');
       sigma.toggleAttribute('data-hata', !!z && !yer);
-      const not = tek || !z ? '' : yer ? 'Tek katta sığmıyor, iki katlı yerleşir.' : dar ? `${$('#a-cekme').value} m çekmeyle ev sığmıyor; 3 m çekmeyle iki katta en çok ${tl(dar)} m².` : ikiKat >= Number(m2.min) ? `Bu arsaya sığmıyor; iki katta en çok ${tl(ikiKat)} m².` : 'Bu arsaya bu ölçülerle ev sığmıyor.';
+      const not = yer || !z ? '' : dar ? `${$('#a-cekme').value} m çekmeyle ev sığmıyor; 3 m çekmeyle iki katta en çok ${tl(dar)} m².` : ikiKat >= Number(m2.min) ? `Bu arsaya sığmıyor; iki katta en çok ${tl(ikiKat)} m².` : 'Bu arsaya bu ölçülerle ev sığmıyor.';
       if (sigma.textContent !== not) sigma.textContent = not; // sürüklerken ekran okuyucu aynı yazıyı yinelemesin
     };
     // ev haritada sürüklenir; parmağa en yakın sığdığı yerde durur, çekme sınırını geçemez
