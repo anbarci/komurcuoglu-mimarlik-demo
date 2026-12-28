@@ -430,14 +430,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* kaç metrekare: üstte ada/parsel sorgusu, solda arsa, sağda arsa fişi + cetvel */
 .fiyat-ic { grid-template-areas: "ust ust" "plan hesap"; align-items: start; row-gap: clamp(1.5rem, 3vw, 2.5rem); }
-.fiyat-ust { grid-area: ust; display: grid; gap: 1.1rem; }
+.fiyat-ust { grid-area: ust; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
 .fiyat-ic > .plan { grid-area: plan; position: sticky; top: calc(var(--ust, 72px) + 1rem); }
 .fiyat-ic > .hesap { grid-area: hesap; }
-.parsel-sorgu { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, .6fr) minmax(0, .6fr) auto; gap: .6rem; align-items: end; padding: .9rem; background: var(--beyaz); border: 1.5px solid var(--murekkep); }
+.parsel-sorgu { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, .55fr) minmax(0, .55fr) auto; gap: .6rem; align-items: end; padding: .9rem; background: var(--beyaz); border: 1.5px solid var(--murekkep); }
 .parsel-sorgu :is(select, input, .dugme) { height: 48px; white-space: nowrap; }
 .fiyat-ic > .plan { scroll-margin-top: calc(var(--ust, 72px) + 14px); }
 .arsa-durum { margin: 0; color: var(--gri); }
 .arsa-durum:empty { display: none; }
+.arsa-hangi { display: flex; flex-wrap: wrap; gap: .5rem; }
+.arsa-hangi[hidden] { display: none; }
+.arsa-hangi .dugme { min-height: 48px; padding-block: .6rem; text-align: left; white-space: normal; background: transparent; color: var(--murekkep); box-shadow: inset 0 0 0 1.5px var(--kopya); }
+.arsa-hangi .dugme:hover { background: var(--kopya); color: var(--yazi-ters); }
 .arsa-durum[data-hata] { color: var(--hata); }
 .arsa-fis { margin: 0; border-top: 1.5px solid var(--murekkep); font-variant-numeric: tabular-nums; }
 .arsa-fis div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid var(--cizgi); }
@@ -449,7 +453,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (min-width: 22.5em) { .tek-satir { white-space: nowrap; } }
 /* yan tutulan telefonda harita ekrana sığsın */
 .fiyat-ic > .plan svg { max-height: max(220px, calc(100svh - var(--ust, 72px) - 60px)); }
-@media (max-width: 599px) { .parsel-sorgu > :not(.alan-no) { grid-column: 1 / -1; } }
+@media (max-width: 599px) { .parsel-sorgu > :not(.alan-no, .alan-yer) { grid-column: 1 / -1; } }
 #a-sonuc[hidden] + .imar { display: none; }
 .imar summary::after { content: ""; width: .5rem; height: .5rem; margin: -.25rem 0 0 .6rem; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; }
 .imar[open] summary::after { margin-top: .25rem; rotate: 225deg; }
@@ -461,7 +465,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .fiyat-ic { grid-template-areas: "ust" "plan" "hesap"; }
   .fiyat-ic > .plan { position: static; }
   .parsel-sorgu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .parsel-sorgu > .dugme { grid-column: 1 / -1; }
+  .parsel-sorgu > :is(.dugme, .alan-mah) { grid-column: 1 / -1; }
 }
 #arsa-svg { background: #1C2124; } /* uydu gelmezse beyaz çizgiler iki temada da okunsun */
 #arsa-svg .parsel-golge { fill: none; stroke: rgba(0,0,0,.55); stroke-width: 5; stroke-linejoin: round; }

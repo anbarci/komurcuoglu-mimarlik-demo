@@ -74,9 +74,10 @@
 <section id="fiyat" class="fiyat" aria-labelledby="fiyat-baslik">
   <div class="kap fiyat-ic bekliyor">
     <div class="fiyat-ust">
-      <h2 id="fiyat-baslik">Denizli <span class="tek-satir">ada / parsel sorgula</span></h2>
-      <form class="parsel-sorgu" id="arsa-form" novalidate><div class="alan"><label for="a-ilce">İlçe</label><select id="a-ilce" required disabled><option value="">Yükleniyor…</option></select></div><div class="alan alan-mah"><label for="a-mah">Mahalle / köy</label><select id="a-mah" required disabled><option value="">Önce ilçe seçin</option></select></div><div class="alan alan-no"><label for="a-ada">Ada</label><input id="a-ada" inputmode="numeric" autocomplete="off" required></div><div class="alan alan-no"><label for="a-parsel">Parsel</label><input id="a-parsel" inputmode="numeric" autocomplete="off" required></div><button class="dugme dugme-ana" type="submit"><svg class="ik" aria-hidden="true"><use href="#i-map-2"/></svg>Arsayı göster</button></form>
+      <h2 id="fiyat-baslik"><span class="tek-satir">Ada / parsel sorgula</span></h2>
+      <form class="parsel-sorgu" id="arsa-form" novalidate><div class="alan alan-yer"><label for="a-il">İl</label><select id="a-il" autocomplete="off"><option value="denizli">Denizli</option><option value="aydin">Aydın</option></select></div><div class="alan alan-yer"><label for="a-ilce">İlçe</label><select id="a-ilce" required disabled><option value="">Yükleniyor…</option></select></div><div class="alan alan-mah"><label for="a-mah">Mahalle / köy</label><select id="a-mah" required disabled><option value="">Önce ilçe seçin</option></select></div><div class="alan alan-no"><label for="a-ada">Ada</label><input id="a-ada" inputmode="numeric" autocomplete="off" required></div><div class="alan alan-no"><label for="a-parsel">Parsel</label><input id="a-parsel" inputmode="numeric" autocomplete="off" required></div><button class="dugme dugme-ana" type="submit"><svg class="ik" aria-hidden="true"><use href="#i-map-2"/></svg>Arsayı göster</button></form>
       <p class="arsa-durum" id="a-durum" role="status" aria-live="polite"></p>
+      <div class="arsa-hangi" id="a-hangi" role="group" aria-label="Hangi parsel" hidden></div>
     </div>
     <figure class="plan">
       <svg id="arsa-svg" viewBox="0 0 420 300" role="group" aria-label="Arsanın ölçekli çizimi ve içine yerleşen ev" hidden></svg>

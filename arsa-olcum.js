@@ -2,7 +2,8 @@
 const ArsaOlcum = (() => {
   // boylam/enlem → metre (parsel ölçeğinde düzlem yaklaşımı yeterli), en uzun kenar yatay olacak biçimde döndürülür
   const duzle = (halka, delikler = [], ek = 0) => {
-    const [l0, f0] = halka[0], kx = Math.cos(f0 * Math.PI / 180) * 111320, ky = 110540;
+    const [l0, f0] = halka[0], fr = f0 * Math.PI / 180; // bir derecenin metre karşılığı (WGS84)
+    const kx = 111412.84 * Math.cos(fr) - 93.5 * Math.cos(3 * fr), ky = 111132.92 - 559.82 * Math.cos(2 * fr);
     const metre = h => {
       const r = h.map(([l, f]) => [(l - l0) * kx, (f - f0) * ky]);
       if (r.length > 1 && r[0][0] === r.at(-1)[0] && r[0][1] === r.at(-1)[1]) r.pop();

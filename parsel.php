@@ -1,13 +1,14 @@
 <?php
 // Parsel sorgusu ara katmanı: Denizli Büyükşehir açık harita servisi (TKGM kaynaklı), dosya önbellekli.
-// Not: TKGM megsiswebapi Aralık 2026'da girişsiz kapandı; bu servis yalnız Denizli'yi kapsar.
+// Not: TKGM megsiswebapi Aralık 2026'da girişsiz kapandı; bu servis yalnız Denizli'yi kapsar. il=aydin parsel-aydin.php'ye gider.
 header('Content-Type: application/json; charset=utf-8');
 
 $t = $_GET['t'] ?? '';
+$aydin = ($_GET['il'] ?? '') === 'aydin';
 $sayi = fn($k) => ctype_digit((string)($_GET[$k] ?? '')) ? (int)$_GET[$k] : null;
 // Yerel veri dosyası varsa (yalnız geliştirici makinesinde; .yerel git'e ve sunucuya gitmez) internetsiz çalış
 $YEREL = __DIR__ . '/.yerel/parsel.sqlite';
-if (is_file($YEREL)) {
+if (!$aydin && is_file($YEREL)) {
     $pdo = new PDO('sqlite:' . $YEREL);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $don = fn($v) => exit(json_encode($v, JSON_UNESCAPED_UNICODE));
@@ -34,6 +35,13 @@ if (is_file($YEREL)) {
     http_response_code(400); exit('{"hata":"Eksik ya da hatalı bilgi"}');
 }
 
+if ($aydin) {
+    $adi = fn($k) => is_string($_GET[$k] ?? null) && preg_match('/^[\p{L}\d .()\/-]{1,80}$/u', $_GET[$k]) ? $_GET[$k] : '';
+    [$ilce, $mah, $ada, $parsel] = [$adi($t === 'mahalle' ? 'id' : 'i'), $adi('m'), $sayi('a'), $sayi('p')];
+    $tamam = $t === 'ilce' || ($t === 'mahalle' && $ilce) || ($t === 'parsel' && $ilce && $mah && $ada !== null && $parsel !== null);
+    $url = $tamam ? "aydin|$t|$ilce|$mah|$ada|$parsel" : null; // yalnız önbellek anahtarı
+    $sure = ($t === 'parsel' ? 7 : 30) * 86400;
+} else {
 $ARC = 'https://cbsportal.denizli.bel.tr/server/rest/services/megsis/tkgm_parsel/MapServer';
 
 $q = fn($katman, $par, $bicim = 'json') => "$ARC/$katman/query?" . http_build_query($par) . '&f=' . $bicim;
@@ -56,6 +64,7 @@ switch ($t) {
             : null;
         $sure = 7 * 86400; break;
     default: $url = null;
+}
 }
 if (!$url) { http_response_code(400); exit('{"hata":"Eksik ya da hatalı bilgi"}'); }
 
@@ -85,18 +94,26 @@ function ilkSaglam(string $url, float $sure): ?array {
     curl_multi_close($cm);
     return $veri;
 }
+if (!$aydin) {
 $bitis = microtime(true) + 12; // servis çökükse sunucunun az sayıdaki PHP işçisi uzun süre dolu kalmasın
 $veri = null;
 for ($n = 0; !$veri && $n < 5 && ($kalan = $bitis - microtime(true)) > 1; $n++) {
     if ($n) usleep(250000);
     $veri = ilkSaglam($url, min(7, $kalan));
 }
-if (!$veri) {
+} else {
+    require __DIR__ . '/parsel-aydin.php';
+    $veri = aydin($t, $ilce, $mah, $ada, $parsel);
+}
+if (!$veri && !($aydin && $veri === [])) {
     if (is_file($dosya)) { readfile($dosya); exit; } // süresi geçmiş yanıt, hiç yanıttan iyidir
     http_response_code(502); exit('{"hata":"Harita servisine ulaşılamadı, biraz sonra tekrar deneyin."}');
 }
 
-if ($t === 'parsel') {
+if ($aydin) {
+    if (!$veri) { http_response_code(404); exit('{"hata":"Bu ada/parsel bulunamadı"}'); }
+    $cikti = $veri;
+} elseif ($t === 'parsel') {
     $f = $veri['features'][0] ?? null;
     if (!$f) { http_response_code(404); exit('{"hata":"Bu ada/parsel bulunamadı"}'); }
     $pr = $f['properties'] ?? [];

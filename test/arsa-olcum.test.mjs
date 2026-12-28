@@ -2,7 +2,7 @@ import { createRequire } from 'module';
 import assert from 'assert';
 const O = createRequire(import.meta.url)('../arsa-olcum.js');
 // 40 × 25 m kare parsel (enlem 37,77): alan ~1000 m², 5 m çekme sonrası 30 × 15 = 450 m²
-const lat = 37.77, kx = Math.cos(lat * Math.PI / 180) * 111320, ky = 110540;
+const lat = 37.77, kx = 88106.6, ky = 110992.9; // WGS84, 37,77° enleminde bir derece
 const halka = [[29, lat], [29 + 40 / kx, lat], [29 + 40 / kx, lat + 25 / ky], [29, lat + 25 / ky], [29, lat]];
 const n = O.duzle(halka);
 assert(Math.abs(O.alan(n) - 1000) < 1, 'alan ' + O.alan(n));

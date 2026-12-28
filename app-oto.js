@@ -124,7 +124,7 @@
   };
   $('#k-gonder').addEventListener('click', e => gonder(e.currentTarget));
 
-  // Arsa ölçümü: ada/parsel ile Tapu Kadastro'dan geometri (parsel.php), çekme sonrası sığan en büyük ev
+  // Arsa ölçümü: ada/parsel ile belediyelerin açık parsel servisinden geometri (parsel.php), çekme sonrası sığan en büyük ev
   // belediye servisi adları karışık harfle veriyor (MERKEZEFENDİ, ALTINDERE): Türkçe baş harf büyük
   const adDuzelt = t => String(t).toLocaleLowerCase('tr').replace(/(^|[\s(/-])(\S)/g, (m, a, b) => a + b.toLocaleUpperCase('tr')).replace(/ Ve(?= )/g, ' ve');
   const arsaForm = $('#arsa-form');
@@ -136,7 +136,7 @@
       sec.replaceChildren(new Option(bos, ''), ...liste.sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map(x => new Option(adDuzelt(x.ad), x.id)));
       sec.disabled = false;
     };
-    const ilce = $('#a-ilce'), mah = $('#a-mah');
+    const il = $('#a-il'), ilce = $('#a-ilce'), mah = $('#a-mah');
     const bosSec = (sec, metin) => { sec.replaceChildren(new Option(metin, '')); sec.disabled = true; };
     // plan, cetvel ve fiyat arsa gösterilince açılır
     const ac = () => $('.fiyat-ic').classList.remove('bekliyor');
@@ -148,17 +148,19 @@
     evAlan.setAttribute('class', 'ev-alan'); evG.append(evIc, evAlan);
     const ilceYukle = async () => {
       bosSec(ilce, 'Yükleniyor…');
-      try { doldur(ilce, await getir({ t: 'ilce' }), 'İlçe seçin'); durum(''); }
-      catch (e) { bosSec(ilce, 'Liste alınamadı'); durum(e.message, true); ac(); } // sorgu çalışmıyorsa cetvel yine kullanılsın
+      const secili = il.value; // yanıt gelmeden il değişirse eski liste yazılmaz
+      try { const liste = await getir({ t: 'ilce', il: secili }); if (il.value === secili) { doldur(ilce, liste, 'İlçe seçin'); durum(''); } }
+      catch (e) { if (il.value === secili) { bosSec(ilce, 'Liste alınamadı'); durum(e.message, true); ac(); } } // sorgu çalışmıyorsa cetvel yine kullanılsın
     };
+    il.addEventListener('change', () => { bosSec(mah, 'Önce ilçe seçin'); ilceYukle(); });
     new IntersectionObserver((e, o) => { if (e.at(-1).isIntersecting) { o.disconnect(); ilceYukle(); } }, { rootMargin: '600px' }).observe(arsaForm);
     ilce.addEventListener('change', async () => {
-      const id = ilce.value;
+      const id = ilce.value, ili = il.value;
       bosSec(mah, id ? 'Yükleniyor…' : 'Önce ilçe seçin');
       if (!id) return;
       durum('');
       // yanıt gelmeden başka ilçe seçildiyse eski liste yazılmaz; hata olursa seçim boşalır, aynı ilçe yeniden seçilebilir
-      try { const liste = await getir({ t: 'mahalle', id }); if (ilce.value === id) doldur(mah, liste, 'Mahalle seçin'); }
+      try { const liste = await getir({ t: 'mahalle', il: ili, id }); if (ilce.value === id) doldur(mah, liste, 'Mahalle seçin'); }
       catch (e) { if (ilce.value === id) { durum(e.message, true); ilce.value = ''; bosSec(mah, 'Önce ilçe seçin'); } }
     });
     // "1018/1" yazılır ya da yapıştırılırsa ada ve parsele ayrılır
@@ -321,11 +323,29 @@
       if (ilce.options.length < 2) { ilceYukle(); return; } // liste gelmemişse yeniden istenir
       const eksik = !ilce.value ? [ilce, 'İlçe seçin.'] : !mah.value ? [mah, 'Mahalle seçin.'] : !/^\d+$/.test(ada) ? [$('#a-ada'), 'Ada numarasını girin; ada yoksa 0 yazın.'] : !/^\d+$/.test(parsel) ? [$('#a-parsel'), 'Parsel numarasını girin.'] : null;
       if (eksik) { durum(eksik[1], true); eksik[0].setAttribute('aria-invalid', 'true'); eksik[0].focus(); return; }
+      goster(() => getir({ t: 'parsel', il: il.value, i: ilce.value, m: mah.value, a: ada, p: parsel }));
+    });
+    const hangi = $('#a-hangi');
+    const goster = async al => {
       const dugme = $('#arsa-form button');
+      hangi.hidden = true;
       dugme.disabled = true; // üst üste basılınca sunucuda sorgu birikmesin
       durum('Parsel aranıyor…');
       try {
-        const yeni = await getir({ t: 'parsel', m: mah.value, a: ada, p: parsel });
+        const yeni = await al();
+        if (yeni.secenek) { // aynı mahalle ve numarada birden çok parsel (Aydın): ziyaretçi seçer
+          n = null; $('.fiyat-ic').classList.add('bekliyor');
+          durum('Bu numarada birden çok parsel var, sizinkini seçin:');
+          hangi.replaceChildren(...yeni.secenek.map(s => {
+            const b = document.createElement('button'), g = s.geometri, m = (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).reduce((t, p) => t + O.alan(O.duzle(p[0], p.slice(1))), 0);
+            b.type = 'button'; b.className = 'dugme';
+            b.textContent = [adDuzelt(s.yer), String(s.nitelik).toLocaleLowerCase('tr'), m2tr(Math.round(m))].filter(Boolean).join(', ');
+            b.addEventListener('click', () => goster(async () => s));
+            return b;
+          }));
+          hangi.hidden = false;
+          return;
+        }
         const g = yeni.geometri, parcalar = g?.type === 'Polygon' ? [g.coordinates] : g?.type === 'MultiPolygon' ? g.coordinates : [];
         if (!parcalar.length) throw new Error('Bu parselin çizimi alınamadı');
         // bölünmüş parselde en büyük parça kullanılır
@@ -353,7 +373,7 @@
         n = null; $('.fiyat-ic').classList.add('bekliyor');
         durum(err.message, true);
       } finally { dugme.disabled = false; }
-    });
+    };
     ['#a-cekme', '#a-taks', '#a-emsal'].forEach(id => $(id).addEventListener('input', hesapla2));
     m2.addEventListener('input', () => { if (n) evCiz(); });
     arsaBilgi = () => n && {
