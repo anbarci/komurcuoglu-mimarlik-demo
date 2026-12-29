@@ -1,10 +1,11 @@
 <?php
 // Parsel sorgusu ara katmanı: Denizli Büyükşehir açık harita servisi (TKGM kaynaklı), dosya önbellekli.
-// Not: TKGM megsiswebapi Aralık 2026'da girişsiz kapandı; bu servis yalnız Denizli'yi kapsar. il=aydin ve il=mugla kendi dosyasına (parsel-<il>.php) gider; Afyon ve Manisa'yı tarayıcı doğrudan sorar (app-oto.js).
+// Not: TKGM megsiswebapi Aralık 2026'da girişsiz kapandı; bu servis yalnız Denizli'yi kapsar. il=aydin ve il=mugla kendi dosyasına (parsel-<il>.php; demo adresinde Muğla için parsel-mugla-demo.php) gider; Afyon ve Manisa'yı tarayıcı doğrudan sorar (app-oto.js).
 header('Content-Type: application/json; charset=utf-8');
 
 $t = $_GET['t'] ?? '';
 $dis = in_array($_GET['il'] ?? '', ['aydin', 'mugla'], true) ? $_GET['il'] : null; // Denizli dışı il
+$disDosya = __DIR__ . "/parsel-$dis" . ($dis === 'mugla' && ($_SERVER['HTTP_HOST'] ?? '') === 'demo.dijitalvarolus.com' ? '-demo' : '') . '.php';
 $sayi = fn($k) => ctype_digit((string)($_GET[$k] ?? '')) ? (int)$_GET[$k] : null;
 // Yerel veri dosyası varsa (yalnız geliştirici makinesinde; .yerel git'e ve sunucuya gitmez) internetsiz çalış
 $YEREL = __DIR__ . '/.yerel/parsel.sqlite';
@@ -39,7 +40,7 @@ if ($dis) {
     $adi = fn($k) => is_string($_GET[$k] ?? null) && preg_match('/^[\p{L}\d .()\/-]{1,80}$/u', $_GET[$k]) ? $_GET[$k] : '';
     [$ilce, $mah, $ada, $parsel] = [$adi($t === 'mahalle' ? 'id' : 'i'), $adi('m'), $sayi('a'), $sayi('p')];
     $tamam = $t === 'ilce' || ($t === 'mahalle' && $ilce) || ($t === 'parsel' && $ilce && $mah && $ada !== null && $parsel !== null);
-    $url = $tamam ? "$dis|$t|$ilce|$mah|$ada|$parsel|" . filemtime(__DIR__ . "/parsel-$dis.php") : null; // yalnız önbellek anahtarı; dosya değişince eski liste kullanılmaz
+    $url = $tamam ? "$disDosya|$t|$ilce|$mah|$ada|$parsel|" . filemtime($disDosya) : null; // yalnız önbellek anahtarı; dosya değişince eski liste kullanılmaz
     $sure = ($t === 'parsel' ? 7 : 30) * 86400;
 } else {
 $ARC = 'https://cbsportal.denizli.bel.tr/server/rest/services/megsis/tkgm_parsel/MapServer';
@@ -102,7 +103,7 @@ for ($n = 0; !$veri && $n < 5 && ($kalan = $bitis - microtime(true)) > 1; $n++) 
     $veri = ilkSaglam($url, min(7, $kalan));
 }
 } else {
-    require __DIR__ . "/parsel-$dis.php";
+    require $disDosya;
     $veri = $dis($t, $ilce, $mah, $ada, $parsel);
 }
 if (!$veri && !($dis && $veri === [])) {

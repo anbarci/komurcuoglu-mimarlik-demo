@@ -126,7 +126,7 @@
 
   // Arsa ölçümü: ada/parsel ile belediyelerin açık parsel servisinden geometri (parsel.php), çekme sonrası sığan en büyük ev
   // belediye servisi adları karışık harfle veriyor (MERKEZEFENDİ, ALTINDERE): Türkçe baş harf büyük
-  const adDuzelt = t => String(t).toLocaleLowerCase('tr').replace(/(^|[\s(/-])(\S)/g, (m, a, b) => a + b.toLocaleUpperCase('tr')).replace(/ Ve(?= )/g, ' ve');
+  const adDuzelt = t => String(t).toLocaleLowerCase('tr').replace(/(^|[\s(/.-])(\S)/g, (m, a, b) => a + b.toLocaleUpperCase('tr')).replace(/ Ve(?= )/g, ' ve');
   const arsaForm = $('#arsa-form');
   if (arsaForm && typeof ArsaOlcum !== 'undefined') {
     const O = ArsaOlcum, svgNS = 'http://www.w3.org/2000/svg';
