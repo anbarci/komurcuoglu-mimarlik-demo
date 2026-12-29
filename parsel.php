@@ -1,10 +1,10 @@
 <?php
 // Parsel sorgusu ara katmanı: Denizli Büyükşehir açık harita servisi (TKGM kaynaklı), dosya önbellekli.
-// Not: TKGM megsiswebapi Aralık 2026'da girişsiz kapandı; bu servis yalnız Denizli'yi kapsar. il=aydin ve il=mugla kendi dosyasına (parsel-<il>.php; demo adresinde Muğla için parsel-mugla-demo.php) gider; Afyon ve Manisa'yı tarayıcı doğrudan sorar (app-oto.js).
+// Not: TKGM megsiswebapi Aralık 2026'da girişsiz kapandı; bu servis yalnız Denizli'yi kapsar. il=aydin, il=mugla ve il=burdur kendi dosyasına (parsel-<il>.php; demo adresinde Muğla için parsel-mugla-demo.php) gider; Afyon ve Manisa'yı tarayıcı doğrudan sorar (app-oto.js).
 header('Content-Type: application/json; charset=utf-8');
 
 $t = $_GET['t'] ?? '';
-$dis = in_array($_GET['il'] ?? '', ['aydin', 'mugla'], true) ? $_GET['il'] : null; // Denizli dışı il
+$dis = in_array($_GET['il'] ?? '', ['aydin', 'mugla', 'burdur'], true) ? $_GET['il'] : null; // Denizli dışı il
 $disDosya = __DIR__ . "/parsel-$dis" . ($dis === 'mugla' && ($_SERVER['HTTP_HOST'] ?? '') === 'demo.dijitalvarolus.com' ? '-demo' : '') . '.php';
 $sayi = fn($k) => ctype_digit((string)($_GET[$k] ?? '')) ? (int)$_GET[$k] : null;
 // Yerel veri dosyası varsa (yalnız geliştirici makinesinde; .yerel git'e ve sunucuya gitmez) internetsiz çalış
