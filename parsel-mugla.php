@@ -1,10 +1,12 @@
 <?php
-// Muğla: Bodrum, Milas ve Seydikemer belediyelerinin herkese açık kent rehberi (Netcad KEOS, /keos/). Diğer ilçelerin açık kaynağı yok.
+// Muğla: Bodrum, Milas ve Seydikemer belediyelerinin herkese açık kent rehberi (Netcad KEOS, /keos/), Datça ve Menteşe'ninki Belsis (belsis()). Diğer ilçelerin açık kaynağı yok.
 // Tapu niteliği (arsa, yol, mezarlık) gelmez. parsel.php içinden çağrılır; sonuç dizi, ulaşılamazsa null.
 
-// adres, dilim orta boylamı, tapu mahalleleri (29 Aralık 2026'da rehberden derlendi; kaynakta bunların dışında ad yok)
+// adres, dilim orta boylamı, tapu mahalleleri, Belsis'te ilçenin kutusu (29 Aralık 2026'da rehberden derlendi; kaynakta bunların dışında ad yok)
 const MUGLA = [
+    'DATÇA' => ['ims.datca.bel.tr:4443', 27, ['CUMALI', 'DATÇA', 'EMECİK', 'HIZIRŞAH', 'KARAKÖY', 'KIZLAN', 'MESUDİYE', 'REŞADİYE', 'SINDI', 'YAKA', 'YAZI', 'İSKELE'], '532470,4058062,590441,4075761'],
     'BODRUM' => ['keos.bodrum.bel.tr', 27, ['AKYARLAR', 'AKÇAALAN', 'BAHÇELİEVLER', 'BAHÇEYAKA', 'BİTEZ', 'CEVAT ŞAKİR', 'CUMHURİYET', 'DAĞBELEN', 'DEREKÖY', 'DİRMİL', 'ESKİÇEŞME', 'FARİLYA', 'GERİŞ', 'GÖKPINAR', 'GÖLBAŞI', 'GÖLKÖY', 'GÜMBET', 'GÜMÜŞLÜK', 'GÜNDOĞAN', 'GÜRECE', 'GÜVERCİNLİK', 'KARABAĞ', 'KARAOVA', 'KEMER', 'KIZILAĞAÇ', 'KONACIK', 'KOYUNBABA', 'KUMBAHÇE', 'KUMKÖY', 'KÜÇÜK TAVŞAN ADASI (TÜRKBÜKÜ)', 'KÜÇÜKBÜK', 'MAZIKÖY', 'MUMCULAR', 'MÜSKEBİ', 'PEKSİMET', 'PINARLIBELEN', 'SAZKÖY', 'TEPECİK', 'TEPECİK (KARAOVA)', 'TORBA', 'TURGUTREİS', 'TÜRKBÜKÜ', 'TÜRKKUYUSU', 'UMURCA', 'YAHŞİ', 'YAKAKÖY', 'YALIKAVAK', 'YENİKÖY', 'YENİKÖY (KARAOVA)', 'YOKUŞBAŞI', 'ÇAMARASI', 'ÇAMLIK', 'ÇARŞI', 'ÇIRKAN', 'ÇÖMLEKÇİ', 'ÇİFTLİK', 'İSLAMHANELERİ']],
+    'MENTEŞE' => ['ims.mentese.bel.tr', 27, ['AKKAYA', 'AKYER', 'AKÇAOVA', 'ALGI', 'AVCILAR', 'BALIBEY', 'BAYIR', 'BAĞYAKA', 'BOZYER', 'CAMİKEBİR', 'DAĞDİBİ', 'DAĞPINAR', 'DENİZOVA', 'DERİNKUYU', 'DOKUZÇAM', 'DOĞAN', 'DOĞANKÖY', 'DÜĞEREK', 'EMİRBEYAZIT', 'ESENÇAY', 'FADIL', 'GAZELLER', 'GÖKTEPE', 'GÜLAĞZI', 'GÜNLÜCE', 'HACIRÜSTEM', 'KAFACA', 'KARACAÖREN', 'KARAMEHMET', 'KARŞIYAKA', 'KIRAN', 'KOZAĞAÇ', 'KUYUCAK', 'KUZLUK', 'KÖTEKLİ', 'KİRAMETTİN', 'MEKE', 'MURATLAR', 'MUSLİHİTTİN', 'MÜŞTAKBEY', 'ORHANİYE', 'ORTA', 'ORTAKÖY', 'PAŞAPINARI', 'SALİHPAŞAL', 'SALİHPAŞALAR', 'SARNIÇ', 'SUNGUR', 'TAŞLI', 'YARAŞ', 'YEMİŞENDER', 'YENİBAĞYAK', 'YENİCE', 'YENİKÖY', 'YENİKÖY-CEDİT', 'YERKESİK', 'YEŞİLYURT', 'YÖRÜKOĞLU', 'ZEYTİN', 'ÇAKMAK', 'ÇAMOLUK', 'ÇAYBÜKÜ', 'ÇIRPI', 'ÇİFTLİK', 'ÖZLÜCE', 'İKİZCE', 'ŞENYAYLA', 'ŞEYH'], '560000,4090000,660000,4150000'],
     'MİLAS' => ['keos.milas.bel.tr', 27, ['AHMETÇAVUŞ/HAYITLI', 'AKKOVANLIK', 'AKYOL', 'AKÇAKAYA', 'AKÇALI', 'ALATEPE', 'ALAÇAM', 'ASLANYAKA', 'AVŞAR', 'AYDINLIKEVLER', 'AĞAÇLIYÜK', 'BAFA', 'BAHARLI', 'BAHÇEBURUN', 'BAHÇEYENİ', 'BALCILAR', 'BAYIR', 'BAĞDAMLAR', 'BEYCİLER', 'BOZALAN', 'BOĞAZİÇİ', 'BURGAZ', 'CUMHURİYET', 'DAMLIBOĞAZ', 'DANİŞMENT', 'DEMİRCİLER', 'DEREKÖY', 'DERİNCE', 'DÖRTTEPE', 'DİBEKDERE', 'EKİNANBARI', 'EKİNDERE', 'EMEK', 'EPCE', 'ETRENLİ', 'EĞRİDERE', 'FESLEĞEN', 'FİRUZPAŞA', 'FİRUZPAŞA/GAZİPAŞA', 'GAZİPAŞA', 'GÖKBEL', 'GÖKCELER', 'GÖLDERE', 'GÖLYAKA', 'GÜLLÜK', 'GÜMÜŞLÜK', 'GÜNEŞ', 'GÜNLÜK', 'GÜRCEĞİZ', 'GÜRÇAMLAR', 'HACIABDİ', 'HACIAHMETLER', 'HACIİLYAS', 'HASANLAR', 'HAYITLI', 'HÜSAMLAR', 'HİSARBAŞI/HOCABEDRETTİN', 'HİSARCIK', 'K.DİBEKDERE', 'KAFACA', 'KALEM', 'KALINAĞIL', 'KANDAK', 'KARACAAĞAÇ', 'KARACAHİSAR', 'KARAHAYIT', 'KARAKUYU', 'KARAPINAR', 'KARGICAK', 'KARŞIYAKA', 'KAYABAŞI', 'KAYABÜKÜ', 'KAYADERESİ', 'KAYAÖNÜ', 'KAZIKLI', 'KAZIKLIBUCAK', 'KEMİKLER', 'KETENDERE', 'KILAVUZ', 'KIRCAĞIZ', 'KISIRLAR', 'KIYIKIŞLACIK', 'KIZILAĞAÇ', 'KIZILCAKUYU', 'KIZILCAYIKIK', 'KONAK', 'KORU', 'KORUCUK', 'KULTAK', 'KURUDERE', 'KUZYAKA', 'KÖŞK', 'MENTEŞ', 'MEŞELİK', 'MUTLUCA', 'NARHİSAR', 'OLUKBAŞI', 'ORTAKÖY', 'OVAKIŞLACIK', 'PINARARASI', 'PINARCIK', 'PİNAR', 'SAKARKAYA', 'SARIKAYA', 'SAVRAN', 'SEK', 'SELİMİYE', 'SÖĞÜTÇÜK', 'TUZABAT', 'TÜRKEVLERİ', 'ULAŞ', 'YAKAKÖY', 'YAŞYER', 'YOĞUNOLUK', 'YUSUFCA', 'ÇAKIRALAN', 'ÇALLI', 'ÇAM', 'ÇAMLIBELEN', 'ÇAMLICA', 'ÇAMLIYURT', 'ÇAMOVALI', 'ÇANDIR', 'ÇINARLI', 'ÇOMAKDAĞ KIZILAĞAÇ', 'ÇUKUR', 'ÇİFTLİK', 'ÖREN', 'İKİZKÖY', 'İKİZTAŞ', 'İSMETPAŞA', 'İÇME', 'ŞENKÖY', 'ŞEVKETİYE']],
     'SEYDİKEMER' => ['keos.seydikemer.bel.tr', 30, ['ALAÇAT', 'ARSA', 'ARİFLER', 'BAYIR', 'BAĞLIAĞAÇ', 'BEKÇİLER', 'BELENLİ', 'BOĞALAR', 'BOĞAZİÇİ', 'CEYLAN', 'DEMİRLER', 'DERE', 'DODURGA', 'DOĞANLAR', 'DÖĞER', 'EŞEN', 'GERİŞBURNU', 'GÖLBENT', 'GÜNEŞLİ', 'GİRMELER', 'HACIOSMANLAR', 'KABAAĞAÇ', 'KADIKÖY', 'KARADERE', 'KARAKÖY', 'KAYABAŞI', 'KAYACIK', 'KAYADİBİ', 'KEMER', 'KINCILAR', 'KINIK', 'KINIK/DOĞULAR', 'KORUBÜKÜ', 'KUMLUOVA', 'MİNARE', 'ORTAKÖY', 'PAŞALI', 'S.ATLIDERE', 'S.ZORLAR', 'SAHİL PALAMUT', 'SARIYER', 'SEKİ', 'SEYDİLER', 'SÖĞÜTLÜDERE', 'TEMEL', 'UĞURLU', 'Y.ESENKÖY', 'Y.GERİŞBURNU', 'Y.PATLANGIÇ', 'Y.YAKACIK', 'Y.ZORLAR', 'YAKA', 'YAKABAĞ', 'YAYLA ATLIDERE', 'YAYLA CEYLAN', 'YAYLA ELDİREK', 'YAYLA GÖKBEN', 'YEŞİLBARAK', 'ÇALTILAR', 'ÇALTIÖZÜ', 'ÇAMLIKÖY', 'ÇAMURKÖY', 'ÇATAK', 'ÇAYAN', 'ÇAYKENARI', 'ÇOBANLAR', 'ÇOBANİSA', 'ÇUKURBAĞ', 'ÇUKURİNCİR', 'ÇÖKEK', 'ÖREN', 'İZZETTİN']],
 ];
@@ -45,10 +47,10 @@ function gmlGeometri(string $gml, int $orta): ?array {
     return count($parcalar) === 1 ? ['type' => 'Polygon', 'coordinates' => $parcalar[0]] : ['type' => 'MultiPolygon', 'coordinates' => $parcalar];
 }
 
-function muglaAl(string $url, ?array $form = null): ?string {
+function muglaAl(string $url, ?array $form = null, int $sure = 5): ?string {
     static $c = null;
     $c ??= curl_init(); // oturum ve sorgu aynı bağlantıdan gider
-    curl_setopt_array($c, [CURLOPT_URL => $url, CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_TIMEOUT => 5, CURLOPT_USERAGENT => 'Mozilla/5.0']
+    curl_setopt_array($c, [CURLOPT_URL => $url, CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_TIMEOUT => $sure, CURLOPT_USERAGENT => 'Mozilla/5.0']
         + ($form ? [CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query($form)] : [CURLOPT_HTTPGET => true]));
     for ($i = 0; $i < 2; $i++) {
         $y = curl_exec($c);
@@ -57,17 +59,40 @@ function muglaAl(string $url, ?array $form = null): ?string {
     return null;
 }
 
+// Belsis rehberi köşe koordinatı vermiyor, parseli yalnız resim olarak çiziyor. Resim ve köşelerinin boylam/enlemi tarayıcıya gider,
+// sınır orada okunur (arsa-olcum.js cizimOku); İstanbul sunucusunda PHP'nin resim eklentisi yok.
+function belsis(string $sunucu, int $orta, string $kutu, string $olcut): ?array {
+    $al = fn($p) => muglaAl("https://$sunucu/Services/ImsService.asmx/Request?" . http_build_query($p + ['project' => 'KRH_PROJECT', 'serviceType' => 'BelsisWMS',
+        'version' => '1.3.0', 'styles' => '', 'crs' => 'EPSG:32786', 'format' => 'image/png']), null, 9);
+    $y = (string)$al(['Request' => 'GetFeatureInfo', 'criteria' => $olcut, 'layers' => 'PARSEL_ALN', 'queryLayers' => 'PARSEL_ALN', 'infoFormat' => 'text/xml', 'bbox' => $kutu, 'width' => 200, 'height' => 200,
+        'i' => '', 'j' => '', 'featureCount' => 5, 'getFromCache' => 'false', 'selectionType' => '4;ADAPARSEL;MAHALLE', 'entityName' => '', 'entityText' => '', 'zoomFactor' => '', 'exceptions' => '']);
+    if (!preg_match('~<FeatureCount>(\d+)~', $y, $adet)) return null;
+    if (!(int)$adet[1]) return [];
+    if (!preg_match('~<BoundingBox minx="([\d.]+)" miny="([\d.]+)" maxx="([\d.]+)" maxy="([\d.]+)"~', $y, $k)) return null;
+    // GetMap'e drawCriteria GÖNDERME: süzgeç isteğe özel değil, belediyenin sunucusunda herkese kalıyor (29 Aralık 2026'da Datça'da oldu, geri alındı).
+    // yanıttaki kare, parselin uzun boyunun tam iki katı; resim parselin çevresinde %5 payla istenir
+    [$x, $yy, $r] = [($k[1] + $k[3]) / 2, ($k[2] + $k[4]) / 2, ($k[3] - $k[1]) * 0.2625];
+    $resim = (string)$al(['Request' => 'GetMap', 'service' => 'WMS', 'layers' => 'PARSEL_ALN', 'transparent' => 'true', 'bbox' => implode(',', [$x - $r, $yy - $r, $x + $r, $yy + $r]), 'width' => 1000, 'height' => 1000, 'sessionId' => '']);
+    if (strncmp($resim, "\x89PNG", 4)) return null;
+    return ['resim' => base64_encode($resim), 'adet' => (int)$adet[1], 'kose' => array_map(fn($p) => tmDerece($x + $p[0] * $r, $yy + $p[1] * $r, $orta), [[-1, 1], [1, 1], [1, -1], [-1, -1]])];
+}
+
 function mugla(string $t, string $ilce, string $mah, ?int $ada, ?int $parsel): ?array {
     $ad = fn($l) => array_map(fn($x) => ['ad' => $x, 'id' => $x], $l);
     // keos.milas.bel.tr yurt dışındaki demo sunucusuna yanıt vermiyor (29 Aralık 2026), orada listelenmez
     $milas = ($_SERVER['HTTP_HOST'] ?? '') !== 'demo.dijitalvarolus.com';
     if ($t === 'ilce') return $ad(array_values(array_filter(array_keys(MUGLA), fn($x) => $x !== 'MİLAS' || $milas)));
-    [$sunucu, $orta, $mahalleler] = MUGLA[$ilce] ?? [null, 0, []];
-    // Milas ve Seydikemer'de binlerce parselin mahalle adı kaynakta boş; onlar listenin sonundaki bu seçenekle bulunur
+    [$sunucu, $orta, $mahalleler, $kutu] = (MUGLA[$ilce] ?? [null, 0, []]) + [3 => null];
+    // Milas ve Seydikemer'de binlerce, Menteşe'de az sayıda parselin mahalle adı kaynakta boş; onlar listenin sonundaki bu seçenekle bulunur
     $yok = 'Listede yok';
-    if ($t === 'mahalle') return array_merge($ad($mahalleler), $mahalleler && $ilce !== 'BODRUM' ? [['ad' => $yok, 'id' => $yok, 'son' => 1]] : []);
+    if ($t === 'mahalle') return array_merge($ad($mahalleler), in_array($ilce, ['MENTEŞE', 'MİLAS', 'SEYDİKEMER'], true) ? [['ad' => $yok, 'id' => $yok, 'son' => 1]] : []);
     if ($mah !== $yok && !in_array($mah, $mahalleler, true)) return [];
     if (!$sunucu) return [];
+    if ($kutu) {
+        $b = belsis($sunucu, $orta, $kutu, "ADAPARSEL='$ada/$parsel' AND " . ($mah === $yok ? 'MAHALLE IS NULL' : "MAHALLE='$mah'"));
+        $yer = $mah === $yok ? '' : $mah;
+        return $b ? $b + ['alan' => 0, 'nitelik' => '', 'yer' => $yer, 'ozet' => trim("MUĞLA $ilce $yer") . " $ada/$parsel"] : $b;
+    }
     // rehber her ziyaretçiye oturum numarası verir, sorgu onunla gider
     if (!preg_match('/session\w*["\']?\s*[:=]\s*["\']([0-9a-f]{32})/i', (string)muglaAl("https://$sunucu/keos/"), $o)) return null;
     $esit = fn($k, $v) => "<PropertyIsEqualTo><PropertyName>$k</PropertyName><Literal>$v</Literal></PropertyIsEqualTo>";

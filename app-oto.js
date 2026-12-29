@@ -161,7 +161,15 @@
         return O.parselSec(f, 'MANİSA', ...ad, `${+q.a}/${+q.p}`);
       }
     };
-    const getir = async q => { if (DIS[q.il]) { const s = await DIS[q.il](q); if (!s) throw new Error('Bu ada/parsel bulunamadı'); return s; } const r = await fetch('parsel.php?' + new URLSearchParams(q)).catch(() => { throw new Error('Bağlantı kurulamadı, tekrar deneyin.'); }); const j = await r.json().catch(() => ({ hata: 'Parsel sorgusu bu sunucuda çalışmıyor' })); if (!r.ok || j.hata) throw new Error(j.hata || 'Parsel sorgusu bu sunucuda çalışmıyor'); return j; };
+    // Datça ve Menteşe'de parsel resim olarak gelir, sınır burada okunur; aynı numarada iki kayıt varsa hangisi olduğu resimden bilinemez
+    const resimdenSinir = async ({ resim, kose, adet }) => {
+      const i = new Image(), c = document.createElement('canvas'), N = c.width = c.height = 1000, x = c.getContext('2d', { willReadFrequently: true });
+      i.src = 'data:image/png;base64,' + resim;
+      if (!await i.decode().then(() => 1, () => 0)) return null; // bozuk resim: "çizimi alınamadı"
+      x.drawImage(i, 0, 0);
+      return adet > 1 ? null : O.cizimOku(x.getImageData(0, 0, N, N).data, N, kose);
+    };
+    const getir = async q => { if (DIS[q.il]) { const s = await DIS[q.il](q); if (!s) throw new Error('Bu ada/parsel bulunamadı'); return s; } const r = await fetch('parsel.php?' + new URLSearchParams(q)).catch(() => { throw new Error('Bağlantı kurulamadı, tekrar deneyin.'); }); const j = await r.json().catch(() => ({ hata: 'Parsel sorgusu bu sunucuda çalışmıyor' })); if (!r.ok || j.hata) throw new Error(j.hata || 'Parsel sorgusu bu sunucuda çalışmıyor'); if (j.resim) j.geometri = await resimdenSinir(j); return j; };
     const doldur = (sec, liste, bos) => {
       sec.replaceChildren(new Option(bos, ''), ...liste.sort((a, b) => (a.son || 0) - (b.son || 0) || a.ad.localeCompare(b.ad, 'tr')).map(x => new Option(adDuzelt(x.ad), x.id)));
       sec.disabled = false;

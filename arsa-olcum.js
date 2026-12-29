@@ -118,6 +118,67 @@ const ArsaOlcum = (() => {
     return s.length > 1 ? { secenek: s } : s[0];
   };
 
-  return { duzle, alan, izgara, sigdir, enBuyuk, enIyi, tur, parselSec };
+  // Datça ve Menteşe rehberi parseli yalnız resim olarak veriyor: mavi çizginin çevrelediği bölgenin köşeleri çıkarılır (px: N × N RGBA).
+  // kose: resmin sol üst, sağ üst, sağ alt, sol alt köşesinin boylam/enlemi. Bölge bulunamazsa null.
+  const cizimOku = (px, N, kose) => {
+    const duvar = new Uint8Array(N * N), no = new Int32Array(N * N), yigin = new Int32Array(N * N);
+    for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) { // çizgi 1 piksel kalınlaştırılır, küçük kopukluklar kapanır; yazı koyu lacivert, sayılmaz
+      const i = 4 * (y * N + x);
+      if (px[i] < 60 && px[i + 1] < 60 && px[i + 2] > 200 && px[i + 3] > 200) for (let a = -N; a <= N; a += N) for (let b = -1; b < 2; b++) duvar[y * N + x + a + b] = 1;
+    }
+    let bolge = 0;
+    const ilk = [], kutu = [];
+    for (let s = 0; s < N * N; s++) if (!duvar[s] && !no[s]) {
+      let u = 0;
+      const k = [N, N, 0, 0, 0]; // sol, üst, sağ, alt, piksel sayısı
+      yigin[u++] = s; no[s] = ++bolge; ilk[bolge] = s;
+      while (u) {
+        const p = yigin[--u], x = p % N, y = p / N | 0;
+        if (x < k[0]) k[0] = x; if (y < k[1]) k[1] = y; if (x > k[2]) k[2] = x; if (y > k[3]) k[3] = y; k[4]++;
+        for (const q of [x ? p - 1 : -1, x < N - 1 ? p + 1 : -1, p - N, p + N]) if (q >= 0 && q < N * N && !duvar[q] && !no[q]) { no[q] = bolge; yigin[u++] = q; }
+      }
+      kutu[bolge] = k;
+    }
+    // bölgenin dış kenarı, bölge sağda kalacak biçimde dolaşılır
+    const cevre = b => {
+      const ic = (x, y) => x >= 0 && y >= 0 && x < N && y < N && no[y * N + x] === b, x0 = ilk[b] % N, y0 = ilk[b] / N | 0, r = [];
+      let x = x0, y = y0, d = 0;
+      do {
+        r.push([x, y]);
+        [x, y] = [x + [1, 0, -1, 0][d], y + [0, 1, 0, -1][d]];
+        const sag = ic(x - (d === 1 || d === 2), y - (d > 1)), sol = ic(x - (d > 1), y - (d === 0 || d === 3));
+        d = !sag ? (d + 1) % 4 : sol ? (d + 3) % 4 : d;
+      } while (x !== x0 || y !== y0);
+      return r;
+    };
+    // merdiven kenar düz çizgiye iner (1,5 piksel), sonra çizginin ortasına kadar dışarı itilir
+    const sade = r => {
+      const kal = new Set(), uzak = (a, ...ps) => ps.reduce((m, p, i) => { const d = Math.hypot(p[0] - a[0], p[1] - a[1]); return d > m[0] ? [d, i] : m; }, [-1, 0])[1];
+      const a = uzak(r[0], ...r), c = uzak(r[a], ...r), is = [[Math.min(a, c), Math.max(a, c)], [Math.max(a, c), Math.min(a, c) + r.length]];
+      while (is.length) {
+        const [i, j] = is.pop(), p = r[i % r.length], q = r[j % r.length], dx = q[0] - p[0], dy = q[1] - p[1], uz = Math.hypot(dx, dy) || 1;
+        kal.add(i % r.length);
+        let en = 1.5, k = -1;
+        for (let t = i + 1; t < j; t++) { const s = r[t % r.length], d = Math.abs((s[0] - p[0]) * dy - (s[1] - p[1]) * dx) / uz; if (d > en) { en = d; k = t; } }
+        if (k > 0) is.push([i, k], [k, j]);
+      }
+      return [...kal].sort((a, b) => a - b).map(i => r[i]);
+    };
+    const it = r => r.map((p, i) => {
+      const yon = (a, b) => { const u = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[1] - a[1]) / u, -(b[0] - a[0]) / u]; }; // dış yön
+      const a = yon(r.at(i - 1), p), b = yon(p, r[(i + 1) % r.length]), k = 1.5 / Math.max(.2, 1 + a[0] * b[0] + a[1] * b[1]);
+      return [p[0] + (a[0] + b[0]) * k, p[1] + (a[1] + b[1]) * k];
+    });
+    // parsel, boyu resmin 20/21'i olan ve ortası resmin ortasına düşen bölgedir (parsel-mugla.php %5 payla ister). Üstünden başka çizgi geçiyorsa hiçbiri tutmaz
+    const b = kutu.findIndex(k => k && Math.abs(Math.max(k[2] - k[0], k[3] - k[1]) + 4 - N * 20 / 21) < N * .03 && Math.abs(k[0] + k[2] + 1 - N) < N * .03 && Math.abs(k[1] + k[3] + 1 - N) < N * .03); // sivri uç %1-2 kısa okunur
+    if (b < 0) return null;
+    const dis = it(sade(cevre(b)));
+    const icinde = ([x, y]) => dis.reduce((t, p, i) => { const q = dis[(i + 1) % dis.length]; return (p[1] > y) !== (q[1] > y) && x < (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1]) + p[0] ? !t : t; }, false);
+    const delikler = kutu.flatMap((k, c) => k && c !== b && k[4] > 60 && icinde([ilk[c] % N + .5, (ilk[c] / N | 0) + .5]) ? [it(sade(cevre(c)))] : []);
+    const yer = ([x, y]) => [0, 1].map(e => { const u = x / N, v = y / N; return (kose[0][e] * (1 - u) + kose[1][e] * u) * (1 - v) + (kose[3][e] * (1 - u) + kose[2][e] * u) * v; });
+    return { type: 'Polygon', coordinates: [dis, ...delikler].map(r => [...r, r[0]].map(yer)) };
+  };
+
+  return { duzle, alan, izgara, sigdir, enBuyuk, enIyi, tur, parselSec, cizimOku };
 })();
 if (typeof module !== 'undefined') module.exports = ArsaOlcum;

@@ -39,7 +39,7 @@ if ($dis) {
     $adi = fn($k) => is_string($_GET[$k] ?? null) && preg_match('/^[\p{L}\d .()\/-]{1,80}$/u', $_GET[$k]) ? $_GET[$k] : '';
     [$ilce, $mah, $ada, $parsel] = [$adi($t === 'mahalle' ? 'id' : 'i'), $adi('m'), $sayi('a'), $sayi('p')];
     $tamam = $t === 'ilce' || ($t === 'mahalle' && $ilce) || ($t === 'parsel' && $ilce && $mah && $ada !== null && $parsel !== null);
-    $url = $tamam ? "$dis|$t|$ilce|$mah|$ada|$parsel" : null; // yalnız önbellek anahtarı
+    $url = $tamam ? "$dis|$t|$ilce|$mah|$ada|$parsel|" . filemtime(__DIR__ . "/parsel-$dis.php") : null; // yalnız önbellek anahtarı; dosya değişince eski liste kullanılmaz
     $sure = ($t === 'parsel' ? 7 : 30) * 86400;
 } else {
 $ARC = 'https://cbsportal.denizli.bel.tr/server/rest/services/megsis/tkgm_parsel/MapServer';

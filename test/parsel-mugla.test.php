@@ -10,7 +10,8 @@ $g = gmlGeometri(str_repeat('<gml:Polygon>' . $halka('outer', 500000, 100) . '</
 assert($g['type'] === 'MultiPolygon' && count($g['coordinates']) === 2);
 assert(gmlGeometri('<Data />', 27) === null);
 assert(mugla('parsel', 'BODRUM', "X' OR 1=1", 1, 1) === [] && mugla('parsel', 'YOK', 'YAHŞİ', 1, 1) === []);
-assert(array_column(mugla('mahalle', 'MİLAS', '', null, null), 'ad')[134] === 'Listede yok' && count(mugla('ilce', '', '', null, null)) === 3);
+assert(array_column(mugla('mahalle', 'MİLAS', '', null, null), 'ad')[134] === 'Listede yok' && count(mugla('ilce', '', '', null, null)) === 5);
+assert(mugla('parsel', 'DATÇA', "X' OR 1=1", 1, 1) === []);
 $_SERVER['HTTP_HOST'] = 'demo.dijitalvarolus.com';
-assert(array_column(mugla('ilce', '', '', null, null), 'ad') === ['BODRUM', 'SEYDİKEMER']);
+assert(array_column(mugla('ilce', '', '', null, null), 'ad') === ['DATÇA', 'BODRUM', 'MENTEŞE', 'SEYDİKEMER']);
 echo "tamam\n";

@@ -46,3 +46,18 @@ assert.equal(O.parselSec([af(30, 5, 1), af(30, 5, 2)], 'AFYONKARAHİSAR', 'A', '
 assert.equal(O.parselSec([], 'X', 'A', 'B', '0/1'), undefined);
 
 console.log('tamam', { kalan: Math.round(z.kalan), eb, ebL });
+// resimden sınır (Datça, Menteşe): 952 piksel boyunda, sağ altı eksik bir parsel; içinde başka parsel, dışında komşu çizgisi ve üstünde yazı
+const N = 1000, cizimYap = (...yollar) => {
+  const px = new Uint8ClampedArray(4 * N * N).fill(255);
+  for (const y of yollar) y.forEach((p, i) => { const q = y[(i + 1) % y.length], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1])) * 2; for (let t = 0; t <= n; t++) { const k = 4 * ((p[1] + (q[1] - p[1]) * t / n | 0) * N + (p[0] + (q[0] - p[0]) * t / n | 0)); px[k] = px[k + 1] = 0; } });
+  for (let y = 300; y < 340; y++) for (let x = 200; x < 300; x++) { const k = 4 * (y * N + x); px[k] = px[k + 1] = 0; px[k + 2] = 128; }
+  return px;
+};
+const dKose = [[0, 0], [1000, 0], [1000, 1000], [0, 1000]], dis = [[24, 100], [976, 60], [900, 500], [600, 940], [100, 900]], ada = [[500, 400], [600, 400], [600, 500], [500, 500]];
+const pAlan = r => Math.abs(r.reduce((t, p, i) => { const q = r[(i + 1) % r.length]; return t + p[0] * q[1] - q[0] * p[1]; }, 0) / 2);
+const cz = O.cizimOku(cizimYap(dis, ada, [[976, 60], [999, 0]]), N, dKose);
+assert.equal(cz.coordinates.length, 2, 'dış sınır ve içteki parsel');
+assert(Math.abs(pAlan(cz.coordinates[0]) / pAlan(dis) - 1) < .004 && Math.abs(pAlan(cz.coordinates[1]) - 10000) < 300, 'çizim alanı ' + cz.coordinates.map(pAlan));
+for (const k of dis) assert(cz.coordinates[0].some(p => Math.hypot(p[0] - k[0], p[1] - k[1]) < 4), 'köşe ' + k);
+assert.equal(O.cizimOku(cizimYap(dis, [[500, 0], [500, 999]]), N, dKose), null, 'üstünden çizgi geçen parsel okunmaz');
+assert.equal(O.cizimOku(cizimYap(), N, dKose), null);
