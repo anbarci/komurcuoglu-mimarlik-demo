@@ -26,25 +26,34 @@ if (($_SERVER['CONTENT_TYPE'] ?? '') !== 'application/pdf') $hata(415, 'PDF bekl
 $pdf = file_get_contents('php://input', false, null, 0, 2000001);
 if (strlen($pdf) > 2000000) $hata(413, 'Dosya çok büyük');
 
-// Yalnız sitenin ürettiği yapı kabul edilir: JPEG sayfalar çıkarılınca bağlantı, betik ya da başka nesne kalmamalı
-$denetle = function (string $pdf) use ($hata) {
-    $yer = 0; $kalan = ''; $sayfa = 0;
+// Gelen dosyadan yalnız JPEG sayfalar alınır, PDF burada yeniden kurulur: bağlantı, betik ya da başka nesne içeri giremez
+$kur = function (string $pdf) use ($hata) {
+    $yer = 0; $sayfalar = [];
     while (preg_match('~/Filter/DCTDecode/Length (\d{1,7})>>stream\n~', $pdf, $e, PREG_OFFSET_CAPTURE, $yer)) {
-        $bas = $e[0][1] + strlen($e[0][0]); $boy = (int)$e[1][0];
-        $r = @getimagesizefromstring(substr($pdf, $bas, $boy));
+        $bas = $e[0][1] + strlen($e[0][0]); $yer = $bas + (int)$e[1][0];
+        $j = substr($pdf, $bas, (int)$e[1][0]); $r = @getimagesizefromstring($j);
         if (!$r || $r[2] !== IMAGETYPE_JPEG || $r[0] !== 1240 || $r[1] !== 1754) $hata(400, 'Geçersiz dosya');
-        $kalan .= substr($pdf, $yer, $bas - $yer); $yer = $bas + $boy; $sayfa++;
+        $sayfalar[] = $j;
     }
-    $kalan .= substr($pdf, $yer);
-    preg_match_all('~/([^\s/<>\[\]()]*)~', $kalan, $adlar);
-    $izinli = ['Type', 'Catalog', 'Pages', 'Count', 'Kids', 'Page', 'Parent', 'MediaBox', 'Resources', 'XObject', 'R', 'Contents', 'Length', 'Subtype', 'Image', 'Width', 'Height', 'ColorSpace', 'DeviceRGB', 'BitsPerComponent', 'Filter', 'DCTDecode', 'Size', 'Root'];
-    if (strncmp($pdf, "%PDF-1.4\n", 9) || !$sayfa || $sayfa > 6 || strlen($kalan) > 8000 || strpos($kalan, '(') !== false || array_diff($adlar[1], $izinli)) $hata(400, 'Geçersiz dosya');
+    if (!$sayfalar || count($sayfalar) > 6) $hata(400, 'Geçersiz dosya');
+    $n = [1 => '<</Type/Catalog/Pages 2 0 R>>', 2 => '<</Type/Pages/Count ' . count($sayfalar) . '/Kids[' . implode(' ', array_map(fn($i) => 3 + $i * 3 . ' 0 R', array_keys($sayfalar))) . ']>>'];
+    $ciz = 'q 595.28 0 0 841.89 0 0 cm /R Do Q';
+    foreach ($sayfalar as $j) {
+        $k = count($n) + 1;
+        $n[] = "<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</R " . ($k + 2) . " 0 R>>>>/Contents " . ($k + 1) . " 0 R>>";
+        $n[] = '<</Length ' . strlen($ciz) . ">>stream\n$ciz\nendstream";
+        $n[] = '<</Type/XObject/Subtype/Image/Width 1240/Height 1754/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ' . strlen($j) . ">>stream\n$j\nendstream";
+    }
+    $c = "%PDF-1.4\n"; $x = '';
+    foreach ($n as $k => $v) { $x .= sprintf("%010d 00000 n \n", strlen($c)); $c .= "$k 0 obj\n$v\nendobj\n"; }
+    $t = count($n) + 1;
+    return "{$c}xref\n0 $t\n0000000000 65535 f \n{$x}trailer<</Size $t/Root 1 0 R>>\nstartxref\n" . strlen($c) . "\n%%EOF";
 };
 // gövdede iki PDF art arda gelir: fiyatsız, fiyatlı; ilkinin boyu başlıkta
 $ilk = (int)($_SERVER['HTTP_X_ILK_BOY'] ?? 0);
 if ($ilk < 1 || $ilk >= strlen($pdf)) $hata(400, 'Eksik bilgi');
 $ikisi = ['' => substr($pdf, 0, $ilk), '-fiyat' => substr($pdf, $ilk)];
-array_map($denetle, $ikisi);
+$ikisi = array_map($kur, $ikisi);
 
 if (!is_dir($DIZIN) && !@mkdir($DIZIN, 0700, true) && !is_dir($DIZIN)) $hata(500, 'Kaydedilemedi');
 $kilit = fopen("$DIZIN/kilit", 'c+');

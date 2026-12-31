@@ -4,11 +4,13 @@
 // parsel.php içinden çağrılır; sonuç dizi, ulaşılamazsa null.
 
 function aydinAl(string $yol, array $par): ?string {
-    static $c = null;
+    static $c = null, $bitis = null;
     $c ??= curl_init(); // aynı bağlantı yeniden kullanılır, art arda istekler hızlanır
+    $bitis ??= microtime(true) + 20; // çok seçenekli parselde 11 istek gider; hepsi birden en çok 20 sn
     curl_setopt_array($c, [CURLOPT_URL => 'https://cbs.aydin.bel.tr/server/rest/services/Maks_Parsel/MapServer' . $yol . '?' . http_build_query($par),
-        CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_TIMEOUT => 6, CURLOPT_USERAGENT => 'Mozilla/5.0']);
-    for ($i = 0; $i < 2; $i++) {
+        CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_USERAGENT => 'Mozilla/5.0']);
+    for ($i = 0; $i < 2 && ($kalan = $bitis - microtime(true)) > 0; $i++) {
+        curl_setopt($c, CURLOPT_TIMEOUT_MS, (int)min(6000, $kalan * 1000 + 1));
         $y = curl_exec($c);
         if (is_string($y) && curl_getinfo($c, CURLINFO_HTTP_CODE) === 200) return $y;
     }
@@ -69,7 +71,8 @@ function svgGeometri(string $svg, array $k, int $px): ?array {
 
 function aydinCizim(int $oid): ?array {
     $e = aydinSor(['objectIds' => $oid, 'returnExtentOnly' => 'true', 'outSR' => 3857])['extent'] ?? null;
-    if (!is_array($e) || !is_numeric($e['xmin'] ?? null)) return null;
+    if (!is_array($e)) return null;
+    if (!is_numeric($e['xmin'] ?? null)) return []; // çizimi olmayan kayıt
     [$cx, $cy] = [($e['xmin'] + $e['xmax']) / 2, ($e['ymin'] + $e['ymax']) / 2];
     $y = max($e['xmax'] - $e['xmin'], $e['ymax'] - $e['ymin']) * .55 + 1;
     $px = (int)min(4096, max(1000, ceil($y * 2 / 4))); // katman 1/24.000'den uzakta çizilmez: piksel en çok 4 m
@@ -104,8 +107,8 @@ function aydin(string $t, string $ilce, string $mah, ?int $ada, ?int $parsel): ?
     $sonuc = []; $gorulen = [];
     foreach (array_slice($bulunan, 0, 5) as $a) { // shortcut: aynı numarada en çok 5 parsel gösterilir, veride daha çoğu görülürse artırılır
         $g = aydinCizim((int)$a['objectid']);
-        if (!$g) return null;
-        if (in_array($g, $gorulen, true)) continue; // kaynakta iki kez yazılmış aynı parsel
+        if ($g === null) return null;
+        if (!$g || in_array($g, $gorulen, true)) continue; // kaynakta iki kez yazılmış aynı parsel
         $gorulen[] = $g;
         $sonuc[] = ['geometri' => $g, 'alan' => 0, 'nitelik' => $a['tapucinsac'] ?? '',
             'yer' => implode(', ', array_unique(array_filter([$a['tapu_mahalle'], $a['maks_mahalle']]))),

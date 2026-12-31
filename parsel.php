@@ -5,8 +5,14 @@ header('Content-Type: application/json; charset=utf-8');
 
 $t = $_GET['t'] ?? '';
 $dis = in_array($_GET['il'] ?? '', ['aydin', 'mugla', 'burdur'], true) ? $_GET['il'] : null; // Denizli dışı il
-$disDosya = __DIR__ . "/parsel-$dis" . ($dis === 'mugla' && ($_SERVER['HTTP_HOST'] ?? '') === 'demo.dijitalvarolus.com' ? '-demo' : '') . '.php';
-$sayi = fn($k) => ctype_digit((string)($_GET[$k] ?? '')) ? (int)$_GET[$k] : null;
+$disDosya = __DIR__ . "/parsel-$dis" . ($dis === 'mugla' && stripos($_SERVER['HTTP_HOST'] ?? '', 'demo.dijitalvarolus.com') === 0 ? '-demo' : '') . '.php';
+$sayi = fn($k) => is_string($_GET[$k] ?? null) && ctype_digit($_GET[$k]) ? (int)$_GET[$k] : null;
+// aynı numarada birden çok ayrı parsel olabilir (Denizli'de 14 numara); ziyaretçi seçer. İki kez yazılmış aynı çizim tek sayılır
+$tekle = function (array $l): array {
+    $s = [];
+    foreach ($l as $x) if ($x['geometri']) $s += [json_encode($x['geometri']) => $x];
+    return count($s) > 1 ? ['secenek' => array_values($s)] : (array_values($s)[0] ?? $l[0]);
+};
 // Yerel veri dosyası varsa (yalnız geliştirici makinesinde; .yerel git'e ve sunucuya gitmez) internetsiz çalış
 $YEREL = __DIR__ . '/.yerel/parsel.sqlite';
 if (!$dis && is_file($YEREL)) {
@@ -26,12 +32,12 @@ if (!$dis && is_file($YEREL)) {
     if ($t === 'parsel') {
         [$m, $a, $p] = [$sayi('m'), $sayi('a'), $sayi('p')];
         if (!($m && $a !== null && $p !== null)) { http_response_code(400); exit('{"hata":"Eksik ya da hatalı bilgi"}'); }
-        $st = $pdo->prepare('SELECT geom, tapualan, nitelik, ilce, mahalle FROM parsel WHERE mahalle_id = ? AND adano = ? AND parselno = ? LIMIT 1');
+        $st = $pdo->prepare('SELECT geom, tapualan, nitelik, ilce, mahalle FROM parsel WHERE mahalle_id = ? AND adano = ? AND parselno = ?');
         $st->execute([$m, (string)$a, (string)$p]);
-        $row = $st->fetch(PDO::FETCH_ASSOC);
-        if (!$row) { http_response_code(404); exit('{"hata":"Bu ada/parsel bulunamadı"}'); }
-        $don(['geometri' => json_decode($row['geom']), 'alan' => (float)$row['tapualan'],
-            'nitelik' => $row['nitelik'], 'ozet' => trim($row['ilce'] . ' ' . $row['mahalle']) . " $a/$p"]);
+        $l = array_map(fn($r) => ['geometri' => json_decode($r['geom']), 'alan' => (float)$r['tapualan'],
+            'nitelik' => $r['nitelik'], 'yer' => $r['mahalle'], 'ozet' => trim($r['ilce'] . ' ' . $r['mahalle']) . " $a/$p"], $st->fetchAll(PDO::FETCH_ASSOC));
+        if (!$l) { http_response_code(404); exit('{"hata":"Bu ada/parsel bulunamadı"}'); }
+        $don($tekle($l));
     }
     http_response_code(400); exit('{"hata":"Eksik ya da hatalı bilgi"}');
 }
@@ -40,7 +46,7 @@ if ($dis) {
     $adi = fn($k) => is_string($_GET[$k] ?? null) && preg_match('/^[\p{L}\d .()\/-]{1,80}$/u', $_GET[$k]) ? $_GET[$k] : '';
     [$ilce, $mah, $ada, $parsel] = [$adi($t === 'mahalle' ? 'id' : 'i'), $adi('m'), $sayi('a'), $sayi('p')];
     $tamam = $t === 'ilce' || ($t === 'mahalle' && $ilce) || ($t === 'parsel' && $ilce && $mah && $ada !== null && $parsel !== null);
-    $url = $tamam ? "$disDosya|$t|$ilce|$mah|$ada|$parsel|" . filemtime($disDosya) : null; // yalnız önbellek anahtarı; dosya değişince eski liste kullanılmaz
+    $url = $tamam ? "$disDosya|$t|$ilce|$mah|$ada|$parsel|" . sha1_file($disDosya) : null; // yalnız önbellek anahtarı; dosya değişince eski liste kullanılmaz
     $sure = ($t === 'parsel' ? 7 : 30) * 86400;
 } else {
 $ARC = 'https://cbsportal.denizli.bel.tr/server/rest/services/megsis/tkgm_parsel/MapServer';
@@ -71,7 +77,7 @@ if (!$url) { http_response_code(400); exit('{"hata":"Eksik ya da hatalı bilgi"}
 
 $dizin = __DIR__ . '/.onbellek';
 if (!is_dir($dizin)) mkdir($dizin, 0700);
-$dosya = $dizin . '/' . sha1($url) . '.json';
+$dosya = $dizin . '/' . sha1($url . '|2') . '.json';
 if (is_file($dosya) && time() - filemtime($dosya) < $sure) { readfile($dosya); exit; }
 
 // Belediye servisinin işçilerinden biri bozuk (23 Aralık 2026 ölçümü: aynı anda giden 4 istekten biri düşüyor). Tek tek
@@ -95,9 +101,13 @@ function ilkSaglam(string $url, float $sure): ?array {
     curl_multi_close($cm);
     return $veri;
 }
-if (!$dis) {
-$bitis = microtime(true) + 12; // servis çökükse sunucunun az sayıdaki PHP işçisi uzun süre dolu kalmasın
+// Yavaşlayan bir belediye sunucunun beş PHP işçisini birden tutmasın: aynı anda en çok 3 sorgu dışarı çıkar (kilit, istek bitince kendiliğinden açılır)
+for ($i = 0, $sira = null; $i < 3 && !$sira; $i++) if (($k = fopen("$dizin/sira$i", 'c')) && flock($k, LOCK_EX | LOCK_NB)) $sira = $k;
 $veri = null;
+if (!$sira) {
+    // sıra yok: aşağıda saklanan yanıt ya da "biraz sonra deneyin" döner
+} elseif (!$dis) {
+$bitis = microtime(true) + 12; // servis çökükse sunucunun az sayıdaki PHP işçisi uzun süre dolu kalmasın
 for ($n = 0; !$veri && $n < 5 && ($kalan = $bitis - microtime(true)) > 1; $n++) {
     if ($n) usleep(250000);
     $veri = ilkSaglam($url, min(7, $kalan));
@@ -106,7 +116,7 @@ for ($n = 0; !$veri && $n < 5 && ($kalan = $bitis - microtime(true)) > 1; $n++) 
     require $disDosya;
     $veri = $dis($t, $ilce, $mah, $ada, $parsel);
 }
-if (!$veri && !($dis && $veri === [])) {
+if (!$veri && !($dis && $t === 'parsel' && $veri === [])) { // boş ilçe/mahalle listesi de hatadır
     if (is_file($dosya)) { readfile($dosya); exit; } // süresi geçmiş yanıt, hiç yanıttan iyidir
     http_response_code(503); exit('{"hata":"Harita servisine ulaşılamadı, biraz sonra tekrar deneyin."}'); // 502 olursa demo önündeki Cloudflare kendi sayfasını koyuyor, mesaj kayboluyor
 }
@@ -115,12 +125,12 @@ if ($dis) {
     if (!$veri) { http_response_code(404); exit('{"hata":"Bu ada/parsel bulunamadı"}'); }
     $cikti = $veri;
 } elseif ($t === 'parsel') {
-    $f = $veri['features'][0] ?? null;
-    if (!$f) { http_response_code(404); exit('{"hata":"Bu ada/parsel bulunamadı"}'); }
-    $pr = $f['properties'] ?? [];
-    $cikti = ['geometri' => $f['geometry'] ?? null, 'alan' => (float)($pr['tapualan'] ?? 0),
-        'nitelik' => $pr['tapucinsaciklama'] ?? '',
-        'ozet' => trim(($pr['ilcead'] ?? '') . ' ' . ($pr['tapumahallead'] ?? '')) . " $a/$p"];
+    if (empty($veri['features'])) { http_response_code(404); exit('{"hata":"Bu ada/parsel bulunamadı"}'); }
+    $cikti = $tekle(array_map(function ($f) use ($a, $p) {
+        $pr = $f['properties'] ?? [];
+        return ['geometri' => $f['geometry'] ?? null, 'alan' => (float)($pr['tapualan'] ?? 0), 'nitelik' => $pr['tapucinsaciklama'] ?? '', 'yer' => $pr['tapumahallead'] ?? '',
+            'ozet' => trim(($pr['ilcead'] ?? '') . ' ' . ($pr['tapumahallead'] ?? '')) . " $a/$p"];
+    }, $veri['features']));
 } else {
     $al = $t === 'ilce' ? ['ilcead', 'ilce_objectid_tapu'] : ['tapumahallead', 'mahalle_tapukimlikno'];
     $cikti = [];
@@ -129,7 +139,8 @@ if ($dis) {
         if ($ad !== null && $id !== null) $cikti[] = ['ad' => $ad, 'id' => (int)$id];
     }
 }
-$json = json_encode($cikti, JSON_UNESCAPED_UNICODE);
+$json = json_encode($cikti, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+foreach (glob("$dizin/*.json") as $f) if (filemtime($f) < time() - 90 * 86400) @unlink($f); // eski yanıtlar birikmesin
 // boş liste saklanmaz; önce geçici dosyaya yazılır ki aynı anda okuyan yarım yanıt almasın
 if ($cikti && file_put_contents($gecici = $dosya . '.' . getmypid(), $json) !== false) rename($gecici, $dosya);
 echo $json;
