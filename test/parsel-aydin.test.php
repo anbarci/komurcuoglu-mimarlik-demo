@@ -10,5 +10,7 @@ assert($g['type'] === 'Polygon' && count($g['coordinates']) === 2);
 assert(abs(deg2rad($x) * 6378137 - 3000400) < .01 && abs(log(tan(M_PI / 4 + deg2rad($y) / 2)) * 6378137 - 4500400) < .01);
 $g = svgGeometri($svg($kare(-100, -100, 50) . $kare(100, 100, 80) . $kare(110, 110, 10, true)), $k, 1000);
 assert($g['type'] === 'MultiPolygon' && count($g['coordinates'][0]) === 2 && count($g['coordinates'][1]) === 1);
+$g = svgGeometri($svg($kare(-100, -100, 200) . 'M-100 0 L-50 20 L-50 -20 L-100 0 '), $k, 1000); // delik dış sınıra bir köşesinden değiyor
+assert(count($g['coordinates']) === 2);
 assert(svgGeometri('<svg/>', $k, 1000) === null);
 echo "tamam\n";

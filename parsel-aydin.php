@@ -63,7 +63,8 @@ function svgGeometri(string $svg, array $k, int $px): ?array {
     foreach ($halkalar as $r) if (($yon($r) > 0) === $dis) $parcalar[] = [$r];
     foreach ($halkalar as $r) {
         if (($yon($r) > 0) === $dis) continue;
-        foreach ($parcalar as &$p) if ($icinde($r[0], $p[0])) { $p[] = $r; break; }
+        // deliğin bir köşesi dış sınıra değebilir; köşelerin çoğuna bakılır (son köşe ilkinin aynısı)
+        foreach ($parcalar as &$p) if (count(array_filter(array_slice($r, 1), fn($n) => $icinde($n, $p[0]))) * 2 >= count($r) - 1) { $p[] = $r; break; }
         unset($p);
     }
     return count($parcalar) === 1 ? ['type' => 'Polygon', 'coordinates' => $parcalar[0]] : ['type' => 'MultiPolygon', 'coordinates' => $parcalar];
