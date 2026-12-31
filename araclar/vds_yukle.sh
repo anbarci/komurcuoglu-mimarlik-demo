@@ -16,8 +16,11 @@ git -C "$(dirname "$0")/.." archive HEAD | tar -x -C "$GECICI"
 SURUM=$(git -C "$(dirname "$0")/.." rev-parse --short HEAD)
 # tarayıcı eski css/js'yi önbellekten getirmesin: her yüklemede adres değişir
 sed -i '' -E "s/(site-oto\.css|app-oto\.js|arsa-olcum\.js|teklif-pdf\.js)\"/\1?v=$SURUM\"/g" "$GECICI/oto.html"
-# Burdur rehberi yurt dışındaki demo sunucusuna yanıt vermiyor
-if [ "$1" = demo ]; then sed -i '' 's#<option value="burdur">Burdur</option>##' "$GECICI/oto.html"; fi
+# Burdur merkez, Aliağa ve Aksu rehberleri yurt dışındaki demo sunucusuna yanıt vermiyor
+if [ "$1" = demo ]; then
+  sed -i '' -E 's#<option value="(burdur|izmir)">[^<]*</option>##g' "$GECICI/oto.html"
+  sed -i '' "/^        'AKSU' =>/d" "$GECICI/parsel-keos.php"
+fi
 chmod -R a+rX "$GECICI" # sahiplik değişene kadar ziyaretçi yeni dosyada 403 almasın
 rsync -az --delete --exclude araclar --exclude test --exclude .onbellek -e "ssh -i $ANAHTAR -o BatchMode=yes" "$GECICI/" "$SUNUCU:$HEDEF/"
 ssh -i "$ANAHTAR" -o BatchMode=yes "$SUNUCU" "mkdir -p $HEDEF/.onbellek && chown -R $SAHIP:$SAHIP $HEDEF"

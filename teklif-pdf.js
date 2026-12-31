@@ -34,7 +34,7 @@ const TeklifPdf = (() => {
     const oge = [...svg.querySelectorAll('image, path, rect, circle, text')].filter(e => !e.closest('[hidden]') && !e.matches('.ev-alan, .ev-tut, .ev-istek'))
       .map(e => ({ e, m: yeri(e), cs: getComputedStyle(e) }));
     // uydu adresine ek: tarayıcı, izinsiz saklanan eski kopyayı getirip tuvali kilitlemesin
-    const resimler = await Promise.all(oge.map(({ e }) => { const h = e.localName === 'image' && e.getAttribute('href'); return h ? resimAl(h + (h.startsWith('http') ? '&pdf=1' : '')) : null; }));
+    const resimler = await Promise.all(oge.map(({ e }) => { const h = e.localName === 'image' && e.getAttribute('href'); return h ? resimAl(h + (h.startsWith('http') ? '?pdf=1' : '')) : null; }));
     c.save();
     c.beginPath(); c.roundRect ? c.roundRect(x, y, g, g * 300 / 420, 16) : c.rect(x, y, g, g * 300 / 420); c.clip();
     c.fillStyle = '#1C2124'; c.fillRect(x, y, g, g);

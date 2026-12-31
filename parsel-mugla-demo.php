@@ -3,7 +3,7 @@
 // Bodrum ve Seydikemer belediyelerinin herkese açık kent rehberi (Netcad KEOS, /keos/), Datça ve Menteşe'ninki Belsis (belsis()).
 // Tapu niteliği (arsa, yol, mezarlık) gelmez. parsel.php içinden çağrılır; sonuç dizi, ulaşılamazsa null.
 
-require_once __DIR__ . '/parsel-burdur.php'; // KEOS işlevleri orada
+require_once __DIR__ . '/parsel-keos.php'; // KEOS işlevleri orada
 
 // adres, dilim orta boylamı, tapu mahalleleri, Belsis'te ilçenin kutusu (29 Aralık 2026'da rehberden derlendi; kaynakta bunların dışında ad yok)
 const MUGLA = [

@@ -1,11 +1,11 @@
 <?php
 // Parsel sorgusu ara katmanı: Denizli Büyükşehir açık harita servisi (TKGM kaynaklı), dosya önbellekli.
-// Not: TKGM megsiswebapi Aralık 2026'da girişsiz kapandı; bu servis yalnız Denizli'yi kapsar. il=aydin, il=mugla ve il=burdur kendi dosyasına (parsel-<il>.php; demo adresinde Muğla için parsel-mugla-demo.php) gider; Afyon ve Manisa'yı tarayıcı doğrudan sorar (app-oto.js).
+// Not: TKGM megsiswebapi Aralık 2026'da girişsiz kapandı; bu servis yalnız Denizli'yi kapsar. il=aydin ve il=mugla kendi dosyasına, il=burdur, antalya ve izmir parsel-keos.php'ye (demo adresinde Muğla için parsel-mugla-demo.php) gider; Afyon ve Manisa'yı tarayıcı doğrudan sorar (app-oto.js).
 header('Content-Type: application/json; charset=utf-8');
 
 $t = $_GET['t'] ?? '';
-$dis = in_array($_GET['il'] ?? '', ['aydin', 'mugla', 'burdur'], true) ? $_GET['il'] : null; // Denizli dışı il
-$disDosya = __DIR__ . "/parsel-$dis" . ($dis === 'mugla' && stripos($_SERVER['HTTP_HOST'] ?? '', 'demo.dijitalvarolus.com') === 0 ? '-demo' : '') . '.php';
+$dis = in_array($_GET['il'] ?? '', ['aydin', 'mugla', 'burdur', 'antalya', 'izmir'], true) ? $_GET['il'] : null; // Denizli dışı il
+$disDosya = __DIR__ . '/parsel-' . (in_array($dis, ['burdur', 'antalya', 'izmir'], true) ? 'keos' : $dis) . ($dis === 'mugla' && stripos($_SERVER['HTTP_HOST'] ?? '', 'demo.dijitalvarolus.com') === 0 ? '-demo' : '') . '.php';
 $sayi = fn($k) => is_string($_GET[$k] ?? null) && ctype_digit($_GET[$k]) ? (int)$_GET[$k] : null;
 // aynı numarada birden çok ayrı parsel olabilir (Denizli'de 14 numara); ziyaretçi seçer. İki kez yazılmış aynı çizim tek sayılır
 $tekle = function (array $l): array {
@@ -46,7 +46,7 @@ if ($dis) {
     $adi = fn($k) => is_string($_GET[$k] ?? null) && preg_match('/^[\p{L}\d .()\/-]{1,80}$/u', $_GET[$k]) ? $_GET[$k] : '';
     [$ilce, $mah, $ada, $parsel] = [$adi($t === 'mahalle' ? 'id' : 'i'), $adi('m'), $sayi('a'), $sayi('p')];
     $tamam = $t === 'ilce' || ($t === 'mahalle' && $ilce) || ($t === 'parsel' && $ilce && $mah && $ada !== null && $parsel !== null);
-    $url = $tamam ? "$disDosya|$t|$ilce|$mah|$ada|$parsel|" . sha1_file($disDosya) : null; // yalnız önbellek anahtarı; dosya değişince eski liste kullanılmaz
+    $url = $tamam ? "$disDosya|$dis|$t|$ilce|$mah|$ada|$parsel|" . sha1_file($disDosya) : null; // yalnız önbellek anahtarı; dosya değişince eski liste kullanılmaz
     $sure = ($t === 'parsel' ? 7 : 30) * 86400;
 } else {
 $ARC = 'https://cbsportal.denizli.bel.tr/server/rest/services/megsis/tkgm_parsel/MapServer';
@@ -101,8 +101,11 @@ function ilkSaglam(string $url, float $sure): ?array {
     curl_multi_close($cm);
     return $veri;
 }
-// Yavaşlayan bir belediye sunucunun beş PHP işçisini birden tutmasın: aynı anda en çok 3 sorgu dışarı çıkar (kilit, istek bitince kendiliğinden açılır)
-for ($i = 0, $sira = null; $i < 3 && !$sira; $i++) if (($k = fopen("$dizin/sira$i", 'c')) && flock($k, LOCK_EX | LOCK_NB)) $sira = $k;
+// Yavaşlayan bir belediye sunucunun beş PHP işçisini birden tutmasın: aynı anda en çok 3 sorgu dışarı çıkar, sıradaki en çok 3 sn bekler (kilit, istek bitince kendiliğinden açılır)
+for ($i = 0, $sira = null; $i < 30 && !$sira; $i++) {
+    if ($i && $i % 3 === 0) usleep(300000);
+    if (($k = fopen("$dizin/sira" . $i % 3, 'c')) && flock($k, LOCK_EX | LOCK_NB)) $sira = $k;
+}
 $veri = null;
 if (!$sira) {
     // sıra yok: aşağıda saklanan yanıt ya da "biraz sonra deneyin" döner

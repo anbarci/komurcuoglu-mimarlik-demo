@@ -238,7 +238,7 @@
     const sayi = id => { const v = parseFloat(String($(id).value).replace(/[%\s]/g, '').replace(',', '.')); return v > 0 ? v : null; };
     const ondalik = v => String(Math.round(v * 100) / 100).replace('.', ',');
     let tekKat = 0, ikiKat = 0, dar = 0, tavan = Infinity, imar = '';
-    // parselin çevresini %60 taşan uydu görüntüsü (Esri World Imagery, anahtarsız), çizimle aynı dönüşle
+    // parselin çevresini taşan uydu kareleri (Esri World Imagery, anahtarsız), çizimle aynı dönüşle; tek büyük resim 3-11 sn sürüyordu, hazır kareler 0,5 sn
     const uydu = (sc, ox, oy) => {
       const { l0, f0, kx, ky, c, s, mx, my } = n.donus, h = tapu.geometri.coordinates[0];
       const L = h.map(p => p[0]), F = h.map(p => p[1]);
@@ -246,17 +246,19 @@
       // döndürülmüş görüntü çerçeveyi köşelere kadar doldursun: her yana en az 80 m
       const payM = Math.max((l2 - l1) * kx, (f2 - f1) * ky, 80);
       l1 -= payM / kx; l2 += payM / kx; f1 -= payM / ky; f2 += payM / ky;
-      const mer = (l, f) => [l * 20037508.34 / 180, Math.log(Math.tan((90 + f) * Math.PI / 360)) * 6378137];
-      const [a, b] = mer(l1, f1), [a2, b2] = mer(l2, f2), oran = (b2 - b) / (a2 - a);
-      // Esri en çok 800 px ve en ince 0,6 m/piksel (zoom 18) veriyor; aşınca 500 dönüyor
-      const gen = Math.max(1, Math.round(Math.min(oran > 1 ? 800 / oran : 800, (a2 - a) / 0.62))), yuk = Math.max(1, Math.round(gen * oran));
-      const x1 = (l1 - l0) * kx, x2 = (l2 - l0) * kx, y1 = (f1 - f0) * ky, y2 = (f2 - f0) * ky;
-      const r = document.createElementNS(svgNS, 'image');
-      r.setAttribute('href', `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=${a},${b},${a2},${b2}&bboxSR=3857&imageSR=3857&size=${gen},${yuk}&format=jpg&f=image`);
-      r.setAttribute('x', x1); r.setAttribute('y', -y2); r.setAttribute('width', x2 - x1); r.setAttribute('height', y2 - y1);
-      r.setAttribute('preserveAspectRatio', 'none');
-      r.setAttribute('transform', `matrix(${sc * c} ${-sc * s} ${sc * s} ${sc * c} ${ox - sc * mx} ${oy - sc * my})`);
-      return r;
+      // dünyanın 0-1 arası kare koordinatı ve tersi
+      const mer = (l, f) => [(l + 180) / 360, .5 - Math.log(Math.tan((90 + f) * Math.PI / 360)) / (2 * Math.PI)];
+      const ters = (x, y) => [(x * 360 - 180 - l0) * kx, (Math.atan(Math.exp((.5 - y) * 2 * Math.PI)) * 360 / Math.PI - 90 - f0) * ky];
+      const [a, b] = mer(l1, f2), [a2, b2] = mer(l2, f1);
+      const Z = Math.min(18, Math.floor(Math.log2(3.2 / Math.max(a2 - a, b2 - b)))), N = 2 ** Z; // 18'den ince kare yok; kenar başına en çok 5 kare
+      const g = document.createElementNS(svgNS, 'g');
+      g.setAttribute('class', 'uydu'); g.setAttribute('transform', `matrix(${sc * c} ${-sc * s} ${sc * s} ${sc * c} ${ox - sc * mx} ${oy - sc * my})`);
+      for (let y = Math.floor(b * N); y < b2 * N; y++) for (let x = Math.floor(a * N); x < a2 * N; x++) {
+        const [x1, y1] = ters(x / N, y / N), [x2, y2] = ters((x + 1) / N, (y + 1) / N);
+        // kareler binde 5 taşar, dönük çizimde araları açılmasın
+        g.append(el('image', { href: `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${Z}/${y}/${x}`, x: x1, y: -y1, width: (x2 - x1) * 1.005, height: (y1 - y2) * 1.005, preserveAspectRatio: 'none' }));
+      }
+      return g;
     };
     const el = (ad, ozn) => { const e = document.createElementNS(svgNS, ad); for (const k in ozn) e.setAttribute(k, ozn[k]); return e; };
     const ciz = () => {
@@ -428,8 +430,8 @@
         $('.imar').open = !!dar; // çekme payı hemen değiştirilebilsin
         // sonuç uydu görüntüsü gelince açılır; boş koyu harita görünmesin (en çok 5 sn beklenir)
         durum('Uydu görüntüsü alınıyor…');
-        const href = $('#arsa-svg image')?.getAttribute('href');
-        if (href) await new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = href; setTimeout(r, 5000); });
+        const kareler = $$('#arsa-svg .uydu image').map(k => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = k.getAttribute('href'); }));
+        await Promise.race([Promise.all(kareler), new Promise(r => setTimeout(r, 5000))]);
         if (bu !== arama) return;
         ac();
         durum('Arsa bulundu.'); // ekran okuyucu da duyar

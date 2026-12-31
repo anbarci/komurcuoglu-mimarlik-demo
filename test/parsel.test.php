@@ -43,6 +43,8 @@ $ay = fn($a, $m = 'YEN%C4%B0') => $al("t=parsel&il=aydin&i=EFELER&m=$m&a=$a&p=1"
 assert($ay(1) === [200, ['ozet' => 'EFELER|YENİ|1/1']]);
 assert($ay(8)[1]['nitelik'] === "a\u{FFFD}b" && $al('t=mahalle&il=aydin&id=EFELER')[0] === 503);
 assert($ay(9)[0] === 404 && $ay(1, "X'--")[0] === 400);
+copy(__DIR__ . '/../parsel-keos.php', "$d/parsel-keos.php");
+assert($al('t=ilce&il=antalya')[1][0]['ad'] === 'AKSU' && $al('t=ilce&il=izmir')[1][0]['ad'] === 'ALİAĞA'); // aynı dosyadaki iller birbirinin önbelleğini okumaz
 touch("$d/kapali");
 assert($ay(1)[0] === 200 && $ay(2)[0] === 503); // saklanan yanıt durur, yenisi alınamaz
 foreach (glob("$d/.onbellek/*.json") as $f) touch($f, time() - 8 * 86400);
