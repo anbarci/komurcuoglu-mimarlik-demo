@@ -102,7 +102,9 @@ function ilkSaglam(string $url, float $sure): ?array {
     return $veri;
 }
 // Yavaşlayan bir belediye sunucunun beş PHP işçisini birden tutmasın: aynı anda en çok 3 sorgu dışarı çıkar, sıradaki en çok 3 sn bekler (kilit, istek bitince kendiliğinden açılır)
-for ($i = 0, $sira = null; $i < 30 && !$sira; $i++) {
+// Muğla ve parsel-keos.php listeleri dosyada yazılı, dışarı istek atmaz; sıra beklemezler
+$sabit = $dis && ($t === 'ilce' ? $dis !== 'aydin' : $t === 'mahalle' && !in_array(basename($disDosya), ['parsel-aydin.php', 'parsel-mugla.php'], true));
+for ($i = 0, $sira = $sabit; $i < 30 && !$sira; $i++) {
     if ($i && $i % 3 === 0) usleep(300000);
     if (($k = fopen("$dizin/sira" . $i % 3, 'c')) && flock($k, LOCK_EX | LOCK_NB)) $sira = $k;
 }

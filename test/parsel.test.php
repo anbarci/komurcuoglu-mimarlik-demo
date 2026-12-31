@@ -54,6 +54,8 @@ unlink("$d/kapali");
 $k = array_map(fn($i) => fopen("$d/.onbellek/sira$i", 'c'), [0, 1, 2]);
 foreach ($k as $x) assert(flock($x, LOCK_EX | LOCK_NB)); // önceki istekler kilit bırakmamış
 assert($ay(12)[0] === 503 && $ay(1)[0] === 200 && $al('t=parsel&m=1&a=5&p=1')[0] === 503);
+array_map('unlink', glob("$d/.onbellek/*.json"));
+assert($al('t=ilce&il=antalya')[0] === 200 && $al('t=mahalle&il=antalya&id=AKSU')[0] === 200); // dosyada yazılı listeler sıra beklemez
 flock($k[1], LOCK_UN);
 assert($ay(12)[0] === 200);
 // eski yanıtlar birikmez

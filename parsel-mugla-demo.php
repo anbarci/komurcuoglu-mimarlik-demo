@@ -17,7 +17,7 @@ const MUGLA = [
 // sınır orada okunur (arsa-olcum.js cizimOku); İstanbul sunucusunda PHP'nin resim eklentisi yok.
 function belsis(string $sunucu, int $orta, string $kutu, string $olcut): ?array {
     $al = fn($p) => rehberAl("https://$sunucu/Services/ImsService.asmx/Request?" . http_build_query($p + ['project' => 'KRH_PROJECT', 'serviceType' => 'BelsisWMS',
-        'version' => '1.3.0', 'styles' => '', 'crs' => 'EPSG:32786', 'format' => 'image/png']), null, 9);
+        'version' => '1.3.0', 'styles' => '', 'crs' => 'EPSG:32786', 'format' => 'image/png']), null, 7); // en çok 4 deneme: 28 sn, sayfa 35 sn bekliyor
     $y = (string)$al(['Request' => 'GetFeatureInfo', 'criteria' => $olcut, 'layers' => 'PARSEL_ALN', 'queryLayers' => 'PARSEL_ALN', 'infoFormat' => 'text/xml', 'bbox' => $kutu, 'width' => 200, 'height' => 200,
         'i' => '', 'j' => '', 'featureCount' => 5, 'getFromCache' => 'false', 'selectionType' => '4;ADAPARSEL;MAHALLE', 'entityName' => '', 'entityText' => '', 'zoomFactor' => '', 'exceptions' => '']);
     if (!preg_match('~<FeatureCount>(\d+)~', $y, $adet)) return null;

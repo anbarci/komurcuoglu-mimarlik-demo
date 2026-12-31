@@ -348,7 +348,7 @@
       const donus = n.donus.c;
       const t = sayi('#a-taks'), e = sayi('#a-emsal'), taks = t > 1 ? t / 100 : t, emsal = e > 5 || $('#a-emsal').value.includes('%') ? e / 100 : e; // TAKS 0,30 da 30 da yazılabilir
       cekme = Math.min(sayi('#a-cekme') ?? 0, 50); // daha büyüğü yanlış yazımdır, büyük tarlada telefonu saniyelerce kilitler
-      imar = [`çekme ${ondalik(cekme)} m`, taks && `TAKS ${ondalik(taks)}`, emsal && `emsal ${ondalik(emsal)}`].filter(Boolean).join(', ');
+      imar = [`çekme ${ondalik(cekme)} m`, taks && $('#a-taks').value !== $('#a-taks').defaultValue && `TAKS ${ondalik(taks)}`, emsal && `emsal ${ondalik(emsal)}`].filter(Boolean).join(', ');
       const emsalUst = emsal ? emsal * tapu.alan : Infinity;
       tavan = Math.min(taks ? taks * tapu.alan : Infinity, emsalUst);
       const tur = O.tur(tapu.nitelik), [halka, ...delikler] = tapu.geometri.coordinates;

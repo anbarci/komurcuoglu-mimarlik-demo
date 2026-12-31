@@ -31,8 +31,10 @@ const TeklifPdf = (() => {
     const s = g / 420;
     // yer, transform özniteliklerinden: ekrandan ölçülürse çizim henüz gizliyken görüntü köşeye kayar
     const yeri = e => { let m = new DOMMatrix(); for (; e !== svg; e = e.parentNode) { const t = e.transform?.baseVal.consolidate(); if (t) m = DOMMatrix.fromMatrix(t.matrix).multiply(m); } return m; };
+    // stiller kopyalanır: uydu beklenirken müşteri haritayı değiştirirse kopan öğenin canlı stili boşalır, sınır PDF'ten silinirdi
+    const stil = e => { const cs = getComputedStyle(e); return Object.fromEntries(['fill', 'fillOpacity', 'fillRule', 'fontFamily', 'fontSize', 'fontWeight', 'opacity', 'stroke', 'strokeDasharray', 'strokeOpacity', 'strokeWidth', 'textAnchor'].map(k => [k, cs[k]])); };
     const oge = [...svg.querySelectorAll('image, path, rect, circle, text')].filter(e => !e.closest('[hidden]') && !e.matches('.ev-alan, .ev-tut, .ev-istek'))
-      .map(e => ({ e, m: yeri(e), cs: getComputedStyle(e) }));
+      .map(e => ({ e, m: yeri(e), cs: stil(e) }));
     // uydu adresine ek: tarayıcı, izinsiz saklanan eski kopyayı getirip tuvali kilitlemesin
     const resimler = await Promise.all(oge.map(({ e }) => { const h = e.localName === 'image' && e.getAttribute('href'); return h ? resimAl(h + (h.startsWith('http') ? '?pdf=1' : '')) : null; }));
     c.save();
