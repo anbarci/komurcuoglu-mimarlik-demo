@@ -345,7 +345,7 @@
       if (!n) return;
       const donus = n.donus.c;
       const t = sayi('#a-taks'), e = sayi('#a-emsal'), taks = t > 1 ? t / 100 : t, emsal = e > 5 || $('#a-emsal').value.includes('%') ? e / 100 : e; // TAKS 0,30 da 30 da yazılabilir
-      cekme = sayi('#a-cekme') ?? 0;
+      cekme = Math.min(sayi('#a-cekme') ?? 0, 50); // daha büyüğü yanlış yazımdır, büyük tarlada telefonu saniyelerce kilitler
       imar = [`çekme ${ondalik(cekme)} m`, taks && `TAKS ${ondalik(taks)}`, emsal && `emsal ${ondalik(emsal)}`].filter(Boolean).join(', ');
       const emsalUst = emsal ? emsal * tapu.alan : Infinity;
       tavan = Math.min(taks ? taks * tapu.alan : Infinity, emsalUst);
@@ -353,7 +353,7 @@
       if (tur === 'evsiz') { n = O.duzle(halka, delikler); z = null; tekKat = 0; } // orman, yol, kanal: yalnız sınır gösterilir
       else ({ n, z, tekKat } = O.enIyi(halka, delikler, cekme, tavan));
       if (n.donus.c !== donus) konum = null; // çizim başka açıya döndüyse eski yer geçersiz
-      const ikiKatli = tek => Math.floor(Math.min(tek * 2, emsalUst) / 5) * 5, enAz = Number(m2.min);
+      const ikiKatli = tek => Math.floor(Math.min(tek * 2, emsalUst) / 5 + 1e-9) * 5, enAz = Number(m2.min);
       ikiKat = ikiKatli(tekKat);
       // en küçük ev de sığmıyorsa 3 m çekmeyle ne sığdığı söylenir (küçük arsaların çoğu böyle)
       dar = z && ikiKat < enAz && cekme > 3 ? ikiKatli(O.enIyi(halka, delikler, 3, tavan).tekKat) : 0;

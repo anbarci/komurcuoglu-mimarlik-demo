@@ -37,13 +37,24 @@ for (const [n, b] of [['TARLA', 'tarim'], ['KARGİR EV VE TARLA', 'tarim'], ['ZE
   ['YALNIZMEZAR DEVLET ORMANI', 'evsiz'], ['-KANAL---', 'evsiz'], ['Kanal Ve Yol', 'evsiz'], ['MERA', 'evsiz'], ['Göl Sahası', 'evsiz'], ['Tarla (Kanal)', 'tarim'],
   ['DİREK YERİ', 'evsiz'], ['Kargir Cami Ve Avlusu', 'evsiz'], ['İlkokul Ve Bahçesi', 'evsiz'], ['Çeşme', 'evsiz'], ['Su Deposu', 'evsiz'], ['NAR BAHÇESİ', 'tarim'], ['Elmalık', 'tarim'],
   ['Kuyu Ve Arsası', ''], ['Kargir Ev Ve Çeşme', ''], ['Okul Lojmanı Ve Arsası', ''], ['4 KATLI BETONARME APARTMAN VE ARSASI', ''],
-  ['ARSA', ''], ['HİDRANT', 'evsiz'], ['DEVLET KARAYOLU', 'evsiz'], ['NATO PETROL BORU HATTI', 'evsiz'], ['PLON YERİ', 'evsiz'], ['Vana Yeri', 'evsiz'], ['Yol Fazlası Arsa', ''], ['Bahçeli Kargir Ev', ''], ['Avlulu Kerpiç Ev', ''], ['', ''], [null, '']]) assert.equal(O.tur(n), b, n);
+  ['İbadet Alanı', 'evsiz'], ['Elektrik Direği Yeri', 'evsiz'], ['Spor Sahası', 'evsiz'], ['Kabristan', 'evsiz'], ['Kargir Fabrika Binası Ve Trafo', ''], ['İbadet Alanı Ve Köy Odası', ''], ['Trafo Binası', 'evsiz'], ['Cami Ve Dükkanları', 'evsiz'], ['ARSA', ''], ['HİDRANT', 'evsiz'], ['DEVLET KARAYOLU', 'evsiz'], ['NATO PETROL BORU HATTI', 'evsiz'], ['PLON YERİ', 'evsiz'], ['Vana Yeri', 'evsiz'], ['Yol Fazlası Arsa', ''], ['Bahçeli Kargir Ev', ''], ['Avlulu Kerpiç Ev', ''], ['', ''], [null, '']]) assert.equal(O.tur(n), b, n);
 // Afyon, Manisa: çift kayıtta yenisi üstte, aynı çizim tek, boş sonuç
 const af = (x, tapualan, sistemkayittarihi) => ({ geometry: { type: 'Polygon', coordinates: [[[x, 38], [x + 1, 38], [x, 39], [x, 38]]] }, properties: { tapualan, tapucinsaciklama: ' ', sistemkayittarihi } });
 const cift = O.parselSec([af(30, 0, 1), af(31, 715.69, 2)], 'AFYONKARAHİSAR', 'SANDIKLI', 'SORKUN', '364/1').secenek;
 assert.deepEqual(cift.map(x => [x.alan, x.nitelik]), [[715.69, ''], [0, '']]);
 assert.equal(O.parselSec([af(30, 5, 1), af(30, 5, 2)], 'AFYONKARAHİSAR', 'A', 'B', '0/1').ozet, 'AFYONKARAHİSAR A B 0/1');
 assert.equal(O.parselSec([], 'X', 'A', 'B', '0/1'), undefined);
+
+// dev tarlada ızgara hücresi büyür; ev yine çekme payının içine girmez (en yakın köşe sınıra en az 5 m)
+const dev = O.duzle([[29, 37], [29.02, 37.003], [29.018, 37.02], [29.004, 37.016], [29, 37]]), dz = O.izgara(dev, 5);
+for (const [i, p] of dev.entries()) {
+  const y = O.sigdir(dz, 120, p); assert(y);
+  for (const [cx, cy] of [[y.x, y.y], [y.x + y.g, y.y], [y.x, y.y + y.d], [y.x + y.g, y.y + y.d]]) for (const [k, a] of dev.entries()) {
+    const b = dev[(k + 1) % dev.length], yon = (b[0] - a[0]) * (cy - a[1]) - (b[1] - a[1]) * (cx - a[0]);
+    const s = Math.sign(dev.reduce((t, u, q) => { const v = dev[(q + 1) % dev.length]; return t + u[0] * v[1] - v[0] * u[1]; }, 0));
+    assert(s * yon / Math.hypot(b[0] - a[0], b[1] - a[1]) >= 5 - 1e-6, 'köşe ' + i);
+  }
+}
 
 console.log('tamam', { kalan: Math.round(z.kalan), eb, ebL });
 // resimden sınır (Datça, Menteşe): 952 piksel boyunda, sağ altı eksik bir parsel; içinde başka parsel, dışında komşu çizgisi ve üstünde yazı

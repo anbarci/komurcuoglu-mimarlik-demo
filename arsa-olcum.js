@@ -30,7 +30,7 @@ const ArsaOlcum = (() => {
   // çekme mesafesi dışında kalan hücreler; hücre boyu büyük tarlada büyür (en çok ~60.000 hücre)
   const izgara = (n, cekme) => {
     const G = Math.max(...n.map(p => p[0])), Y = Math.max(...n.map(p => p[1]));
-    const h = Math.max(0.5, Math.sqrt(G * Y / 60000));
+    const h = Math.max(0.25, Math.sqrt(G * Y / 60000));
     const sx = Math.ceil(G / h), sy = Math.ceil(Y / h), ok = new Uint8Array(sx * sy);
     const kenarlar = [n, ...(n.delikler ?? [])].flatMap(r => r.map((p, i) => [...p, ...r[(i + 1) % r.length]]));
     // satır satır iç bölge: kesişimler ikişer ikişer dolar, delikler kendiliğinden boş kalır
@@ -40,13 +40,14 @@ const ArsaOlcum = (() => {
       for (let k = 0; k + 1 < xs.length; k += 2)
         for (let i = Math.max(0, Math.ceil(xs[k] / h - .5)); i < sx && (i + .5) * h < xs[k + 1]; i++) ok[j * sx + i] = 1;
     }
-    // her kenarın çekme mesafesinden yakın hücreleri silinir
-    if (cekme > 0) for (const [ax, ay, bx, by] of kenarlar) {
+    // herhangi bir yeri kenara çekme mesafesinden yakın olan hücre silinir (yalnız ortasına bakılırsa büyük tarlanın iri hücresi sınırı aşar)
+    for (const [ax, ay, bx, by] of kenarlar) {
       const dx = bx - ax, dy = by - ay, uz = dx * dx + dy * dy || 1, sinir = (v, m) => Math.max(0, Math.min(m, Math.floor(v / h)));
-      const i2 = sinir(Math.max(ax, bx) + cekme, sx - 1), j2 = sinir(Math.max(ay, by) + cekme, sy - 1);
-      for (let j = sinir(Math.min(ay, by) - cekme, sy - 1); j <= j2; j++) for (let i = sinir(Math.min(ax, bx) - cekme, sx - 1); i <= i2; i++) {
+      const i2 = sinir(Math.max(ax, bx) + cekme + h, sx - 1), j2 = sinir(Math.max(ay, by) + cekme + h, sy - 1);
+      for (let j = sinir(Math.min(ay, by) - cekme - h, sy - 1); j <= j2; j++) for (let i = sinir(Math.min(ax, bx) - cekme - h, sx - 1); i <= i2; i++) {
         const x = (i + .5) * h, y = (j + .5) * h, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / uz));
-        if (Math.hypot(x - ax - t * dx, y - ay - t * dy) < cekme) ok[j * sx + i] = 0;
+        const ex = x - ax - t * dx, ey = y - ay - t * dy, u = Math.hypot(ex, ey) || 1;
+        if (u - h / 2 * (Math.abs(ex) + Math.abs(ey)) / u < cekme - 1e-9) ok[j * sx + i] = 0;
       }
     }
     const say = ok.reduce((t, v) => t + v, 0);
@@ -84,7 +85,7 @@ const ArsaOlcum = (() => {
 
   // sığan en büyük taban alanı, 5 m² adımla ikiye bölerek
   const enBuyuk = (z, ust) => {
-    let a = 0, b = Math.floor(Math.min(ust, z.kalan) / 5);
+    let a = 0, b = Math.floor(Math.min(ust, z.kalan) / 5 + 1e-9);
     while (a < b) { const m = Math.ceil((a + b) / 2); if (sigdir(z, m * 5)) a = m; else b = m - 1; }
     return a * 5;
   };
@@ -103,9 +104,9 @@ const ArsaOlcum = (() => {
   const tur = nitelik => {
     const t = String(nitelik ?? '').toLocaleLowerCase('tr');
     if (/tarla|zeytinli|fındıklı|^\s*(bağ|bahçe)(?=[\s,]|$)|^\s*(sebze|meyv[ea]|elma|ceviz|badem|nar|şeftali|kayısı|kiraz|vişne|incir|armut|erik|ayva|üzüm|dut) bahçesi|^\s*(elma|ceviz|badem|incir|nar)l[ıi]k(?=[\s,]|$)/.test(t)) return 'tarim';
-    if (/\bcami|mescit|okul/.test(t) && !/\bevi?\b|lojman/.test(t)) return 'evsiz'; // avlusu, bahçesi ya da arsası olsa da
-    return /orman|\bkanal|\bmera\b|mezarlı[kğ]|\byol(u|boşluğu)?\b(?! fazlası)|\bpark\b|\bbaraj|\bgöl(et)?\b|\bdere(\b|yatağı)|trafo|pi?lon|hidrant|karayolu|(boru|isale) hattı|\bvana|türbin|\bdirek|çeşme|\bsu (depo|kuyu)|^\s*(sulama )?(havuzu?|kuyu)\s*$|demiryolu|\bmeydan|yeşil alan/.test(t)
-      && !/arsa|\bevi?\b|bahçe|\bbağ\b|avlu/.test(t) ? 'evsiz' : '';
+    if (/\bcami|mescit|okul/.test(t) && !/\bevi?\b|lojman|apartman|mesken/.test(t)) return 'evsiz'; // avlusu, bahçesi ya da arsası olsa da
+    return /orman|\bkanal|\bmera\b|mezarlı[kğ]|\byol(u|boşluğu)?\b(?! fazlası)|\bpark\b|\bbaraj|\bgöl(et)?\b|\bdere(\b|yatağı)|trafo|pi?lon|hidrant|karayolu|(boru|isale) hattı|\bvana|türbin|\bdire[kğ]|çeşme|\bsu (depo|kuyu)|^\s*(sulama )?(havuzu?|kuyu)\s*$|demiryolu|\bmeydan|yeşil alan|ibadet (yeri|alanı)|\bkabristan|otopark|spor (sahası|alanı|tesis)|futbol sahası|yeşil saha|rekreasyon|arıtma tesisi|bataklık|sazlık|gölsahası|(çay|ırmak|menderes) yatağı|^\s*ark\s*$/.test(t)
+      && !/arsa|\bevi?\b|bahçe|(^|[^\p{L}])bağ(?!\p{L})|avlu|apartman|mesken|konut|dükkan|fabrika|lojman|köy odası/u.test(t) ? 'evsiz' : '';
   };
 
   // Tarayıcıdan sorulan illerin (Afyon, Manisa) parsel yanıtı, parsel.php'nin döndürdüğü biçimde. Aynı numarada eski ve yeni kayıt birlikte
